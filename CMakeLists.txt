@@ -235,6 +235,7 @@ list(APPEND PORT_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/port/generated/por
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/debug_options.c
      # enhancements that read and draw the battle's own state (hippodrome-utils docs/specs)
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/order_queue.c
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/combo_button.c
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/subtitles.c
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/battle_cards.c
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/fairy_type.c
@@ -348,6 +349,7 @@ else()
   find_path(PORT_SDL3_INCLUDE SDL3/SDL.h HINTS /opt/homebrew/include /usr/local/include)
   set_source_files_properties(src/port/audio_out.cpp src/port/gb_audio_out.cpp PROPERTIES INCLUDE_DIRECTORIES "${PORT_SDL3_INCLUDE}")
 endif()
+target_link_libraries(port_os PRIVATE hippodrome_utils) # os_devices.cpp: the combo button
 target_link_libraries(diaulos PRIVATE port_os diaulos_game port_os)
 if(WIN32)
   target_link_libraries(diaulos PRIVATE winmm) # timeBeginPeriod (pacing.cpp)

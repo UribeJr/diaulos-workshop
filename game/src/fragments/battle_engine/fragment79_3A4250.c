@@ -4,6 +4,7 @@
 #include "global.h"
 #include "fragment79.h"
 #include "enhancements/order_queue.h" // PORT: order queueing hooks
+#include "enhancements/combo_button.h" // PORT: combo button hooks
 #include "enhancements/cheats_battle.h" // PORT: the launcher's battle cheats
 #include "enhancements/hue_choice.h" // PORT: LZ's shiny choice rides beside the records' DVs
 #include "rules/port_rules.h" // PORT: the battle rules (src/port/rules)
@@ -2834,6 +2835,7 @@ void Battle_MainLoop(void) {
         BattleHud_UpdateAllWidgets();
         Battle_UpdatePhase();
         Port_OrderQueueFrame(); // PORT: order queueing (src/port/enhancements/order_queue.c)
+        Port_ComboBattleFrame(); // PORT: combo button (src/port/enhancements/combo_button.c)
         Port_EnhBattleFrame(); // PORT: summary cards (src/port/enhancements/battle_cards.c)
         PortCheat_BattleFrame(); // PORT: cheat Status always good (src/port/enhancements/cheats_battle.c)
         if (var_s7 == 0) {

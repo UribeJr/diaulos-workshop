@@ -2853,6 +2853,16 @@ class LauncherWindow : public Ship::GuiWindow {
                 CVarSave();
             }
             {
+                // four choices (hu_glyph_style; COMBO_BUTTON.md)
+                Fit(lx, ry + 5, cx - lx - 8, Tr("Combo button glyphs"), gFonts.body);
+                c = Choice("combo-glyphs", { Tr("C-button"), "Nintendo", "Xbox", "PlayStation" }, Port_Enh_ComboGlyphs(), cx, ry, 84);
+                const float hx = cx + 4 * 84 + 24;
+                const float hintH = Hint(hx, ry + 1, right - hx, 88,
+                     Tr("The buttons the battle menus show while LZ is held, with Combo button on Map (Quality of Life)."));
+                if (c >= 0) Port_Enh_SetComboGlyphs(c);
+                ry += std::max(step, hintH + 14);
+            }
+            {
                 // which console models (gEnhancements.MyRoomConsoleJapanese; japanese_decor.c)
                 Fit(lx, ry + 5, cx - lx - 8, Tr("My Room console"), gFonts.body);
                 c = Choice("my-room-console", { Tr("NES"), Tr("Famicom") }, Port_Enh_MyRoomConsoleJapanese() ? 1 : 0, cx, ry, 72);
@@ -2999,6 +3009,17 @@ class LauncherWindow : public Ship::GuiWindow {
                 "itself (mini-games, My Room's cursor) and on the hue choice card."),
                 Port_Enh_AnalogToDigitalEnabled() != 0);
         if (c >= 0) Port_Enh_SetAnalogToDigitalEnabled(c == 0);
+        {
+            // three choices (hu_combo_mode; COMBO_BUTTON.md)
+            Fit(lx, ry + 5, cx - lx - 8, Tr("Combo button"), gFonts.body);
+            c = Choice("combo-button", { Tr("Off"), Tr("Map"), Tr("Guard") }, Port_Enh_ComboMode(), cx, ry, 54);
+            const float hintH = Hint(tx, ry + 1, right - tx, 100,
+                 Tr("Map: in a battle's move and Pokémon menus, hold LZ to use the face buttons as the C buttons, Start as L "
+                 "and Z as R (Z still cancels a queued order). With more than three Pokémon, L is B and R is A.\n"
+                 "Guard: in a battle, the C buttons only work while LZ is held. Off by default."));
+            if (c >= 0) Port_Enh_SetComboMode(c);
+            ry += std::max(step, hintH + 14);
+        }
         return ry;
     }
 
