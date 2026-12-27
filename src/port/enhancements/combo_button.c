@@ -1,9 +1,9 @@
 // Combo button (hippodrome-utils docs/specs/COMBO_BUTTON.md). Map: holding LZ in the battle's move and Pokémon menus
-// makes the face buttons the C buttons, Start L and Z R; with more than three Pokémon, where B and A pick party members
-// too, L is B and R is A. Guard: in a battle the C buttons work only while LZ is held. The input side is
-// hippodrome/combo_button.h's hu_combo_update, on every controller read (os_devices.cpp, osContGetReadData). Here the
-// battle says which menu each controller is in, and the menus' button icons show the buttons that press them while
-// Map's combo is on.
+// makes the face buttons the C buttons and Z R; with more than three Pokémon, where B and A pick party members too, L is
+// B, R is A and Start is L. Guard: in a battle the C buttons work only while LZ is held. With either, LZ is never a
+// second Z in a battle. The input side is hippodrome/combo_button.h's hu_combo_update, on every controller read
+// (os_devices.cpp, osContGetReadData). Here the battle says which menu each controller is in, and the menus' button
+// icons show the buttons that press them while Map's combo is on.
 #include "global.h"
 #include "variables.h"
 #include "44E70.h"

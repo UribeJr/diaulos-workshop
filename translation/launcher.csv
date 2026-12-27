@@ -790,15 +790,23 @@ Vale all'avvio del gioco.",
 ,Combo button,Botón combo,コンボボタン,Botão combo,Kombitaste,콤보 버튼,Bouton combo,Pulsante combo,
 ,Map,Asignar,マップ,Mapear,Zuordnen,매핑,Associer,Mappa,Combo button: the face buttons act as the C buttons
 ,Guard,Proteger,ガード,Proteger,Schutz,가드,Protéger,Protezione,Combo button: the C buttons need LZ
-,"Map: in a battle's move and Pokémon menus, hold LZ to use the face buttons as the C buttons, Start as L and Z as R (Z still cancels a queued order). With more than three Pokémon, L is B and R is A.
-Guard: in a battle, the C buttons only work while LZ is held. Off by default.","Asignar: en los menús de movimientos y de Pokémon del combate, mantén LZ para usar los botones frontales como los botones C, Start como L y Z como R (Z sigue cancelando una orden en cola). Con más de tres Pokémon, L es B y R es A.
-Proteger: en combate, los botones C solo funcionan mientras mantienes LZ. Desactivado de forma predeterminada.","マップ：バトルの技とポケモンのメニューでLZを押している間、右側の4つのボタンがCボタン、スタートがL、ZがRになります（予約した命令はZで取り消せます）。ポケモンが4匹以上のときはLがB、RがA。
-ガード：バトルではLZを押している間だけCボタンが使えます。初期設定はオフ。","Mapear: nos menus de golpes e de Pokémon da batalha, segure LZ para usar os botões frontais como os botões C, Start como L e Z como R (Z ainda cancela uma ordem na fila). Com mais de três Pokémon, L é B e R é A.
-Proteger: em batalha, os botões C só funcionam enquanto LZ é segurado. Desligado por padrão.","Zuordnen: Halte in den Attacken- und Pokémon-Menüs des Kampfes LZ, dann sind die Haupttasten die C-Tasten, Start ist L und Z ist R (Z bricht einen vorgemerkten Befehl weiter ab). Mit mehr als drei Pokémon ist L B und R A.
-Schutz: Im Kampf wirken die C-Tasten nur, solange LZ gehalten wird. Standardmäßig aus.","매핑: 배틀의 기술과 포켓몬 메뉴에서 LZ를 누르고 있으면 오른쪽 네 버튼이 C 버튼, 스타트가 L, Z가 R이 됩니다 (예약한 명령은 Z로 계속 취소할 수 있습니다). 포켓몬이 네 마리 이상이면 L이 B, R이 A.
-가드: 배틀에서는 LZ를 누르고 있는 동안에만 C 버튼이 작동합니다. 기본값은 끔.","Associer : dans les menus des capacités et des Pokémon en combat, maintenez LZ pour que les boutons de façade servent de boutons C, Start de L et Z de R (Z annule toujours un ordre en attente). Avec plus de trois Pokémon, L fait B et R fait A.
-Protéger : en combat, les boutons C ne marchent que tant que LZ est maintenu. Désactivé par défaut.","Mappa: nei menu delle mosse e dei Pokémon in lotta, tieni premuto LZ per usare i pulsanti frontali come pulsanti C, Start come L e Z come R (Z annulla ancora un ordine in coda). Con più di tre Pokémon, L fa da B e R da A.
-Protezione: in lotta i pulsanti C funzionano solo tenendo premuto LZ. Disattivato per impostazione predefinita.",
+,"Map: in a battle's move and Pokémon menus, hold LZ to use the face buttons as the C buttons and Z as R (Z still cancels a queued order). With more than three Pokémon, L is B, R is A and Start is L.
+Guard: in a battle, the C buttons only work while LZ is held.
+With either, LZ is not a second Z in a battle. Off by default.","Asignar: en los menús de movimientos y de Pokémon del combate, mantén LZ para usar los botones frontales como los botones C y Z como R (Z sigue cancelando una orden en cola). Con más de tres Pokémon, L es B, R es A y Start es L.
+Proteger: en combate, los botones C solo funcionan mientras mantienes LZ.
+Con cualquiera de los dos, LZ no hace de Z en combate. Desactivado de forma predeterminada.","マップ：バトルの技とポケモンのメニューでLZを押している間、右側の4つのボタンがCボタン、ZがRになります（予約した命令はZで取り消せます）。ポケモンが4匹以上のときはLがB、RがA、スタートがL。
+ガード：バトルではLZを押している間だけCボタンが使えます。
+どちらでも、バトル中のLZはZの代わりになりません。初期設定はオフ。","Mapear: nos menus de golpes e de Pokémon da batalha, segure LZ para usar os botões frontais como os botões C e Z como R (Z ainda cancela uma ordem na fila). Com mais de três Pokémon, L é B, R é A e Start é L.
+Proteger: em batalha, os botões C só funcionam enquanto LZ é segurado.
+Com qualquer um dos dois, LZ não funciona como Z em batalha. Desligado por padrão.","Zuordnen: Halte in den Attacken- und Pokémon-Menüs des Kampfes LZ, dann sind die Haupttasten die C-Tasten und Z ist R (Z bricht einen vorgemerkten Befehl weiter ab). Mit mehr als drei Pokémon ist L B, R A und Start L.
+Schutz: Im Kampf wirken die C-Tasten nur, solange LZ gehalten wird.
+Bei beiden ist LZ im Kampf kein zweites Z. Standardmäßig aus.","매핑: 배틀의 기술과 포켓몬 메뉴에서 LZ를 누르고 있으면 오른쪽 네 버튼이 C 버튼, Z가 R이 됩니다 (예약한 명령은 Z로 계속 취소할 수 있습니다). 포켓몬이 네 마리 이상이면 L이 B, R이 A, 스타트가 L.
+가드: 배틀에서는 LZ를 누르고 있는 동안에만 C 버튼이 작동합니다.
+둘 다 배틀에서 LZ가 Z로 작동하지 않습니다. 기본값은 끔.","Associer : dans les menus des capacités et des Pokémon en combat, maintenez LZ pour que les boutons de façade servent de boutons C et Z de R (Z annule toujours un ordre en attente). Avec plus de trois Pokémon, L fait B, R fait A et Start fait L.
+Protéger : en combat, les boutons C ne marchent que tant que LZ est maintenu.
+Avec l'un ou l'autre, LZ ne sert pas de Z en combat. Désactivé par défaut.","Mappa: nei menu delle mosse e dei Pokémon in lotta, tieni premuto LZ per usare i pulsanti frontali come pulsanti C e Z come R (Z annulla ancora un ordine in coda). Con più di tre Pokémon, L fa da B, R da A e Start da L.
+Protezione: in lotta i pulsanti C funzionano solo tenendo premuto LZ.
+Con entrambe, LZ non fa da Z in lotta. Disattivato per impostazione predefinita.",
 ,Combo button glyphs,Iconos del botón combo,コンボボタンの表示,Ícones do botão combo,Symbole der Kombitaste,콤보 버튼 표시,Icônes du bouton combo,Icone del pulsante combo,
 ,C-button,Botones C,Cボタン,Botões C,C-Tasten,C 버튼,Boutons C,Pulsanti C,
 ,"The buttons the battle menus show while LZ is held, with Combo button on Map (Quality of Life).","Los botones que muestran los menús de combate mientras mantienes LZ, con Botón combo en Asignar (Comodidad).",コンボボタンが「マップ」のとき、LZを押している間にバトルのメニューに出るボタンの絵です。,"Os botões que os menus de batalha mostram enquanto LZ é segurado, com Botão combo em Mapear.","Die Tasten, die die Kampfmenüs zeigen, solange LZ gehalten wird, wenn Kombitaste auf Zuordnen steht.","콤보 버튼이 매핑일 때, LZ를 누르고 있는 동안 배틀 메뉴에 표시되는 버튼입니다.","Les boutons affichés par les menus de combat tant que LZ est maintenu, avec Bouton combo sur Associer.","I pulsanti mostrati dai menu di lotta mentre tieni premuto LZ, con Pulsante combo su Mappa.",

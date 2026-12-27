@@ -3014,9 +3014,10 @@ class LauncherWindow : public Ship::GuiWindow {
             Fit(lx, ry + 5, cx - lx - 8, Tr("Combo button"), gFonts.body);
             c = Choice("combo-button", { Tr("Off"), Tr("Map"), Tr("Guard") }, Port_Enh_ComboMode(), cx, ry, 54);
             const float hintH = Hint(tx, ry + 1, right - tx, 100,
-                 Tr("Map: in a battle's move and Pokémon menus, hold LZ to use the face buttons as the C buttons, Start as L "
-                 "and Z as R (Z still cancels a queued order). With more than three Pokémon, L is B and R is A.\n"
-                 "Guard: in a battle, the C buttons only work while LZ is held. Off by default."));
+                 Tr("Map: in a battle's move and Pokémon menus, hold LZ to use the face buttons as the C buttons "
+                 "and Z as R (Z still cancels a queued order). With more than three Pokémon, L is B, R is A and Start is L.\n"
+                 "Guard: in a battle, the C buttons only work while LZ is held.\n"
+                 "With either, LZ is not a second Z in a battle. Off by default."));
             if (c >= 0) Port_Enh_SetComboMode(c);
             ry += std::max(step, hintH + 14);
         }

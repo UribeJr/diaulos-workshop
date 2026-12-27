@@ -1145,16 +1145,18 @@ extern "C" void port_osContGetReadData(OSContPad* pad) {
         gLZHeld[i] = held;
         pad[i].button &= ~PORT_BTN_LZ; // not an N64 button: the game never sees it as such
         Port_ApplyControllerReset(&pad[i]);
-        const bool combo_lz = hu_combo_lz_claimed(&gCombo[i], combo, held);
+        bool combo_held = held; // LZ, as steady as R and Z: some controllers' drop out while held
+        pad[i].button = hu_combo_steady(&gCombo[i], combo, pad[i].button, &combo_held);
+        const bool combo_lz = hu_combo_lz_claimed(&gCombo[i], combo, combo_held);
         if (held && !lz_claimed && !combo_lz) {
             pad[i].button |= CONT_G; // Z (bike: LZ is Z wherever nothing claims it)
         }
         const u16 before = pad[i].button;
         const int context = (int)hu_combo_context_now(&gCombo[i]);
-        pad[i].button = hu_combo_update(&gCombo[i], combo, before, face[i], held);
-        if (comboLog && combo != HU_COMBO_OFF && (before != 0 || face[i] != 0 || held)) {
+        pad[i].button = hu_combo_update(&gCombo[i], combo, before, face[i], combo_held);
+        if (comboLog && combo != HU_COMBO_OFF && (before != 0 || face[i] != 0 || combo_held)) {
             fprintf(stderr, "[combo] frame %llu pad %d context %d lz %d face %x: 0x%04x -> 0x%04x\n",
-                    (unsigned long long)Port_RouteTick(), i + 1, context, held ? 1 : 0, face[i], before, pad[i].button);
+                    (unsigned long long)Port_RouteTick(), i + 1, context, combo_held ? 1 : 0, face[i], before, pad[i].button);
         }
     }
 }
