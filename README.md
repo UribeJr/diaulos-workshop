@@ -42,6 +42,7 @@ To download the game, please see the [latest release](https://github.com/team-hi
 - Move Queuing: Press Z during move animations to queue a move.
 - Combo button: hold LZ in battle to pick moves and Pokémon with the face buttons instead of the C buttons.
 - Hue editor to change your Pokemon's hue without changing its nickname or make it shiny without changing its DVs.
+- Deeply Customizable Battle mechanics.
 - Bug fixes.
 - GSC-accurate Shiny colors.
 - Mobile Stadium restored; with Pokemon Showdown replay support.
