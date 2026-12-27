@@ -37,6 +37,7 @@ void PortRule_StatWorkedOut(uint16_t* modified, int32_t stat, int32_t status); /
 int32_t PortRule_CutsStay(void);
 int32_t PortRule_ParalysisShift(int32_t own); // Speed >> this
 int32_t PortRule_BurnShift(int32_t own); // the damage: the full HP >> this
+uint8_t PortRule_BerserkGeneCounter(uint8_t own, uint8_t left); // left: what the counter holds from before
 uint8_t PortRule_ConfusionHitChance(uint8_t own); // of 256
 int32_t PortRule_ThawsBeforeMoving(void);
 void PortRule_Poisoned(int32_t side, int32_t toxic);
@@ -49,6 +50,7 @@ int32_t PortRule_ToxicShift(int32_t own); // the damage grows by the full HP >> 
 // damage.c
 int32_t PortRule_ItemBoosts(int32_t item, int32_t type);
 int32_t PortRule_ItemBoost(int32_t own); // in percent
+int32_t PortRule_MetalPowderGuards(int32_t species, int32_t transformed, int32_t side); // species: the one it looks like
 int32_t PortRule_RecoilTaken(int32_t opponents_left);
 uint8_t PortRule_CriticalChance(uint8_t own, uint8_t species, int32_t focus, int32_t high, int32_t item); // of 256
 uint32_t PortRule_CriticalDamage(uint32_t damage);
@@ -89,6 +91,7 @@ int32_t PortRule_SubstituteSteps(int32_t aside); // 1 before a move, 0 after one
 int32_t PortRule_BellyDrumLowHpStages(void); // how many stages Attack still rises
 uint8_t PortRule_Priority(uint8_t own, uint8_t move); // the higher one goes first
 uint8_t PortRule_ProtectChance(uint8_t used_in_a_row); // of 255
+int32_t PortRule_MissedKoDamage(void); // what Counter finds after a one-hit KO move that missed
 void PortRule_ScreensLeave(int32_t side); // its Pokémon has left
 int32_t PortRule_ScreensRunOut(void);
 void PortRule_HazeClears(int32_t user, int32_t target);

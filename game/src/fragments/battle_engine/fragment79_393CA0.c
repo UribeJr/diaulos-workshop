@@ -1582,7 +1582,8 @@ void BattleDamage_PrepareAttackDefense(void) {
         sBattleCalcDefenseStat >>= 2;
         if (sBattleCalcDefenseStat == 0) sBattleCalcDefenseStat = 1;
     }
-    if (sBattleDefenderHeldItem == 35 && sBattleActiveMons[sBattleDefenderSide]->species == 132) {
+    // PORT: rule: Metal Powder and Transform, was sBattleActiveMons[sBattleDefenderSide]->species == 132
+    if (sBattleDefenderHeldItem == 35 && PortRule_MetalPowderGuards(sBattleActiveMons[sBattleDefenderSide]->species, sBattleActiveMons[sBattleDefenderSide]->subStatus5 & SUBSTATUS5_TRANSFORMED, sBattleDefenderSide)) {
         sBattleCalcDefenseStat = sBattleCalcDefenseStat + (sBattleCalcDefenseStat >> 1);
         if (sBattleCalcDefenseStat >= 256) {
             sBattleCalcAttackStat >>= 1;
@@ -2463,6 +2464,8 @@ void BattleEffect_ApplyOneHitKo(void) {
             sBattleCurrentDamage = 65535;
             sBattleCritFlag = 2;
             sBattleDisplayCritResult = 2;
+        } else {
+            sBattleCurrentDamage = PortRule_MissedKoDamage(); // PORT: rule: Counter after a missed KO move (it is 0 here)
         }
     }
 }
@@ -4904,7 +4907,7 @@ void Battle_ProcessBerserkGene(void) {
             sBattleActiveMons[i]->subStatus3 |= SUBSTATUS3_CONFUSED;
             ret = BattleRng_NextByte();
             t = i;
-            sBattleActiveMons[i]->unk_13[0] = (ret & 3) + 2;
+            sBattleActiveMons[i]->unk_13[0] = PortRule_BerserkGeneCounter((ret & 3) + 2, sBattleActiveMons[i]->unk_13[0]); // PORT: rule: Berserk Gene
             sBattleMoveFailed = 0;
             sBattleSecondaryEffectBlocked = 0;
             BattleStats_ApplyGuardedStageChange(t, 0, 2, 0);

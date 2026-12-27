@@ -9,6 +9,7 @@
 #define SCOPE_LENS_CHANCE 30
 #define STATUS_BURN 0x10
 #define SANDSTORM_BLOWS 3
+#define DITTO 132
 
 extern u8 sBattleAttackerSide, sBattleDefenderSide, sBattleCritFlag; // the user, the target, whether the hit is critical
 
@@ -22,6 +23,12 @@ s32 PortRule_ItemBoosts(s32 item, s32 type) {
 
 s32 PortRule_ItemBoost(s32 own) {
     return RULE_IS(ITEMS_TYPE_BOOST, TWENTY) ? 20 : own;
+}
+
+// Transform changes the species in battle, not the one in the party.
+s32 PortRule_MetalPowderGuards(s32 species, s32 transformed, s32 side) {
+    if (transformed && RULE_IS(ITEMS_METAL_POWDER, ALWAYS)) species = sBattleActivePartyMons[side]->species;
+    return species == DITTO;
 }
 
 s32 PortRule_RecoilTaken(s32 opponents_left) {
