@@ -2351,6 +2351,21 @@ Fragment46Record *func_8AE06198(void *arg0, s32 arg1, u16 arg2) {
     return result;
 }
 
+// PORT: fixes a bug of the western Stadium 2. Files 2..5 of the area archive are the wild Pokémon of the Japanese Red,
+// Green, Blue and Yellow, and the western game kept that order. But the western Pokémon Blue has the Japanese Green's wild
+// Pokémon, so its map showed the Japanese Blue's (Raticate in Cerulean Cave). Checked against the encounter tables in
+// the Game Boy ROMs: file 3 is the western Blue (the five languages) and the Japanese Green, file 4 the Japanese Blue only.
+// A Japanese Blue keeps file 4. The cartridge's title picture is chosen from D_8AE09E68 and stays Blue.
+#define AREA_FILE_JP_GREEN 3
+#define AREA_FILE_JP_BLUE 4
+extern int Port_GbCartIsJapaneseOrKorean(int channel);
+static s32 Fragment46_GetKantoAreaFile(void) {
+    if (D_8AE09E68 == AREA_FILE_JP_BLUE && !Port_GbCartIsJapaneseOrKorean(GbSave_GetActivePort())) {
+        return AREA_FILE_JP_GREEN;
+    }
+    return D_8AE09E68;
+}
+
 /* mkdraft:func_8AE0626C begin */
 extern u8 D_49B780[];
 extern u8 D_1000000[];
@@ -2474,7 +2489,7 @@ s32 func_8AE0626C(s32 arg0, s32 arg1) {
         default:
             D_8AE098A4 = func_8AE06198(sp20, 0, 0);
             D_8AE098A8 = func_8AE06198(sp20, 0, 1);
-            D_8AE098AC = func_8AE06198(sp20, D_8AE09E68, 0);
+            D_8AE098AC = func_8AE06198(sp20, Fragment46_GetKantoAreaFile(), 0); // PORT: was D_8AE09E68
             break;
         }
     }
