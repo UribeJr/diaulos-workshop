@@ -282,6 +282,30 @@
       ]
     },
     {
+      "id": "items.berserk_gene",
+      "category": "Items",
+      "title": "Berserk Gene",
+      "question": "How long does the confusion from a Berserk Gene last?",
+      "options": [
+        { "id": "two_to_five", "label": "2 to 5 turns", "sets": ["stadium2", "space_world_97", "heartgold", "modern"],
+          "detail": "As long as any other confusion." },
+        { "id": "very_long", "label": "256 turns", "sets": ["crystal"],
+          "detail": "Or as many as were left to the Pokémon in battle before it, if that one was still confused." }
+      ]
+    },
+    {
+      "id": "items.metal_powder",
+      "category": "Items",
+      "title": "Metal Powder and Transform",
+      "question": "Does a Metal Powder still protect a Ditto that has transformed?",
+      "options": [
+        { "id": "until_transform", "label": "No", "sets": ["stadium2", "space_world_97", "heartgold", "modern"],
+          "detail": "It raises Defense and Special Defense by half only while Ditto is itself." },
+        { "id": "always", "label": "Yes", "sets": ["crystal"],
+          "detail": "Defense and Special Defense stay up by half after Transform too." }
+      ]
+    },
+    {
       "id": "accuracy.stages",
       "category": "Accuracy",
       "title": "Accuracy and evasion changes",
@@ -465,6 +489,18 @@
           "detail": "Each hit raises Attack 1 stage, but the user can do nothing else until Rage has no PP left." },
         { "id": "raises_attack_freely", "label": "Its Attack rises, freely", "sets": ["heartgold", "modern"],
           "detail": "By one stage with each hit. The user can stop at any time." }
+      ]
+    },
+    {
+      "id": "moves.counter_missed_ko",
+      "category": "Moves",
+      "title": "Counter after a missed KO move",
+      "question": "What does Counter do when Horn Drill or Fissure has just missed?",
+      "options": [
+        { "id": "fails", "label": "It fails", "sets": ["stadium2", "space_world_97", "heartgold", "modern"],
+          "detail": "There is no damage to give back." },
+        { "id": "knocks_out", "label": "It knocks the foe out", "sets": ["crystal"],
+          "detail": "Even at full HP. After a missed Guillotine it still fails." }
       ]
     },
     {

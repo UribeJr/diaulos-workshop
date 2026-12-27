@@ -29,7 +29,9 @@ STUN_SPORE, HARDEN, BARRIER, SELFDESTRUCT, EXTREMESPEED, SPIKES = 78, 106, 112, 
 ICE_PUNCH, RAPID_SPIN, SING, SUBSTITUTE = 8, 229, 47, 164
 COUNTER, ROCK_SMASH, HI_JUMP_KICK, LOW_KICK = 68, 249, 136, 67
 CLEFAIRY, EEVEE, MARILL, ACID = 35, 133, 183, 51
-CATERPIE, VENUSAUR = 10, 3
+CATERPIE, VENUSAUR, DITTO = 10, 3, 132
+TRANSFORM, HORN_DRILL, FISSURE, GUILLOTINE = 144, 32, 90, 12
+METAL_POWDER, BERSERK_GENE = 35, 152
 PIKACHU, GASTLY, UMBREON, SCIZOR, STEELIX, ONIX, TANGELA = 25, 92, 197, 212, 208, 95, 114
 FREEZE, BURN, PARALYSIS = 0x20, 0x10, 0x40
 NO_CRITICAL = dict(critical_roll=255)
@@ -173,6 +175,15 @@ CASES = {
         "both": lambda *p: damage(p[0]) < damage(p[1]) == damage(p[2]),
         "dragon_scale": lambda *p: damage(p[0]) == damage(p[2]) < damage(p[1]),
         "dragon_fang": lambda *p: damage(p[0]) == damage(p[1]) < damage(p[2])}),
+    # (Harden, so that it survives its own hits)
+    "items.berserk_gene": ([Battle([HARDEN, SPLASH], [SPLASH], [FIRST] * 5 + [SECOND], item1=BERSERK_GENE)], {
+        "two_to_five": lambda p: flags(p.orders()[1], 1, 0xF) & 0x80 and not flags(p.orders()[5], 1, 0xF) & 0x80,
+        "very_long": lambda p: all(flags(o, 1, 0xF) & 0x80 for o in p.orders()[1:7])}),
+    # the computer's Ditto is itself, then transforms before it is hit
+    "items.metal_powder": ([Battle([TACKLE], [m], [FIRST], species2=DITTO, item2=i, **NO_CRITICAL)
+                            for m in (SPLASH, TRANSFORM) for i in (0, METAL_POWDER)], {
+        "until_transform": lambda a, b, c, d: 0 < damage(b) < damage(a) * .8 and 0 < damage(c) == damage(d),
+        "always": lambda a, b, c, d: 0 < damage(b) < damage(a) * .8 and 0 < damage(d) < damage(c) * .8}),
     # against the computer's last Pokémon, also with 1P's last one at 1% of its HP
     "recoil.winning_hit": ([Battle([TAKE_DOWN], [SPLASH], [FIRST], alive2=1, hp2=20),
                             Battle([TAKE_DOWN], [SPLASH], [FIRST], alive2=1, hp2=20, alive1=1, hp1=1)], {
@@ -346,6 +357,10 @@ CASES = {
         "counts_up": lambda a, b: a.executed(1) == [RAGE] and stage(b.orders()[2], 1, ATTACK) == 0,
         "raises_attack_freely": lambda a, b: a.executed(1) == [RAGE] and stage(b.orders()[2], 1, ATTACK) == 1,
         "raises_attack": lambda a, b: a.executed(1) == [RAGE] * 5 and stage(a.states[-1], 1, ATTACK) >= 4}),
+    "moves.counter_missed_ko": ([Battle([COUNTER], [m], [FIRST], alive2=1, accuracy_roll=255)
+                                 for m in (HORN_DRILL, FISSURE, GUILLOTINE)], {
+        "fails": lambda *p: [b.winner for b in p] == [None] * 3 and not any(lost_hp(b, 2) for b in p),
+        "knocks_out": lambda *p: [b.winner for b in p] == [WON, WON, None] and lost_hp(p[2], 2) == 0}),
     "pokemon.types": ([Battle([SPLASH], [SPLASH], [FIRST], species1=SCIZOR)], {
         "final": lambda p: types(p.orders()[0], 1) == (7, 9),
         "beta": lambda p: types(p.orders()[0], 1) == (7, 2)}),

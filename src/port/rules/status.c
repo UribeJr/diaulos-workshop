@@ -59,6 +59,11 @@ s32 PortRule_BurnShift(s32 own) {
     return RULE_IS(STATUS_BURN_DAMAGE, SIXTEENTH) ? 4 : own;
 }
 
+// Crystal does not set the counter. It goes down before it is looked at, so from 0 it takes 256 turns.
+u8 PortRule_BerserkGeneCounter(u8 own, u8 left) {
+    return RULE_IS(ITEMS_BERSERK_GENE, VERY_LONG) ? left : own;
+}
+
 u8 PortRule_ConfusionHitChance(u8 own) {
     return RULE_IS(STATUS_CONFUSION_HIT, THIRD) ? 85 : own;
 }

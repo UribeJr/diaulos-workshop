@@ -470,7 +470,8 @@ void BattleCom_LoadDamageCalcStats(Fragment79DamageContext *arg0) {
                 arg0->attack <<= 1;
             }
         }
-        if (arg0->defender->heldItem == 35 && arg0->defender->species == 132) {
+        // PORT: rule: Metal Powder and Transform, was arg0->defender->species == 132
+        if (arg0->defender->heldItem == 35 && PortRule_MetalPowderGuards(arg0->defender->species, arg0->defender->subStatus5 & SUBSTATUS5_TRANSFORMED, arg0->unk_1C != &BattleCom_GetSimBattleState()->sides[0])) {
             arg0->defense += arg0->defense >> 1;
         }
         arg0->level = arg0->attacker->level;

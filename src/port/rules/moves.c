@@ -62,6 +62,11 @@ u8 PortRule_ProtectChance(u8 used_in_a_row) {
     return RULE_IS(MOVES_PROTECT, ALWAYS) ? 0xFF : 0xFF >> used_in_a_row;
 }
 
+// Counter gives back twice this, unless the move has no power, as Guillotine.
+s32 PortRule_MissedKoDamage(void) {
+    return RULE_IS(MOVES_COUNTER_MISSED_KO, KNOCKS_OUT) ? 0xFFFF : 0;
+}
+
 s32 PortRule_ScreensRunOut(void) {
     return !RULE_IS(MOVES_SCREENS, UNTIL_LEAVING);
 }
