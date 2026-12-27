@@ -5,7 +5,7 @@ s32 func_81700974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, const char *arg4, u8 *
 
 // The rental/party setup screen's state machine: one slot (player) at a time, Fragment14State.active picks the
 // phase (0 slot dialog, 1 rental list, 2 confirm panel, 3 controller dialog, 4 rental list for a chosen controller,
-// 5-7 box view, 8 cancelled, 9 done).
+// 5-7 box view, 8 canceled, 9 done).
 
 u8 func_8005D92C(s32);
 u8 func_800606F4(s32);
@@ -594,7 +594,7 @@ void Fragment14_UpdateControllerDialog(Fragment14State *arg0, void *arg1) {
     }
 }
 
-// Phase 5: a team was picked from a box (or the view was cancelled).
+// Phase 5: a team was picked from a box (or the view was canceled).
 void Fragment14_UpdateSelectionCommit(Fragment14State *arg0, void *arg1) {
     unk_D_8009DF70_24 *data = arg0->data;
     s32 result;

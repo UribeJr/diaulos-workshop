@@ -525,9 +525,9 @@ void func_82A01098(void) {
 // PORT: ResourceManager_GetTexture is declared in port_types.h
 // PORT: GfxRect_DrawTextured is declared in 44E70.h
 
-// Draws the blinking cursor image 0x74 (mirrored in two halves) at (arg0, arg1); its primitive and environment colours
+// Draws the blinking cursor image 0x74 (mirrored in two halves) at (arg0, arg1); its primitive and environment colors
 // cycle between D_82A01904 and D_82A0190C over 45 frames. arg2 advances the cycle.
-// PORT: the decomp's u8 * colour temporaries (IDO register fakes) are plain ints, and the PASTE macro wrapper that
+// PORT: the decomp's u8 * color temporaries (IDO register fakes) are plain ints, and the PASTE macro wrapper that
 // rewrote its callers' arguments is gone.
 void func_82A011E4(s32 arg0, s16 arg1, s32 arg2) {
     u8 *resource;

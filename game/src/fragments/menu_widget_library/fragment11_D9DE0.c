@@ -682,7 +682,7 @@ void func_81605950(void) {
 
 // Draws the panel border as nine func_81602240 quads: four 16x16 corners, two 16-wide
 // vertical edges of height arg3 - 0x20, two 16-high horizontal edges of width
-// arg2 - 0x20, and the centre quad arg2 - 0x20 by arg3 - 0x20. UVs are 0 or 0x10 and
+// arg2 - 0x20, and the center quad arg2 - 0x20 by arg3 - 0x20. UVs are 0 or 0x10 and
 // s/t are 1, -1 or 0 for each piece.
 //
 // The prim-color bytes are OR'd in the order color[1], color[2], color[3], color[0].
@@ -920,7 +920,7 @@ extern void func_81606800(s32, s32);
 extern void Texture_LoadBlock(void *);
 // PORT: Texture_Draw is declared in port_types.h
 
-// Draws a 16-row panel block plus two side panels and fifteen coloured rows.
+// Draws a 16-row panel block plus two side panels and fifteen colored rows.
 // arg0 is the byte address of a 16-entry row array (stride 0x1C), arg1 the
 // screen y origin, arg2 the row mask and arg3 a value forwarded to
 // func_816077B8 for every row. Rows 0..15 are emitted through func_816077B8

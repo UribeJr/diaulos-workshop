@@ -118,7 +118,7 @@ static inline u32 UiColor_Get(const u8 *color) {
 }
 
 // Typed views of a node that the code knows the type of. PORT: the N64 code reached the subtype fields by offset;
-// UiNode_ReportType logs a node whose type differs (a wrong guess in the port's typing), it never changes behaviour.
+// UiNode_ReportType logs a node whose type differs (a wrong guess in the port's typing), it never changes behavior.
 void UiNode_ReportType(const UiNode *node, u8 expected, const char *file, int line);
 static inline void *UiNode_As(void *node, u8 expected, const char *file, int line) {
     if (node != NULL && ((UiNode *)node)->type != expected) {

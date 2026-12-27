@@ -768,9 +768,9 @@ s32 port_osSetTimer(OSTimer* t, OSTime countdown, OSTime interval, OSMesgQueue* 
 
 } // extern "C"
 
-// ---- Behaviour switches that recordings made before them must replay without ---------------------------------
+// ---- Behavior switches that recordings made before them must replay without ---------------------------------
 // A change that moves game timing would make older input recordings replay differently, so each such change writes a
-// line into new recordings, and replaying a recording without that line keeps the old behaviour.
+// line into new recordings, and replaying a recording without that line keeps the old behavior.
 namespace {
 bool ReplayHasLine(const char* tag) {
     const char* rp = getenv("PORT_REPLAY");
@@ -836,7 +836,7 @@ extern "C" int Port_ZeroLogoHold(void) {
 }
 
 // The controllers plugged into the N64, as the game's controller bits (bit 0 = controller 1). libultraship's
-// ControlDeck::Init reports only controller 1, which greys out every multiplayer choice (Free Battle with 2-4
+// ControlDeck::Init reports only controller 1, which grays out every multiplayer choice (Free Battle with 2-4
 // players, team battles, minigames for several players). Controller 1 is always plugged in; controllers 2-4 when a
 // connected controller plays them (pad_assign.h), when the launcher's Controls panel says so
 // (gPort.Controller<N>.PluggedIn), when PORT_CONTROLLERS lists them ("1,2" or "12"), or, replaying a recording, when
@@ -1932,9 +1932,9 @@ static void CheckCapture(bool* stopFrame, bool* shotFrame) {
 // A CPU-drawn frame buffer (RGBA5551, N64 byte order, 320 wide): drawn to the screen with a copy-mode display list.
 extern "C" bool Port_LastFrameFilledWide(void); // interpreter.cpp
 
-// Whether every pixel of a CPU-drawn 320x240 frame buffer has the same colour (the white or black frames the game
+// Whether every pixel of a CPU-drawn 320x240 frame buffer has the same color (the white or black frames the game
 // shows between screens); with the VI repeating the first line, only that line counts
-static bool CpuFrameIsOneColour(const void* fb, bool repeatLine) {
+static bool CpuFrameIsOneColor(const void* fb, bool repeatLine) {
     const uint16_t* p = (const uint16_t*)fb;
     for (int i = 1; i < 320 * (repeatLine ? 1 : 240); i++) {
         if (p[i] != p[0]) {
@@ -1960,13 +1960,13 @@ static void PresentCpuFrame(void* fb, bool black, float xscale, bool repeatLine)
     gDPSetTexturePersp(g++, G_TP_NONE);
     gDPSetTextureFilter(g++, G_TF_POINT);
     gDPSetTextureLUT(g++, G_TT_NONE);
-    // A single-colour frame after a frame that filled a widescreen picture (a widened menu backdrop) is drawn as one
-    // rectangle of that colour, which the renderer widens to the screen edges (a backdrop constant horizontally):
+    // A single-color frame after a frame that filled a widescreen picture (a widened menu backdrop) is drawn as one
+    // rectangle of that color, which the renderer widens to the screen edges (a backdrop constant horizontally):
     // shown 4:3, its black sides flickered between the widescreen frames before and after it
-    const bool wideFill = Port_LastFrameFilledWide() && (black || CpuFrameIsOneColour(fb, repeatLine));
+    const bool wideFill = Port_LastFrameFilledWide() && (black || CpuFrameIsOneColor(fb, repeatLine));
     static const bool sTraceVi = getenv("PORT_TRACE_VI") != nullptr;
-    if (sTraceVi) fprintf(stderr, "[vi] wide fill %d (last frame wide %d, one colour %d, repeat %d)\n", (int)wideFill,
-                                         (int)Port_LastFrameFilledWide(), (int)CpuFrameIsOneColour(fb, repeatLine), (int)repeatLine);
+    if (sTraceVi) fprintf(stderr, "[vi] wide fill %d (last frame wide %d, one color %d, repeat %d)\n", (int)wideFill,
+                                         (int)Port_LastFrameFilledWide(), (int)CpuFrameIsOneColor(fb, repeatLine), (int)repeatLine);
     if (wideFill) {
         gDPLoadTextureTile(g++, black ? zero : (const uint16_t*)fb, G_IM_FMT_RGBA, G_IM_SIZ_16b, width, strip, 0, 0,
                            width - 1, strip - 1, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP,
