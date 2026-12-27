@@ -1100,13 +1100,9 @@ void LatchPads(uint64_t tick) {
 }
 } // namespace
 
-void Port::PublishPads(const void* pads) {
+void Port::PublishPads(const void* pads, const uint8_t* face) {
     std::lock_guard<std::mutex> g(gPadLock);
     memcpy(gPadSnapshot, pads, sizeof(gPadSnapshot));
-}
-
-void Port::PublishFaceButtons(const uint8_t* face) {
-    std::lock_guard<std::mutex> g(gPadLock);
     memcpy(gFaceSnapshot, face, sizeof(gFaceSnapshot));
 }
 

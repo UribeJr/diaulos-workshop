@@ -1027,8 +1027,7 @@ bool PumpFrame() {
         }
         uint8_t face[MAXCONTROLLERS];
         for (int i = 0; i < MAXCONTROLLERS; i++) face[i] = Port::PadFaceButtons(i);
-        PublishFaceButtons(face);
-        PublishPads(pads);
+        PublishPads(pads, face);
     }
     return true;
 }
