@@ -413,6 +413,19 @@ void Port_OrderQueueCommandFrame(u8 side) {
     }
 }
 
+s32 Port_OrderQueueMenu(s32 side) {
+    const OrderQueueSide* s = &sSide[side & 1];
+    if (!QueueAllowed(side & 1)) {
+        return PORT_QUEUE_MENU_NONE;
+    }
+    if (s->q.entering) {
+        return s->entered == HU_OQ_MOVE_QUEUED ? PORT_QUEUE_MENU_MOVES : PORT_QUEUE_MENU_PARTY;
+    }
+    return s->q.state == HU_OQ_MOVE_SELECT ? PORT_QUEUE_MENU_MOVES
+         : s->q.state == HU_OQ_SWITCH_SELECT ? PORT_QUEUE_MENU_PARTY
+                                             : PORT_QUEUE_MENU_NONE;
+}
+
 // ---- the window ----
 
 static BattlePanel* AddPanel(u8 kind, s32 s, u8 part, s32 value) {

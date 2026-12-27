@@ -5,6 +5,9 @@ Usage: tools/screen_diff/run.py <route file> <out dir> [--port-only | --ares-onl
 
 The route (tools/screen_diff/routes/*.route) is a list of tokens, counted in VI frames from power-on, as tools/tour.py:
   A B Z START L R UP DOWN LEFT RIGHT CU CD CL CR, A+B ...   tap (held 6 frames, then 1 idle)
+  FN FE FS FW                                              a face button by position, north / east / south / west, for
+                                                           the combo button (the port only; add A or B for the N64
+                                                           button it is bound to, e.g. LZ+FE+B)
   A@2, hold:A@3:30 ...                                     the same on controller 2, 3 or 4 (a route that names one
                                                            plugs in controllers 1 to the highest it names, on both sides)
   hold:A:30                                                hold 30 frames (then 1 idle)
@@ -100,6 +103,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 BUTTONS = {"A": 0x8000, "B": 0x4000, "Z": 0x2000, "START": 0x1000, "UP": 0x0800, "DOWN": 0x0400, "LEFT": 0x0200,
            "RIGHT": 0x0100, "L": 0x0020, "R": 0x0010, "CU": 0x0008, "CD": 0x0004, "CL": 0x0002, "CR": 0x0001,
            "LZ": 0x0040}  # LZ: the port's extra button (DiaulosPort.h PORT_BTN_LZ); ares does not get it
+# the face buttons by position (hippodrome-utils HU_FACE_*), above the pad's 16 bits; ares does not get them either
+FACES = {"FN": 1 << 16, "FE": 2 << 16, "FS": 4 << 16, "FW": 8 << 16}
+BUTTONS.update(FACES)
 
 
 def parse_route(path):
@@ -264,7 +270,9 @@ def run_port(r, out, extra_env):
         for f, x, y, n in r["sticks"]:
             if f <= e < f + n:
                 sx, sy = x, y
-        lines.append("%d %d %d %d %d 0 0 %d 0 0 %d 0 0\n" % (e, m[0], sx, sy, m[1], m[2], m[3]))
+        pads = [v & 0xFFFF for v in m]
+        faces = " %d %d %d %d" % tuple(v >> 16 for v in m) if any(v >> 16 for v in m) else ""
+        lines.append("%d %d %d %d %d 0 0 %d 0 0 %d 0 0%s\n" % (e, pads[0], sx, sy, pads[1], pads[2], pads[3], faces))
     lines.append("# end %d\n" % r["end"])
     open(rec, "w").writelines(lines)
     shots = os.path.join(out, "port_raw")
@@ -469,8 +477,8 @@ def run_ares(r, out):
     lines = []
     # ares frame n is the port's frame n-1 (the port's replay latches frame f's pad for the frame drawn after it)
     for f, spec, hold in r["presses"]:
-        # LZ is the port's own button (DiaulosPort.h PORT_BTN_LZ): the N64 has none, so ares does not get it
-        names = "+".join(b for b in spec.split("@", 1)[0].split("+") if b.upper() != "LZ")
+        # LZ and the face buttons are the port's own (DiaulosPort.h PORT_BTN_LZ): the N64 has none, so ares does not get them
+        names = "+".join(b for b in spec.split("@", 1)[0].split("+") if b.upper() != "LZ" and b.upper() not in FACES)
         if names:
             lines.append("hold %d %d %s %d\n" % (f + 1, f + hold, names, pad_of(spec)))
     for f, label in r["shots"]:

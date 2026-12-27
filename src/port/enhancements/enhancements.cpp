@@ -6,6 +6,7 @@
 #include "DiaulosPort.h" // Port_StickClaim
 
 #include <hippodrome/analog_dpad.h>
+#include <hippodrome/combo_button.h>
 
 #include <libultraship/libultraship.h>
 
@@ -217,6 +218,33 @@ extern "C" int Port_Enh_AnalogToDigitalEnabled(void) {
 
 extern "C" void Port_Enh_SetAnalogToDigitalEnabled(int on) {
     SetSetting("gEnhancements.AnalogToDigital", on);
+}
+
+namespace {
+// A setting with more than two choices, 0 to count - 1; `byDefault` when it holds anything else.
+int ChoiceSetting(const char* env_name, const char* cvar, int count, int byDefault) {
+    const char* v = getenv(env_name);
+    const int choice = (v != nullptr && *v != '\0') ? atoi(v) : CVarGetInteger(cvar, byDefault);
+    return choice >= 0 && choice < count ? choice : byDefault;
+}
+} // namespace
+
+extern "C" int Port_Enh_ComboMode(void) {
+    return ChoiceSetting("PORT_COMBO_MODE", "gEnhancements.ComboMode", 3, HU_COMBO_OFF);
+}
+
+extern "C" void Port_Enh_SetComboMode(int mode) {
+    CVarSetInteger("gEnhancements.ComboMode", mode);
+    CVarSave();
+}
+
+extern "C" int Port_Enh_ComboGlyphs(void) {
+    return ChoiceSetting("PORT_COMBO_GLYPHS", "gEnhancements.ComboGlyphs", HU_GLYPH_STYLE_COUNT, HU_GLYPH_STYLE_XBOX);
+}
+
+extern "C" void Port_Enh_SetComboGlyphs(int style) {
+    CVarSetInteger("gEnhancements.ComboGlyphs", style);
+    CVarSave();
 }
 
 // The stick as the D-pad and LZ (DiaulosPort.h): the claims of the screens that read them themselves, kept by

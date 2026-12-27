@@ -1,6 +1,7 @@
 #include "global.h"
 #include "fragment79.h"
 #include "enhancements/order_queue.h" // PORT: order queueing hooks
+#include "enhancements/combo_button.h" // PORT: the combo button's glyphs
 #include "fairy_type.h" // PORT: the Fairy type of some battle rules
 #include "DiaulosPort.h"
 #include "47580.h"
@@ -461,6 +462,9 @@ void BattleUi_DrawTypeBadge(s16 arg0, s16 arg1, s32 arg2) {
 
 /* Draws an N64 controller button icon (A/B/C/L/R/START) from archive 0x1E at (x, y). */
 void BattleUi_DrawControllerButtonIcon(s16 arg0, s16 arg1, u16 arg3) {
+    if (Port_ComboDrawIcon(arg0, arg1, arg3)) {
+        return; // PORT: combo button: the button that presses it while LZ is held
+    }
     BattleUi_DrawArchiveTexture(arg0, arg1, 0x1E, (u16)(s32)arg3);
 }
 
@@ -1239,6 +1243,7 @@ void BattleUi_DrawButtonIconsWidget(void *arg0) {
     if (flags & 1) {
         return;
     }
+    Port_ComboIconPanel(p); // PORT: combo button (src/port/enhancements/combo_button.c)
     switch (p->kind) {
     case 4:
         BattleUi_SetPrimColor(p->r, p->g, p->b, p->a);

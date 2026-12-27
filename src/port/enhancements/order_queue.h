@@ -13,6 +13,12 @@ void Port_OrderQueueFrame(void);
 // The battle asks `side` for its action this frame (BattleSelection_UpdateAllSides, before the side's own menu input
 // BattleSelection_UpdateHumanInput): enters the queued order through the game's own menu functions.
 void Port_OrderQueueCommandFrame(u8 side);
+// The queue's own menu `side` is in, or while a queued order is being entered the menu it goes to: Z takes the order
+// back there (the combo button leaves Z alone then). PORT_QUEUE_MENU_NONE when neither.
+#define PORT_QUEUE_MENU_NONE 0
+#define PORT_QUEUE_MENU_MOVES 1
+#define PORT_QUEUE_MENU_PARTY 2
+s32 Port_OrderQueueMenu(s32 side);
 // The queue window's HUD panels (BattlePanel records, 0x28 bytes each) for this frame; the battle HUD
 // (BattleHud_Render) draws them after its own panels in each of its passes.
 u8* Port_OrderQueuePanels(s32* count);

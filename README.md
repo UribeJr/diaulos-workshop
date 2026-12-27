@@ -40,6 +40,7 @@ To download the game, please see the [latest release](https://github.com/team-hi
 - Stat Exp difficulty settings for rentals and COM trainers.
 - Trainer Memory: have a record of what moves and held items opponent trainers have used.
 - Move Queuing: Press Z during move animations to queue a move.
+- Combo button: hold LZ in battle to pick moves and Pokémon with the face buttons instead of the C buttons.
 - Hue editor to change your Pokemon's hue without changing its nickname or make it shiny without changing its DVs.
 - Bug fixes.
 - GSC-accurate Shiny colors.

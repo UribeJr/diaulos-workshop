@@ -118,6 +118,11 @@ int Port_ControllerBits(void);
 #define PORT_BTN_LZ 0x0040
 int Port_LZPressed(int pad);
 void Port_LZClaim(void);
+// The combo button (hippodrome-utils docs/specs/COMBO_BUTTON.md, hippodrome/combo_button.h): osContGetReadData passes
+// every read through hu_combo_update. The battle says where controller `pad` (0-3) is, every frame (`context`: an
+// hu_combo_context), and draws the combo's glyphs while Port_ComboActive(pad) is 1 (Map, a pick menu, LZ held).
+void Port_ComboContext(int pad, int context);
+int Port_ComboActive(int pad);
 // Analog to digital (hippodrome-utils docs/specs/ANALOG_TO_DIGITAL.md, enhancements.h): the stick also works as the
 // D-pad. The game has this itself (ControllerState.flags bit 0: past half tilt the stick sets the D-pad bits, in
 // Cont_ReadInputs) but turns it on only on some screens (the debug menu, My Room's menus, some mini-games); the port turns

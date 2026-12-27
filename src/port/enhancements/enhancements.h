@@ -143,6 +143,15 @@ void Port_Enh_SeedCupRolled(const unsigned char* team);
 int Port_Enh_AnalogToDigitalEnabled(void);
 void Port_Enh_SetAnalogToDigitalEnabled(int on);
 
+// Combo button (COMBO_BUTTON): gEnhancements.ComboMode (hu_combo_mode: 0 Off, the default, 1 Map, 2 Guard;
+// PORT_COMBO_MODE overrides it) and the glyphs the battle's menus show while Map's combo is on,
+// gEnhancements.ComboGlyphs (hu_glyph_style: 0 C-button, 1 Nintendo, 2 Xbox, the default, 3 PlayStation;
+// PORT_COMBO_GLYPHS). The input side is in os_devices.cpp (osContGetReadData), the battle's in combo_button.c.
+int Port_Enh_ComboMode(void);
+void Port_Enh_SetComboMode(int mode);
+int Port_Enh_ComboGlyphs(void);
+void Port_Enh_SetComboGlyphs(int style);
+
 // Better rental navigation (BETTER_RENTAL_NAVIGATION): gEnhancements.RentalNavigation, ON by default
 // (PORT_RENTAL_NAVIGATION=0/1 overrides it). On the rental list (fragment14) Z moves the party panel's cursor, A
 // replaces and B removes the Pokémon under it, LZ edits its held item, Start goes on once there are enough for a
