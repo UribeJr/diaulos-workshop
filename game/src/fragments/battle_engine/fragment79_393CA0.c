@@ -5183,7 +5183,7 @@ void Battle_ResolveFutureSight(void) {
                     // PORT: Focus Band / Future Sight fix (hippodrome-utils game_specific/2/FOCUS_BAND_FUTURE_SIGHT_FIX):
                     // the original keeps the held-item cache of the turn's last move, so the Focus Band check reads
                     // that move's defender's item. Reload it from the active rows for this hit, as
-                    // Battle_RunSideCommandSequence does, and put the old cache back afterwards.
+                    // Battle_RunSideCommandSequence does, and put the old cache back afterward.
                     s32 fixItems = Port_Enh_FocusBandFutureSightFixEnabled();
                     u8 savedAtkItem = sBattleAttackerHeldItem;
                     u8 savedDefItem = sBattleDefenderHeldItem;

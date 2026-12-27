@@ -25,7 +25,7 @@ static u8 sFontHeader[4]; // PORT: see Font_LoadAnkTables
 static struct FontHeightRecord sFontRecords[6];
 static void *sFontArchive;
 // PORT: the item groups (a host struct FontItemGroup array) the N64 kept at 0x50 of the font state: a host pointer
-// would overlap the colour stack at 0x54
+// would overlap the color stack at 0x54
 static struct FontItemGroup *sFontItemGroups;
 #define FONT_BITMAP_OFFSET ((u16)((sFontHeader[2] << 8) | sFontHeader[3])) // PORT: was D_80126F5A (big-endian u16)
 
@@ -145,7 +145,7 @@ s32 Font_SelectLoadedFont(u8 *state, s32 mode, s32 font) {
 }
 
 // PORT: the opacity text is drawn at (Port_TextSetOpacity), for the port's enhancement windows that fade their text
-// in and out with them. The colour stacks keep the colours the game set; only what reaches the RDP is scaled.
+// in and out with them. The color stacks keep the colors the game set; only what reaches the RDP is scaled.
 extern u8 *D_80126F50;
 static u8 sPortTextOpacity = 255;
 
@@ -164,7 +164,7 @@ void Port_TextSetOpacity(u8 opacity) {
     if (state == NULL) {
         return;
     }
-    // redraw the current colours at the new opacity
+    // redraw the current colors at the new opacity
     color = state + 0x54 + (state[0x7C] << 2);
     gDPPipeSync(D_800D0510++);
     gDPSetEnvColor(D_800D0510++, color[0], color[1], color[2], Port_TextAlpha(color[3]));

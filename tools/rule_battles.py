@@ -164,7 +164,7 @@ CASES = {
         "one_to_four": lambda *p: {slept(b) for b in p} == {1, 2, 3, 4},
         "one_to_three_even": lambda *p: {slept(b) for b in p} == {1, 2, 3},
         "zero_to_six": lambda *p: {slept(b) for b in p} <= {0, 1, 2, 3, 4, 5, 6} and max(slept(b) for b in p) > 3}),
-    # String Shot lowers the paralysed Pokémon's Speed; Growl the burnt one's Attack
+    # String Shot lowers the paralyzed Pokémon's Speed; Growl the burned one's Attack
     "status.stat_cuts": ([Battle([STRING_SHOT], [SPLASH], [FIRST], status2=PARALYSIS),
                           Battle([GROWL], [SPLASH], [FIRST], status2=BURN)], {
         "lost": lambda a, b: current(a.orders()[1], 2, SPEED) > raw(a.orders()[1], 2, SPEED) / 2

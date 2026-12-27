@@ -208,7 +208,7 @@ file,Save,Part.,セーブ,Save,Stand,세이브,Sauv.,Salv.,
 ,Controller defaults (the keyboard plays player 1),Valores predeterminados del control (el teclado es del jugador 1),コントローラーの初期設定（キーボードはプレイヤー1用）,Padrões do controle (o teclado é do jogador 1),Standard für den Controller (die Tastatur gehört Spieler 1),컨트롤러 기본값 (키보드는 플레이어 1의 것),Réglages par défaut de la manette (le clavier est au joueur 1),Predefiniti del controller (la tastiera è del giocatore 1),
 ,"""{0}"" is connected but not recognized: its buttons are unknown.","""{0}"" está conectado pero no se reconoce: sus botones son desconocidos.",「{0}」は接続されていますが認識できません：ボタンの配置が不明です。,"""{0}"" está conectado, mas não foi reconhecido: seus botões são desconhecidos.","""{0}"" ist eingesteckt, wird aber nicht erkannt: Seine Tasten sind unbekannt.","""{0}""이(가) 연결되었지만 인식되지 않습니다: 버튼을 알 수 없습니다.","""{0}"" est branchée mais pas reconnue : ses boutons sont inconnus.","""{0}"" è collegato ma non riconosciuto: i suoi pulsanti sono sconosciuti.",
 ,Set it up,Configurarlo,設定する,Configurar,Einrichten,설정하기,Configurer,Configura,
-,"Click a binding to change it, right-click to remove it, + to add one. Grey: keyboard, blue: controller.","Clic en una asignación para cambiarla, clic derecho para quitarla, + para agregar otra. Gris: teclado, azul: control.",割り当てをクリックで変更、右クリックで削除、+で追加。灰色：キーボード、青：コントローラー。,"Clique em uma atribuição para mudá-la, clique direito para removê-la, + para adicionar. Cinza: teclado, azul: controle.","Klicke auf eine Belegung zum Ändern, rechts zum Entfernen, + zum Hinzufügen. Grau: Tastatur, blau: Controller.","지정을 클릭해 변경, 오른쪽 클릭으로 제거, +로 추가. 회색: 키보드, 파랑: 컨트롤러.","Cliquez sur une touche pour la changer, clic droit pour la retirer, + pour en ajouter. Gris : clavier, bleu : manette.","Fai clic su un comando per cambiarlo, clic destro per toglierlo, + per aggiungerne. Grigio: tastiera, blu: controller.",
+,"Click a binding to change it, right-click to remove it, + to add one. Gray: keyboard, blue: controller.","Clic en una asignación para cambiarla, clic derecho para quitarla, + para agregar otra. Gris: teclado, azul: control.",割り当てをクリックで変更、右クリックで削除、+で追加。灰色：キーボード、青：コントローラー。,"Clique em uma atribuição para mudá-la, clique direito para removê-la, + para adicionar. Cinza: teclado, azul: controle.","Klicke auf eine Belegung zum Ändern, rechts zum Entfernen, + zum Hinzufügen. Grau: Tastatur, blau: Controller.","지정을 클릭해 변경, 오른쪽 클릭으로 제거, +로 추가. 회색: 키보드, 파랑: 컨트롤러.","Cliquez sur une touche pour la changer, clic droit pour la retirer, + pour en ajouter. Gris : clavier, bleu : manette.","Fai clic su un comando per cambiarlo, clic destro per toglierlo, + per aggiungerne. Grigio: tastiera, blu: controller.",
 ,Press a key or controller input for {0},Presiona una tecla o un botón del control para {0},{0}に使うキーかコントローラーの入力を押してください,Aperte uma tecla ou um comando do controle para {0},Drücke eine Taste oder eine Eingabe am Controller für {0},{0}에 쓸 키나 컨트롤러 입력을 누르세요,Appuyez sur une touche ou une commande de la manette pour {0},Premi un tasto o un comando del controller per {0},
 ,Esc cancels,Esc cancela,Escで中止,Esc cancela,Esc bricht ab,Esc로 취소,Échap annule,Esc annulla,
 ,{0} (controller),{0} (control),{0}（コントローラー）,{0} (controle),{0} (Controller),{0} (컨트롤러),{0} (manette),{0} (controller),
@@ -380,7 +380,7 @@ antialiasing e Movimento fluido disattivati, VSync e Piena velocità attivi.",
 ,Hue choice,Elección de tono,色合い選択,Escolha de cor,Farbtonwahl,색조 선택,Choix de teinte,Scelta della tinta,
 ,Restricted,Limitada,制限あり,Restrita,Begrenzt,제한,Limité,Limitata,
 ,Unrestricted,Libre,自由,Livre,Frei,자유,Libre,Libera,
-,"Pick each Pokémon's colour on its card in the team entry screens:
+,"Pick each Pokémon's color on its card in the team entry screens:
 L / R (15° steps), the stick (smooth) or the D-pad (1°), Z for the game's own.
 Restricted: only the hues a nickname can give that species.
 Kept in a file beside the save.","Elige el color de cada Pokémon en su tarjeta en las pantallas de inscripción del equipo:
@@ -408,8 +408,8 @@ Conservata in un file accanto al salvataggio.",
 ,Replay hues,Tonos en repeticiones,リプレイの色合い,Cores nos replays,Farben in Replays,리플레이 색조,Teintes des replays,Tinte nei replay,
 ,Non-nicknamed,Sin mote,名前なし,Sem apelido,Ohne Spitznamen,별명 없음,Sans surnom,Senza nome,
 ,All,Todos,すべて,Todos,Alle,전부,Tous,Tutti,
-,"Random colours for the Pokémon of Showdown replays (Mobile Stadium's Battle Data):
-Non-nicknamed: only the ones without a nickname. Each keeps its colour every time.
+,"Random colors for the Pokémon of Showdown replays (Mobile Stadium's Battle Data):
+Non-nicknamed: only the ones without a nickname. Each keeps its color every time.
 The hues follow Hue choice: any with Unrestricted, else the species' own range.","Colores al azar para los Pokémon de las repeticiones de Showdown (Datos de combate del Estadio Móvil):
 Sin mote: solo los que no tienen mote. Cada uno conserva siempre su color.
 Los tonos siguen la Elección de tono: cualquiera con Libre; si no, el rango propio de la especie.","Showdownのリプレイ（モバイルスタジアムの対戦データ）のポケモンの色をランダムにします：
@@ -431,7 +431,7 @@ Le tinte seguono la Scelta della tinta: qualsiasi con Libera, altrimenti la gamm
 ,NES,NES,NES,NES,NES,NES,NES,NES,
 ,Famicom,Famicom,ファミコン,Famicom,Famicom,패미컴,Famicom,Famicom,
 ,"In My Room, the NES and Super NES become the Famicom and Super Famicom. Only Stadium 2 changes: the Game Boy games keep their own consoles. Needs a Japanese ROM beside the game's. NES by default.","En Mi Cuarto, la NES y la Super NES pasan a ser la Famicom y la Super Famicom. Solo cambia Stadium 2: los juegos de Game Boy conservan sus consolas. Necesita una ROM japonesa junto a la del juego. NES de forma predeterminada.",わたしの部屋のNESとSuper NESがファミコンとスーパーファミコンになります。変わるのはスタジアム金銀だけで、ゲームボーイのソフトの中のゲーム機は変わりません。ゲームのROMと同じ場所に日本版ROMが必要です。最初はNESです。,"No Meu Quarto, o NES e o Super NES viram o Famicom e o Super Famicom. Só o Stadium 2 muda: os jogos de Game Boy mantêm seus consoles. Precisa de uma ROM japonesa ao lado da ROM do jogo. NES por padrão.",In Mein Zimmer werden NES und Super NES zu Famicom und Super Famicom. Nur Stadium 2 ändert sich: Die Game-Boy-Spiele behalten ihre Konsolen. Braucht ein japanisches ROM neben dem des Spiels. Standardmäßig NES.,내 방의 NES와 Super NES가 패미컴과 슈퍼 패미컴으로 바뀝니다. 스타디움 2에서만 바뀌고 게임보이 게임 속 게임기는 그대로입니다. 게임 롬과 같은 폴더에 일본판 롬이 필요합니다. 처음에는 NES입니다.,"Dans Ma Chambre, la NES et la Super NES deviennent la Famicom et la Super Famicom. Seul Stadium 2 change : les jeux Game Boy gardent leurs consoles. Nécessite une ROM japonaise à côté de celle du jeu. NES par défaut.","Nella Mia Stanza, NES e Super NES diventano Famicom e Super Famicom. Cambia solo Stadium 2: i giochi Game Boy mantengono le loro console. Serve una ROM giapponese accanto a quella del gioco. NES di base.",
-,"GSC shiny colours
+,"GSC shiny colors
 (experimental)","Colores variocolor de GSC
 (experimental)","金銀の色違い
 （実験中）","Cores shiny de GSC
@@ -440,7 +440,7 @@ Le tinte seguono la Scelta della tinta: qualsiasi con Libera, altrimenti la gamm
 (실험)","Couleurs chromatiques
 GSC (expérimental)","Colori cromatici GSC
 (sperimentale)",
-,"EXPERIMENTAL: shinies are recoloured from their Gold, Silver and Crystal shiny palettes instead of Stadium 2's hue turn (a red Scyther). Some look wrong: a GB palette has two colours.
+,"EXPERIMENTAL: shinies are recolored from their Gold, Silver and Crystal shiny palettes instead of Stadium 2's hue turn (a red Scyther). Some look wrong: a GB palette has two colors.
 Needs a Gold, Silver or Crystal cart in a Transfer Pak slot. Off by default.","EXPERIMENTAL: los variocolor toman los colores de sus paletas variocolor de Oro, Plata y Cristal en vez del giro de tono de Stadium 2 (un Scyther rojo). Algunos se ven mal: una paleta de GB tiene dos colores.
 Requiere un cartucho de Oro, Plata o Cristal en un Transfer Pak. Desactivado de forma predeterminada.","実験中：色違いの色を、スタジアム金銀の色合いの変化ではなく金・銀・クリスタルの色違いの色にします（赤いストライクなど）。GBの色は2色なので、変に見えるものもあります。
 64GBパックに金・銀・クリスタルのカートリッジが必要です。最初はオフです。","EXPERIMENTAL: os shiny usam as cores das paletas shiny de Gold, Silver e Crystal em vez do giro de matiz do Stadium 2 (um Scyther vermelho). Alguns ficam estranhos: uma paleta de GB tem duas cores.

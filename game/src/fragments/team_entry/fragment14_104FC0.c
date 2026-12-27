@@ -632,7 +632,7 @@ extern void Audio_PlayCue(u32 arg0); // PORT: as defined in src/audio_cue_dispat
 
 
 extern u8 *Icon_LoadForPokemon(u8 *destination, s32 id, u8 *mon); // PORT: as defined in game/src/4CC20.c
-// PORT: the hue choice enhancement changed the card's Pokémon's colour: build its model again with the new hue
+// PORT: the hue choice enhancement changed the card's Pokémon's color: build its model again with the new hue
 // (Model_ComputeNicknameColorVariant applies it as the model loads), turned as it was.
 static void Fragment14_PortHueChanged(Fragment14Detail *arg0) {
     ModelPreviewState *preview = arg0->model;

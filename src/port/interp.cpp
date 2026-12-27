@@ -409,7 +409,7 @@ float Dist(const MtxF& x, const MtxF& y) {
 // comes, and everything after it moves up a place) or whose number changes. So the n-th pairing is kept only when
 // every matrix's own partner is its nearest one in the older frame; otherwise each one takes its nearest partner, and
 // only when that is unambiguous (clearly nearer than any other candidate, and nearer than half the spacing between
-// the candidates). Anything else is drawn as built: a wrong partner blends one object towards another's place.
+// the candidates). Anything else is drawn as built: a wrong partner blends one object toward another's place.
 void MatchGroup(const Frame& a, const Frame& b, const std::vector<uint32_t>& ga, const std::vector<uint32_t>& gb,
                 std::vector<int>& partner, Stats* st) {
     size_t na = ga.size(), nb = gb.size();

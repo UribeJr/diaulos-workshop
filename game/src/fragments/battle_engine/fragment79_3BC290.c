@@ -996,7 +996,7 @@ void BattleCom_ApplyOppFlyDigImmunity(u8 *arg0) {
     other = 1 - side;
     BattleCom_GetSimActiveMon(side);
     mon = BattleCom_GetSimActiveMon(other);
-    // FAKE: the mask is a no-op; without it IDO rematerialises view from the stack slot after
+    // FAKE: the mask is a no-op; without it IDO rematerializes view from the stack slot after
     // the branch instead of keeping arg0 in a3 (diff score 552).
     view = (Fragment79EffectView *)(arg0 + 4);
     entry = (u8 *)view + side;

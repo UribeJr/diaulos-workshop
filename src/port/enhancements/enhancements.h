@@ -189,7 +189,7 @@ typedef struct PortEnhBattleView {
     hu_side sides[2]; // 0 = the left trainer (1P), 1 = the right one
     char names[2][HU_SIDE_MAX][PORT_ENH_TEXT];
     char moves[2][HU_SIDE_MAX][HU_CARD_MOVES][PORT_ENH_TEXT];
-    uint8_t moveTypes[2][HU_SIDE_MAX][HU_CARD_MOVES]; // hu_type, for the move names' colours
+    uint8_t moveTypes[2][HU_SIDE_MAX][HU_CARD_MOVES]; // hu_type, for the move names' colors
     hu_speed_range speed[2][HU_SIDE_MAX];             // as shown: the active one's with its stage and paralysis
     char items[2][HU_SIDE_MAX][PORT_ENH_TEXT];        // the held item's name once known, "" otherwise
     int32_t viewer; // the side whose own Pokémon are known (0 against the COM), -1 if none

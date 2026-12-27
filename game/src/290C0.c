@@ -536,7 +536,7 @@ void Announcer_CommentOnSituation(void) {
 
     sp1D = -1;
     if (D_800D1B88[0]->unk26 == 0) {} // FAKE
-    // PORT: decomp FAKE dropped: it reads an uninitialised local (UB; clang may compile the path into a trap)
+    // PORT: decomp FAKE dropped: it reads an uninitialized local (UB; clang may compile the path into a trap)
     if ((D_800D1B88[0]->unk26 * 100U) / D_800D1B88[0]->unk28 >= ((u32)D_800D1B88[1]->unk26 * 100U) / (u32)D_800D1B88[1]->unk28) {
     if ((u32)D_800D1B88[1]->unk26 == 0) {} // FAKE
         w1 = 0;

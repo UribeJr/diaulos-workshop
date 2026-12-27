@@ -198,7 +198,7 @@ int Port_HudAnchorSide(const void* camera); // -1 left, 1 right, 0 none
 // markers are stretched over the whole width of a widescreen picture (interpreter.cpp sWideRects).
 #define gDPPortWideRectsBegin(pkt) gDPNoOpTag3(pkt, 0x50, 0, 1)
 #define gDPPortWideRectsEnd(pkt) gDPNoOpTag3(pkt, 0x50, 0, 0)
-// Preserve the CPU pixels of the next colour image before a GPU blend (interpreter.cpp RttInitialize).
+// Preserve the CPU pixels of the next color image before a GPU blend (interpreter.cpp RttInitialize).
 #define gDPPortPreserveColorImage(pkt) gDPNoOpTag3(pkt, 0x51, 0, 1)
 // The battle HUD in a widescreen picture: what is drawn between these markers moves to the left or right edge of the
 // picture (by the margin beside the 4:3 frame) and is not cut at the 4:3 sides (interpreter.cpp sAnchor), so the
@@ -249,7 +249,7 @@ unsigned long long Port_CamlogAnimFrame(void);
 
 // Draw the frame the game is building now even when frames are being skipped (running fast, or catching up after a
 // slow frame). For screens that draw part of the picture only on some frames and keep it from the frame buffer on the
-// N64 afterwards (the main menu's top bar): skipping the frames that draw it leaves an old picture there for good.
+// N64 afterward (the main menu's top bar): skipping the frames that draw it leaves an old picture there for good.
 void Port_MustDrawThisFrame(void);
 
 // ---------------------------------------------------------------------------------------------------------------------
