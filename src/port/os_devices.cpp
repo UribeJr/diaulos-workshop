@@ -2091,7 +2091,19 @@ static void TryPresentCpuFrame() {
 // draws over the previous picture with a changed amount of drawing is drawn after all, as when running fast), so that
 // the game catches up and keeps producing sound at the real rate. At most 2 frames in a row are skipped.
 // The launcher's Graphics panel switches it (gPort.FrameSkip, default on); PORT_NO_FRAME_SKIP=1 turns it off.
+// PORT_DEBUG_FRAME_SKIP=<from>-<to>[,<from>-<to>...] (test): the game counts as behind on these retraces and on no
+// others, at any speed: a slow computer falls behind at random, so what it loses is lost at the same place in each run.
 static bool WantSkipWhileBehind() {
+    static const char* const sDebug = getenv("PORT_DEBUG_FRAME_SKIP");
+    if (sDebug != nullptr) {
+        const unsigned long long tick = gTick.load();
+        for (const char* p = sDebug; p != nullptr; p = strchr(p, ',')) {
+            if (*p == ',') p++;
+            unsigned long long from = 0, to = 0;
+            if (sscanf(p, "%llu-%llu", &from, &to) == 2 && tick >= from && tick <= to) return true;
+        }
+        return false;
+    }
     static const bool sOff = getenv("PORT_NO_FRAME_SKIP") != nullptr && atoi(getenv("PORT_NO_FRAME_SKIP")) != 0;
     if (sOff || Port_Speed() != 1.0 || !Port_Lockstep() || CVarGetInteger("gPort.FrameSkip", 1) == 0) return false;
     constexpr int64_t kSkipLagNs = 16666667;
