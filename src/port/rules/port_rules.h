@@ -67,6 +67,7 @@ int32_t PortRule_SureMovesMiss(void);
 uint8_t* PortRule_TypeChart(uint8_t* own); // attacker, defender, times ten; ends with 0xFF
 uint8_t PortRule_SpeciesType(uint8_t own, uint8_t species, int32_t second);
 uint8_t PortRule_MoveType(uint8_t own, uint8_t move);
+uint8_t PortRule_MoveTypeOf(uint8_t species, uint8_t move); // Move_GetType, when a Pokémon of this species uses it
 
 // latest.c
 enum { MOVE_EFFECT, MOVE_POWER, MOVE_ACCURACY, MOVE_PP, MOVE_CHANCE };
@@ -75,7 +76,8 @@ uint8_t PortRule_PowerAgainst(uint8_t own, uint8_t move, uint8_t target); // tar
 void PortRule_FillPp(void* pokemon); // a saved Pokémon that comes to play
 void PortRule_ResumesPlay(void* pokemon); // one of a suspended cup, which is read before there is a mode
 void PortRule_SavePp(void* record); // the saved form of one
-int32_t PortRule_MoveIsPhysical(int32_t own, uint8_t move);
+int32_t PortRule_MoveIsPhysical(uint8_t type, uint8_t move);
+int32_t PortRule_UsersMoveIsPhysical(uint8_t species, uint8_t move); // when a Pokémon of this species uses it
 uint8_t PortRule_BaseStat(uint8_t own, uint8_t species, uint8_t stat); // stat: HP, Attack, Defense, Speed, the Specials
 int32_t PortRule_HiddenPowerPower(int32_t own);
 uint8_t PortRule_StagesOf(uint8_t own, uint8_t move, uint8_t stat); // how many the move changes; stat 6 is Evasion

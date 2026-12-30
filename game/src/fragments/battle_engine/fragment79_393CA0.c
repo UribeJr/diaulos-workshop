@@ -376,8 +376,8 @@ u8 BattleUtil_SwapByteNibbles(u8 arg0) {
 extern u8 Move_GetType(u8);
 
 /* Returns 1 if the move's Gen 2 type ID is 0x14 (Fire) or higher (special category), or 0 for physical types. */
-s32 BattleMove_IsSpecialCategory(u8 arg0) {
-    if (PortRule_MoveIsPhysical(Move_GetType(arg0) < 0x14, arg0)) return 0; // PORT: rule: physical or special
+s32 BattleMove_IsSpecialCategory(u8 species, u8 arg0) { // PORT: species: whose move it is
+    if (PortRule_UsersMoveIsPhysical(species, arg0)) return 0; // PORT: rule: physical or special, was Move_GetType(arg0) < 0x14
     return 1;
 }
 
@@ -412,7 +412,7 @@ void Battle_LoadMoveCommandStream(u8 move_id) {
     Port_XcheckMoveCommand(move_id);
     sBattleCurrentMoveId = move_id;
     sBattleCurrentMoveSlot = 0;
-    sBattleCurrentMoveType = Move_GetType(sBattleCurrentMoveId);
+    sBattleCurrentMoveType = PortRule_MoveTypeOf(sBattleActiveMons[sBattleAttackerSide]->species, sBattleCurrentMoveId); // PORT: rule: Pixilate, was Move_GetType(sBattleCurrentMoveId)
     sBattleCurrentMovePower = PortRule_PowerAgainst(Move_GetPower(sBattleCurrentMoveId), sBattleCurrentMoveId, sBattleActiveMons[sBattleDefenderSide]->species); // PORT: rule: Low Kick goes by weight
     sBattleCurrentMoveAccuracy = Move_GetAccuracy(sBattleCurrentMoveId);
     sBattleCurrentMoveEffect = Move_GetEffect(sBattleCurrentMoveId);
@@ -1551,7 +1551,7 @@ void BattleDamage_RollCriticalHit(void) {
 void BattleDamage_PrepareAttackDefense(void) {
     sBattleCurrentDamage = 0;
     if ((u8)sBattleCurrentMovePower == 0) return;
-    if (PortRule_MoveIsPhysical((u8)sBattleCurrentMoveType < 20, sBattleCurrentMoveId)) { // PORT: rule: physical or special
+    if (PortRule_MoveIsPhysical(sBattleCurrentMoveType, sBattleCurrentMoveId)) { // PORT: rule: physical or special, was sBattleCurrentMoveType < 20
         if (BattleDamage_ShouldUseModifiedStats(0)) {
             sBattleCalcAttackStat = sBattleActiveMons[sBattleAttackerSide]->modifiedAttack;
             sBattleCalcDefenseStat = sBattleActiveMons[sBattleDefenderSide]->modifiedDefense;
@@ -3136,7 +3136,7 @@ void BattleCommand_Counter(void) {
             sBattleDisplayEffectiveness = 0;
             return;
         }
-        if (BattleTurn_IsActingFirst() == 0 && Move_GetPower(field) != 0 && BattleMove_IsSpecialCategory(field) != 1) {
+        if (BattleTurn_IsActingFirst() == 0 && Move_GetPower(field) != 0 && BattleMove_IsSpecialCategory(sBattleActiveMons[sBattleDefenderSide]->species, field) != 1) {
             if (sBattleCurrentDamage != 0) {
                 sBattleCurrentDamage *= 2;
                 if (sBattleCurrentDamage >= 0x10000)
@@ -3237,7 +3237,7 @@ extern char *Type_GetName(u8);
 /* Changes the user's type to a random type that resists or is immune to the defender's last used move type. */
 void BattleCommand_Conversion2(void) {
     u8 status = sBattleActiveMons[sBattleDefenderSide]->unk_26[0];
-    u8 result = Move_GetType(status);
+    u8 result = PortRule_MoveTypeOf(sBattleActiveMons[sBattleDefenderSide]->species, status); // PORT: rule: Pixilate, was Move_GetType(status)
     if (status == 0 || result == 0x13) {
         BattleSnapshot_SetPrevTextMeta(sBattleAttackerSide, -1);
         if (sBattleActiveMons[sBattleDefenderSide]->subStatus1 & SUBSTATUS1_PROTECT) BattleSnapshot_AppendPrevText(0xB6);
@@ -4435,7 +4435,7 @@ void BattleCommand_MirrorCoat(void) {
     if (Move_GetPower(field) == 0) {
         return;
     }
-    if (BattleMove_IsSpecialCategory(field) != 0) {
+    if (BattleMove_IsSpecialCategory(sBattleActiveMons[sBattleDefenderSide]->species, field) != 0) {
         if (sBattleCurrentDamage != 0) {
             sBattleCurrentDamage = sBattleCurrentDamage << 1;
             if (sBattleCurrentDamage >= 0x10000) {
@@ -4708,14 +4708,14 @@ void BattleCommand_EmitStandardImpact(void) {
     }
     if ((s16) sBattleLastAppliedDamage > 0) {
         if (sBattleTeams[sBattleAttackerSide]->comProfileId != 0) {
-            if (func_800630C0(sBattleCurrentMoveId) != 0) {
+            if (PortRule_UsersMoveIsPhysical(sBattleActiveMons[sBattleAttackerSide]->species, sBattleCurrentMoveId) != 0) { // PORT: rule: Pixilate, was func_800630C0(sBattleCurrentMoveId)
                 BattleMoveState_CopyPartyStatToRecord(sBattleDefenderSide, sBattleTeams[sBattleDefenderSide]->activePartyIndex, 1);
             } else {
                 BattleMoveState_CopyPartyStatToRecord(sBattleDefenderSide, sBattleTeams[sBattleDefenderSide]->activePartyIndex, 4);
             }
         }
         if (sBattleTeams[sBattleDefenderSide]->comProfileId != 0) {
-            if (func_800630C0(sBattleCurrentMoveId) != 0) {
+            if (PortRule_UsersMoveIsPhysical(sBattleActiveMons[sBattleAttackerSide]->species, sBattleCurrentMoveId) != 0) { // PORT: rule: Pixilate, was func_800630C0(sBattleCurrentMoveId)
                 BattleMoveState_CopyPartyStatToRecord(sBattleAttackerSide, sBattleTeams[sBattleAttackerSide]->activePartyIndex, 0);
             } else {
                 BattleMoveState_CopyPartyStatToRecord(sBattleAttackerSide, sBattleTeams[sBattleAttackerSide]->activePartyIndex, 3);

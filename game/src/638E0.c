@@ -150,4 +150,4 @@ s32 func_80063044(u8 arg0) {
     return 0;
 }
 
-extern u8 Move_GetType(u8);s32 func_800630C0(u8 arg0){return PortRule_MoveIsPhysical(Move_GetType(arg0)<0x14, arg0);} // PORT: rule: physical or special
+extern u8 Move_GetType(u8);s32 func_800630C0(u8 arg0){return PortRule_MoveIsPhysical(Move_GetType(arg0), arg0);} // PORT: rule: physical or special

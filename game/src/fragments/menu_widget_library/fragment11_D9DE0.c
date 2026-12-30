@@ -1,4 +1,5 @@
 #include "global.h"
+#include "rules/port_rules.h" // PORT: the battle rules (src/port/rules)
 #include "fragment11.h"
 #include "fairy_type.h" // PORT: the Fairy type of some battle rules
 
@@ -785,7 +786,7 @@ extern void Font_SetActive();
 extern void Font_SetLineHeight();
 extern void Font_ResetDrawState();
 extern void Font_EndDraw();
-void func_81606304(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_81606304(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 species) { // PORT: species
     u32 idx;
     f32 pct;
     f32 ratio;
@@ -803,11 +804,11 @@ void func_81606304(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             Fragment11_SetClippedScissor(&D_800D0510, arg0 + 8, arg1 + 8, arg2 - 0x13, arg3 - 0x13);
             Font_ResetDrawState();
             Font_SetActive(8, 0);
-            func_81602DA4(Move_GetType(idx));
+            func_81602DA4(PortRule_MoveTypeOf(species, idx)); // PORT: rule: Pixilate, was Move_GetType(idx)
             Font_Printf(arg0 + 0xE, arg1 + 0xE, Move_GetName(idx));
             width = Font_MeasureTextExtent(4, 0, "%s%s", Text_GetString(0xD, 1), Text_GetString(0xD, 0x16));
             Font_SetActive(4, 0);
-            Font_Printf(arg0 + width + 0xA4, arg1 + 0x12, Type_GetName(Move_GetType(idx)));
+            Font_Printf(arg0 + width + 0xA4, arg1 + 0x12, Type_GetName(PortRule_MoveTypeOf(species, idx))); // PORT: rule: Pixilate, was Move_GetType(idx)
             Font_SetActive(4, 0);
             Font_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF);
             Font_Printf(arg0 + 0xA4, arg1 + 0x12, "%s%s", Text_GetString(0xD, 1), Text_GetString(0xD, 0x16));

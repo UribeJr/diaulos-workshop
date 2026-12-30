@@ -3444,7 +3444,7 @@ void BattleSnapshot_AppendCritOrOhkoMessage(u8 arg0);
 void BattleSnapshot_BuildStatChangeHeader(u8 arg0);
 void BattleText_BindActiveMonNames(u8 arg0);
 s32 BattleUtil_IsByteInTerminatedList(u8 arg0, u8 *arg1);
-s32 BattleMove_IsSpecialCategory(u8 arg0);
+s32 BattleMove_IsSpecialCategory(u8 species, u8 arg0);
 void Battle_LoadMoveCommandStream(u8 move_id);
 void BattleCommand_SeekForwardToOpcode(u8 arg0);
 void BattleStats_ApplyStageMultiplier(u16 *arg0, u16 arg1, u8 arg2);

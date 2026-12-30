@@ -11,6 +11,7 @@
 #include "audio_cue_dispatch.h"
 #include "fragments/menu_widget_library/fragment11.h"
 #include "controller.h"
+#include "rules/port_rules.h" // PORT: the battle rules (src/port/rules)
 #include "enhancements/hue_choice.h" // PORT: hue choice (an enhancement)
 #include "enhancements/gags.h" // PORT: the gags (joke enhancements, off by default)
 
@@ -422,7 +423,7 @@ void func_8130DEB8(Fragment14Detail *arg0, void *arg1) {
                 if (i == 0 || i == 3) {
                     xo1 -= Font_MeasureTextExtent(4, 1, (const char *)Move_GetName(data[2 + i]));
                 }
-                func_81603C84(x + xo1 - 0x17, D_813127D0[i] + y - 2, Move_GetType(data[2 + i]));
+                func_81603C84(x + xo1 - 0x17, D_813127D0[i] + y - 2, PortRule_MoveTypeOf(data[0], data[2 + i])); // PORT: rule: Pixilate, was Move_GetType(data[2 + i])
             }
             gSPDisplayList(D_800D0510++, D_80094F50);
             Font_ResetDrawState();
@@ -436,7 +437,7 @@ void func_8130DEB8(Fragment14Detail *arg0, void *arg1) {
                 if (i == 0 || i == 3) {
                     xo -= Font_MeasureTextExtent(4, 1, name);
                 }
-                func_81602DA4(Move_GetType(data[2 + i]));
+                func_81602DA4(PortRule_MoveTypeOf(data[0], data[2 + i])); // PORT: rule: Pixilate, was Move_GetType(data[2 + i])
                 Font_Printf(x + xo, D_813127D0[i] + y, name);
             }
             Font_SetEnvColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -518,7 +519,7 @@ void func_8130DEB8(Fragment14Detail *arg0, void *arg1) {
 
         t = func_8130D340(arg0, &rect3);
         cnts = data + idx;
-        func_81606304(rect3.unk_00, rect3.unk_02, rect3.unk_04, rect3.unk_06, cnts[2]);
+        func_81606304(rect3.unk_00, rect3.unk_02, rect3.unk_04, rect3.unk_06, cnts[2], data[0]); // PORT: with the Pokémon that knows the move
     }
 }
 
