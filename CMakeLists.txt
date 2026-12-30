@@ -103,6 +103,8 @@ set(PORT_MAIN_SOURCES
   src/port/rules/rules.cpp
   # the port's own strings (translation/port.csv, port_kana.csv)
   src/port/port_text.cpp
+  # the moves' Portuguese names in the Portuguese text (translation/pt_moves.csv)
+  src/port/portuguese_moves.cpp
   # the Unicode glyphs (Unifont, Pop) the Portuguese, Japanese and Korean translations are drawn with
   src/port/text_glyphs.cpp
   # pictures with words on them drawn per language (the Mobile Stadium banners, assets/textures)
@@ -379,7 +381,7 @@ add_custom_command(
   OUTPUT ${CMAKE_BINARY_DIR}/generated/diaulos_o2r.c
   COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/make_o2r.py
           ${CMAKE_BINARY_DIR}/generated/diaulos.o2r --c ${CMAKE_BINARY_DIR}/generated/diaulos_o2r.c
-  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/make_o2r.py ${CMAKE_CURRENT_SOURCE_DIR}/translation/port.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/port_kana.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/kanji.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/launcher.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/rules.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/en.csv ${CMAKE_CURRENT_SOURCE_DIR}/src/port/shader_warmup.txt
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/make_o2r.py ${CMAKE_CURRENT_SOURCE_DIR}/translation/port.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/port_kana.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/pt_moves.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/kanji.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/launcher.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/rules.csv ${CMAKE_CURRENT_SOURCE_DIR}/translation/en.csv ${CMAKE_CURRENT_SOURCE_DIR}/src/port/shader_warmup.txt
           ${CMAKE_CURRENT_SOURCE_DIR}/hippodrome-utils/assets/font/unifont_subset.hex
           ${CMAKE_CURRENT_SOURCE_DIR}/hippodrome-utils/assets/font/unifont_subset.otf
           ${CMAKE_CURRENT_SOURCE_DIR}/hippodrome-utils/assets/font/pop_subset.ttf
