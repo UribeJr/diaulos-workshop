@@ -105,8 +105,8 @@ u32 Announcer_EstimateMoveDamage(u8 arg0, u32 arg1) {
     arg1 = (u8)arg1;
     effect = Move_GetEffect(arg1);
     base_power = PortRule_PowerAgainst(Move_GetPower(arg1), arg1, defender[0]); // PORT: rule: Low Kick goes by weight
-    type = Move_GetType(arg1);
-    if (type >= 20) {
+    type = PortRule_MoveTypeOf(attacker[0], arg1); // PORT: rule: Pixilate, was Move_GetType(arg1)
+    if (!PortRule_MoveIsPhysical(type, arg1)) { // PORT: rule: physical or special, was type >= 20
         special = 1;
     }
 

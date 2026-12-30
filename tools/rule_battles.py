@@ -30,6 +30,7 @@ ICE_PUNCH, RAPID_SPIN, SING, SUBSTITUTE = 8, 229, 47, 164
 COUNTER, ROCK_SMASH, HI_JUMP_KICK, LOW_KICK = 68, 249, 136, 67
 CLEFAIRY, EEVEE, MARILL, ACID = 35, 133, 183, 51
 CATERPIE, VENUSAUR, DITTO = 10, 3, 132
+TOGETIC, DRAGONAIR, GASTLY = 176, 148, 92
 TRANSFORM, HORN_DRILL, FISSURE, GUILLOTINE = 144, 32, 90, 12
 METAL_POWDER, BERSERK_GENE = 35, 152
 PIKACHU, GASTLY, UMBREON, SCIZOR, STEELIX, ONIX, TANGELA = 25, 92, 197, 212, 208, 95, 114
@@ -153,6 +154,20 @@ def slept(p):
     gets to 0. A Pokémon that had not acted yet has lost its first turn by the next order."""
     acted = 2 in [int(s["side"]) for s in p.states if s["event"] == "execute"]
     return (status(p.orders()[1], 2) & 7) - acted
+
+
+def fairies(p):
+    return types(p.orders()[0], 1), types(p.orders()[0], 2)
+
+
+def normal_tackle(dragonair, gastly, marill, barrier, counter):
+    return (0 < damage(dragonair) < 100 and damage(gastly) == damage(marill) == 0 and damage(barrier, 2) < damage(dragonair) * .7
+            and lost_hp(counter) > 0)
+
+
+def fairy_tackle(dragonair, gastly, marill, barrier, counter):
+    return (damage(dragonair) > damage(gastly) * 1.8 > 0 == damage(marill) and damage(barrier, 2) > damage(dragonair) * .8
+            and lost_hp(counter) == 0)
 
 
 # rule id -> (battles, {option: what must be true of them})
@@ -364,10 +379,17 @@ CASES = {
     "pokemon.types": ([Battle([SPLASH], [SPLASH], [FIRST], species1=SCIZOR)], {
         "final": lambda p: types(p.orders()[0], 1) == (7, 9),
         "beta": lambda p: types(p.orders()[0], 1) == (7, 2)}),
-    "pokemon.fairy": ([Battle([SPLASH], [SPLASH], [FIRST], species1=CLEFAIRY, species2=MARILL)], {
-        "none": lambda p: (types(p.orders()[0], 1), types(p.orders()[0], 2)) == ((0, 0), (21, 21)),
-        "as_later": lambda p: (types(p.orders()[0], 1), types(p.orders()[0], 2)) == ((10, 10), (21, 10)),
-        "keep_normal": lambda p: (types(p.orders()[0], 1), types(p.orders()[0], 2)) == ((0, 10), (21, 10))}),
+    # Tackle from Togetic on Dragonair, from Clefairy and from Marill on Gastly; from Togetic after Barrier, which guards
+    # from physical moves, and before Counter, which gives back their damage
+    "pokemon.fairy": ([Battle([SPLASH], [SPLASH], [FIRST], species1=CLEFAIRY, species2=MARILL)] +
+                      [Battle([TACKLE], [SPLASH], [FIRST], species1=u, species2=o, **NO_CRITICAL)
+                       for u, o in ((TOGETIC, DRAGONAIR), (CLEFAIRY, GASTLY), (MARILL, GASTLY))] +
+                      [Battle([SPLASH, TACKLE], [BARRIER], [FIRST, SECOND], species1=TOGETIC, species2=DRAGONAIR, **NO_CRITICAL),
+                       Battle([TACKLE], [COUNTER], [FIRST], species1=TOGETIC, species2=DRAGONAIR, **NO_CRITICAL)], {
+        "none": lambda p, *t: fairies(p) == ((0, 0), (21, 21)) and normal_tackle(*t),
+        "as_later": lambda p, *t: fairies(p) == ((10, 10), (21, 10)) and normal_tackle(*t),
+        "keep_normal": lambda p, *t: fairies(p) == ((0, 10), (21, 10)) and normal_tackle(*t),
+        "pixilate": lambda p, *t: fairies(p) == ((10, 10), (21, 10)) and fairy_tackle(*t)}),
     # 1P's Arbok gained 10 base Attack
     "pokemon.base_stats": ([Battle([SPLASH], [SPLASH], [FIRST])], {
         "final": lambda p: raw(p.orders()[0], 1, ATTACK) == 234,

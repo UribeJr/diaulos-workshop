@@ -3,6 +3,7 @@
 #include "enhancements/order_queue.h" // PORT: order queueing hooks
 #include "enhancements/combo_button.h" // PORT: the combo button's glyphs
 #include "fairy_type.h" // PORT: the Fairy type of some battle rules
+#include "rules/port_rules.h" // PORT: the battle rules (src/port/rules)
 #include "DiaulosPort.h"
 #include "47580.h"
 #include "4CC20.h"
@@ -1325,7 +1326,7 @@ void BattleUi_DrawMoveButtonsWidget(BattlePanel *arg0)
         move = sBattleActiveMons[index]->moves[i];
         if ((move != 0) && (color != 0x12))
         {
-          color = Type_IdToChartIndex((u8) Move_GetType((u8) move));
+          color = Type_IdToChartIndex(PortRule_MoveTypeOf(sBattleActiveMons[index]->species, move)); // PORT: rule: Pixilate, was Move_GetType(move)
         }
         else
         {
@@ -1333,7 +1334,7 @@ void BattleUi_DrawMoveButtonsWidget(BattlePanel *arg0)
         }
         rgb = &sBattleUiTypeRgbTable[color * 3];
         BattleUi_SetPrimColor(rgb[0], rgb[1], rgb[2], arg0->a);
-        if (move != 0 && Move_GetType((u8) move) == TYPE_FAIRY) // PORT: as above; it has no color in the table
+        if (move != 0 && PortRule_MoveTypeOf(sBattleActiveMons[index]->species, move) == TYPE_FAIRY) // PORT: as above; it has no color in the table
         {
           Port_Fairy_SetColor(arg0->a);
           color = 0;
@@ -1391,7 +1392,7 @@ void BattleUi_DrawMonDetailTypeBadges(BattlePanel *state)
             move = pokemon->moves[i];
         }
         if (move == 0) break;
-        BattleUi_DrawTypeBadge(state->x + D_84186D80, state->y + D_84186D84 + row_offset, Move_GetType(move));
+        BattleUi_DrawTypeBadge(state->x + D_84186D80, state->y + D_84186D84 + row_offset, PortRule_MoveTypeOf(state->value == sBattleTeams[side]->activePartyIndex ? sBattleActiveMons[side]->species : pokemon->species, move)); // PORT: rule: Pixilate, was Move_GetType(move)
         row_offset = row_offset + 23;
     }
 }
@@ -1424,7 +1425,7 @@ void BattleUi_DrawTypeBadgesWidget(u8 *arg0)
                     move = ((u8 *)sBattleActiveMons[index])[i + 5];
                     BattleUi_DrawTypeBadge(((BattlePanel *)arg0)->x + D_84186C44[i],
                                   ((BattlePanel *)arg0)->y + D_84186C4C[i],
-                                  Move_GetType(move));
+                                  PortRule_MoveTypeOf(sBattleActiveMons[index]->species, move)); // PORT: rule: Pixilate, was Move_GetType(move)
                 }
                 break;
 
@@ -1432,7 +1433,7 @@ void BattleUi_DrawTypeBadgesWidget(u8 *arg0)
                 move = (((BattlePanel *)arg0)->value + ((u8 *)sBattleActiveMons[index]))[5];
                 BattleUi_DrawTypeBadge(((BattlePanel *)arg0)->x + D_84186C9C,
                               ((BattlePanel *)arg0)->y + D_84186CA0,
-                              Move_GetType(move));
+                              PortRule_MoveTypeOf(sBattleActiveMons[index]->species, move)); // PORT: rule: Pixilate, was Move_GetType(move)
                 break;
 
             case 13:

@@ -961,7 +961,7 @@ static void Publish(void) {
                 if (move >= 1 && move <= 251) {
                     Port_TextToUtf8((const char*)Text_GetString(TEXT_MOVE_NAMES, move - 1), v.moves[s][i][k],
                                     PORT_ENH_TEXT);
-                    v.moveTypes[s][i][k] = PortEnh_HuType(Move_GetType((u8)move));
+                    v.moveTypes[s][i][k] = PortEnh_HuType(PortRule_MoveTypeOf(c->model_species, (u8)move));
                 }
             }
             // speed as the turn order compares it now: stage and paralysis applied to the active one, while the
