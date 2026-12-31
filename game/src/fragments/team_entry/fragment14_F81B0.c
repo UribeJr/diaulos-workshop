@@ -1,6 +1,7 @@
 #include "global.h"
 #include "fragment14.h"
 #include "fragments/battle_setup_ui_support/fragment18.h"
+#include "enhancements/enhancements.h" // PORT: level adjustment (an enhancement)
 s32 func_81700974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, const char *arg4, u8 *arg5, u8 *arg6, s32 arg7); // PORT: declaration kept from the port branch (merge)
 
 // The rental/party setup screen's state machine: one slot (player) at a time, Fragment14State.active picks the
@@ -512,6 +513,7 @@ void func_81301648(Fragment14State *arg0, void *arg1) {
     func_8130F2C4(&arg0->detail, arg1);
     Fragment14_UpdateGridState((u8 *)&arg0->grid, arg1);
     func_81311AAC(&arg0->menu, arg1);
+    Fragment14_PortLevelPanel(&arg0->list, arg1); // PORT: level adjustment
     func_81306F74(&arg0->list, arg0->rect);
     result = func_81304AD0(&arg0->party);
     if (result == 0) {
@@ -559,6 +561,7 @@ void Fragment14_UpdateSelectionPage(Fragment14State *arg0, void *arg1) {
     func_8130F2C4(&arg0->detail, arg1);
     Fragment14_UpdateGridState((u8 *)&arg0->grid, arg1);
     func_81311AAC(&arg0->menu, arg1);
+    Fragment14_PortLevelPanel(&arg0->list, arg1); // PORT: level adjustment
     func_81306F74(&arg0->list, arg0->rect);
     result = func_81304AD0(&arg0->party);
     if (result > 0) {
@@ -666,6 +669,7 @@ void func_81301D28(Fragment14State *arg0, void *arg1) {
     func_8130DEB8(&arg0->detail, arg1);
     func_813060C8(&arg0->grid, arg1);
     func_81311650(&arg0->menu, arg1);
+    Port_LevelAdjust_PanelDraw(arg1); // PORT: level adjustment
 }
 
 void func_81301D94(Fragment14State *arg0, void *arg1) {
@@ -684,6 +688,7 @@ void func_81301E14(Fragment14State *arg0, void *arg1) {
     func_8130DEB8(&arg0->detail, arg1);
     func_813060C8(&arg0->grid, arg1);
     func_81311650(&arg0->menu, arg1);
+    Port_LevelAdjust_PanelDraw(arg1); // PORT: level adjustment
 }
 
 void func_81301E80(Fragment14State *arg0, void *arg1) {

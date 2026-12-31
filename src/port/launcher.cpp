@@ -2934,6 +2934,12 @@ class LauncherWindow : public Ship::GuiWindow {
                     "default: the original's rentals have odd moves on purpose, and winning with them is the challenge."),
                     Port_Enh_EasyRentalsEnabled() != 0);
             if (c >= 0) Port_Enh_SetEasyRentalsEnabled(c == 0);
+            c = row(Tr("Level adjustment"), "level-adjustment",
+                    Tr("On the team entry screen, your Game Boy Pokémon that are outside a cup's levels are leveled to "
+                    "fit: up, or down as far as their moves and the lowest level they can be obtained at allow. Your "
+                    "Game Boy save never changes. Off by default."),
+                    Port_Enh_LevelAdjustmentEnabled() != 0);
+            if (c >= 0) Port_Enh_SetLevelAdjustmentEnabled(c == 0);
             c = row(Tr("Seeded Challenge Cup"), "seeded-cup",
                     Tr("Press Z on the Challenge Cup's division screen to type a seed: the same seed gives the same "
                     "teams, yours and every trainer's. Without one, a division gets a random seed. Off by default."),
