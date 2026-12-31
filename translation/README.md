@@ -77,7 +77,8 @@ Species, move and item names are the only cells that do not come from a translat
   Generation IX, not PokeAPI's current 메가혼.
 - `pt` stays empty. PokeAPI carries a pt-br language but no names behind it for any of these lists, and no Stadium 2
   ROM exists in Portuguese: an empty cell falls through to the English name. The moves have Portuguese names of the
-  project's own in `pt_moves.csv`, which the player can turn off (below).
+  project's own in `pt_moves.csv`, which the player can turn on (below): the first 165 are Stadion's
+  (its `en.csv`), and the two should stay the same.
 
 Categories, types, stat labels and prose are translated per language, since they are words rather than names. 58 item
 names have no PokeAPI entry at all (the Gen 2 berries, the apricorns, the Gen 1 mails, the HM discs) and come from the
@@ -149,8 +150,8 @@ question in the launcher, then Graphics > Font; `gPort.JapaneseText`, or `PORT_J
   own, and draws all of it in the Unicode glyphs. A spelling must fit the bytes of its kana (two for each full-width
   character); a longer one is left in kana.
 
-Portuguese names the moves in `pt_moves.csv`'s words by default, or in English (OPTIONS' MOVE NAMES row, shown only in
-Portuguese; `gPort.EnglishMoveNames`, or `PORT_ENGLISH_MOVE_NAMES=0|1` in a test). The `pt` cells and subtitles keep
+Portuguese names the moves in English by default, or in `pt_moves.csv`'s words (OPTIONS' MOVE NAMES row, shown only in
+Portuguese; `gPort.EnglishMoveNames` 1 or 0, or `PORT_ENGLISH_MOVE_NAMES=0|1` in a test). The `pt` cells and subtitles keep
 spelling every move in English, in capitals (`Fire Spin` in a subtitle), and `src/port/portuguese_moves.cpp` puts the
 Portuguese name in when the text is built, with the article before it in the name's gender and the lines broken again
 where they got too wide. `pt_moves.csv` is `id,pt,gender,also`: the 251 moves (`gender` m or f, with p for a plural;

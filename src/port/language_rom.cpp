@@ -334,7 +334,7 @@ namespace {
 constexpr const char* kAiLanguages[] = { "es", "fr", "de", "it", "pt", "jp", "ko" };
 std::vector<std::vector<std::vector<std::string>>> gCells;
 // After those languages, one more: the Portuguese cells with the moves' Portuguese names (portuguese_moves.h), which the
-// text takes unless the player keeps the English ones (gPort.EnglishMoveNames)
+// text takes when the player picks them over the English ones (gPort.EnglishMoveNames 0; the default is 1)
 constexpr int kPortugueseMoves = (int)std::size(kAiLanguages);
 constexpr int kTextVersions = kPortugueseMoves + 1;
 bool gPortugueseMovesLoaded = false;
@@ -363,7 +363,7 @@ const char* TextVersionCode(int version) {
 bool PortugueseMovesOn() {
     static const char* env = getenv("PORT_ENGLISH_MOVE_NAMES"); // (tests: 1 English, 0 Portuguese)
     return gPortugueseMovesLoaded &&
-           (env != nullptr && *env != '\0' ? atoi(env) : CVarGetInteger("gPort.EnglishMoveNames", 0)) == 0;
+           (env != nullptr && *env != '\0' ? atoi(env) : CVarGetInteger("gPort.EnglishMoveNames", 1)) == 0;
 }
 
 // The version of the text `lang` is shown in: its index in gCells, -1 for English

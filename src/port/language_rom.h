@@ -107,7 +107,7 @@ const char* Port_TextLanguageLabel(void);
 const char* Port_TextLanguageName(int choice);
 void Port_TextLanguageSet(int choice);
 // Its Move names row, only while the text is the Portuguese translation: whether the moves keep their English names
-// (gPort.EnglishMoveNames; else those of translation/pt_moves.csv), the switch, which acts at once, and the label and
+// (gPort.EnglishMoveNames, on by default; else those of translation/pt_moves.csv), the switch, which acts at once, and the label and
 // values as game text in capitals
 int Port_MoveNamesRowShown(void);
 int Port_MoveNamesEnglish(void);
