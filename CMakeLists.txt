@@ -256,6 +256,7 @@ list(APPEND PORT_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/port/generated/por
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/statexp_difficulty.c
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/seeded_cup.c
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/legal_moves.c
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/level_adjustment.c
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/enhancements/cheats_battle.c
      # the battle rules' functions (src/port/rules/port_rules.h)
      ${CMAKE_CURRENT_SOURCE_DIR}/src/port/rules/battle.c
