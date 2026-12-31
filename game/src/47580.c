@@ -1420,6 +1420,11 @@ static u32 Port_TextCodepoint(s32 character, const u8 **cursor) {
     return 0;
 }
 
+// PORT: the horizontal scale of the string being drawn (Port_MoveNameScale, 1024 = 1), and the quarters of a pixel the
+// pen is past x while it is not 1
+static s32 sPortTextScale = 1024;
+static s32 sPortTextQuarters;
+
 // PORT: Font_DrawGlyph for code point `cp` in the Unicode glyphs, as tall as the current font's cells; the pen moves by
 // the glyph's own width (and the gap Font_DrawString takes off after every character is given back). A code point
 // neither font has: the game font's own glyph for `character` (a byte of Latin-1), else '?'.
@@ -1457,13 +1462,22 @@ static s32 Port_TextDrawGlyph(u8 *state, s32 x, s32 y, u32 cp, s32 character, s3
                                 G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK,
                                 G_TX_NOLOD, G_TX_NOLOD);
         }
-        if (state[0x7A] & 4) {
+        if (sPortTextScale != 1024) {
+            const s32 left = (x << 2) + sPortTextQuarters;
+            gSPPortTextureRectangle(D_800D0510++, left, y << 2, left + drawWidth * sPortTextScale / 256,
+                                    (y + height) << 2, G_TX_RENDERTILE, 0, 0, 0x400 * 1024 / sPortTextScale, 0x400);
+        } else if (state[0x7A] & 4) {
             GfxRect_DrawTextured(x, y, drawWidth, height, 0, 0, 0x400, 0x400, 0);
         } else {
             // PORT: wide while gPortWide2DMargin is set (7A50.h)
             gSPPortTextureRectangle(D_800D0510++, x << 2, y << 2, (x + drawWidth) << 2, (y + height) << 2,
                                 G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
         }
+    }
+    if (sPortTextScale != 1024) {
+        const s32 quarters = sPortTextQuarters + advance * sPortTextScale / 256;
+        sPortTextQuarters = quarters & 3;
+        advance = quarters >> 2;
     }
     if (D_80126F58[0] == 0) {
         // the Japanese ROM's text with kanji: a full-width character keeps the pen step of the game's own kana, so
@@ -1490,6 +1504,8 @@ s32 Font_DrawString(u8 *state, s32 x, s32 y, const char *text, s32 draw) {
     x--;
     metrics.start = x;
     cursor = (const u8 *)text;
+    sPortTextScale = Port_MoveNameScale(text); // PORT: a long Portuguese move name is drawn narrower
+    sPortTextQuarters = 0;
     while ((character = *cursor++) != 0) {
         switch (character) {
         case 10:
