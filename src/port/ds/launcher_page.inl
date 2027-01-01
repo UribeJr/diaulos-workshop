@@ -53,7 +53,7 @@
         } else if (release == "-") {
             DsMessage(title, Tr("Could not check GitHub. Try again later."));
         } else if (DsConfirm(title, TrF("Diaulos DS {0} is available.", release), Tr("Open page"))) {
-            SDL_OpenURL(("https://github.com/exusxt/diaulos-ds/releases/tag/" + release).c_str());
+            SDL_OpenURL(("https://github.com/UribeJr/diaulos-workshop/releases/tag/" + release).c_str());
         }
     }
 
@@ -243,7 +243,7 @@
                "another Pokémon needs a second tap."));
         row(Tr("Touch controller"), "gDS.Touch", false,
             Tr("A tab on the lower screen with every button and the stick. Battles and the other pages keep their own tabs."));
-        row(Tr("One screen"), "gDS.Split", false,
+        row(Tr("One screen"), "gDS.Split", true,
             Tr("Once the game runs, the lower screen's pages and a touch controller stand around its picture. The second screen "
                "is not used then."));
         row(Tr("OLED black"), "gDS.Oled", false, Tr("A black background for the lower screen, with outlined cards."));
@@ -282,9 +282,9 @@
         row(Tr("Team helper"), "gDS.Team", false,
             Tr("On the battle order screen: who is strong or weak against whom. Tap an opponent for its weaknesses and your "
                "best moves. A star marks the suggested three, 1 the one to begin with."));
-        row(Tr("Team building"), "gDS.Pick", false,
+        row(Tr("Team building"), "gDS.Pick", true,
             Tr("While you enter or register a team: pick your six by touch, from the rentals and your own Pokémon."));
-        if (CVarGetInteger("gDS.Pick", 0)) {
+        if (CVarGetInteger("gDS.Pick", 1)) {
             row(Tr("Team suggestion"), "gDS.Advice", false,
                 Tr("Suggests six for the cup, ball and round, for the Gym Leader Castle and the Rival. Calculated from the "
                    "opponents' real moves, stats and items."));

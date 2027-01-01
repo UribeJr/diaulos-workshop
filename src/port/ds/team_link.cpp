@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "rated.h"
+#include "workshop.h"
 
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -30,6 +31,9 @@ struct {
     Clock::time_point until{};
 } tap;
 uint16_t buttons = 0;
+std::array<int, WS_SLOTS*WS_FIELDS> workshop{};
+bool workshopPending = false;
+int workshopResult = 0;
 Clock::time_point buttonsUntil{};
 
 // The screen publishes every frame. A reset of the game ends it without a word.
@@ -37,7 +41,7 @@ bool Current() { return shown && Clock::now() - published < std::chrono::millise
 } // namespace
 
 void DiaulosDsSetTeamPool(const DsTeamPool* p) {
-    Json mons = Json::array(), foes = Json::array(), moves = Json::array();
+    Json mons = Json::array(), foes = Json::array(), moves = Json::array(), items = Json::array();
     for (int i = 0; i < p->count; ++i) mons.push_back(Json::array({ p->mons[i].name, p->mons[i].source, Rated(p->mons[i].rated) }));
     for (int i = 0; i < p->trainers; ++i) {
         Json team = Json::array();
@@ -47,9 +51,10 @@ void DiaulosDsSetTeamPool(const DsTeamPool* p) {
         foes.push_back(std::move(team));
     }
     for (const auto& name : p->moves) moves.push_back(name);
+    for (const auto& name : p->items) items.push_back(name);
     std::string bytes = Json::array({ std::move(mons), std::move(foes), std::move(moves), p->rentals, p->title, p->room,
                                       p->round2, p->minLevel, p->maxLevel, p->levelCap, p->unique, p->registering, p->castle,
-                                      p->advice, p->create })
+                                      p->advice, p->create, std::move(items) })
                             .dump(-1, ' ', false, Json::error_handler_t::replace);
     std::lock_guard<std::mutex> guard(lock);
     pool.swap(bytes);
@@ -67,6 +72,7 @@ void DiaulosDsSetTeam(const DsTeamState* next) {
 void DiaulosDsTeamEnd(void) {
     std::lock_guard<std::mutex> guard(lock);
     shown = false;
+    workshopPending = false;
     tap = {};
     buttons = 0;
 }
@@ -131,4 +137,34 @@ extern "C" JNIEXPORT void JNICALL TEAM_JNI(send)(JNIEnv* env, jclass, jint from,
         tap.values = values;
         tap.until = Clock::now() + std::chrono::milliseconds(500);
     }
+}
+
+int DiaulosDsTakeWorkshop(int values[WS_SLOTS][WS_FIELDS]) {
+    std::lock_guard<std::mutex> guard(lock);
+    if (!workshopPending) return 0;
+    std::copy(workshop.begin(), workshop.end(), &values[0][0]);
+    workshopPending = false;
+    return 1;
+}
+void DiaulosDsWorkshopResult(int result) {
+    std::lock_guard<std::mutex> guard(lock);
+    workshopResult = result;
+}
+extern "C" JNIEXPORT jboolean JNICALL TEAM_JNI(loadWorkshop)(JNIEnv* env, jclass, jint from, jintArray values) {
+    if (!values || env->GetArrayLength(values) != WS_SLOTS*WS_FIELDS) return JNI_FALSE;
+    std::array<int, WS_SLOTS*WS_FIELDS> next{};
+    env->GetIntArrayRegion(values, 0, next.size(), next.data());
+    std::lock_guard<std::mutex> guard(lock);
+    if (!Current() || from != generation || state.screen != DS_TEAM_READY) return JNI_FALSE;
+    for (int index : state.team) if (index != -1) return JNI_FALSE;
+    workshop = next;
+    workshopPending = true;
+    workshopResult = 0;
+    return JNI_TRUE;
+}
+extern "C" JNIEXPORT jint JNICALL TEAM_JNI(workshopResult)(JNIEnv*, jclass) {
+    std::lock_guard<std::mutex> guard(lock);
+    int result = workshopResult;
+    workshopResult = 0;
+    return result;
 }

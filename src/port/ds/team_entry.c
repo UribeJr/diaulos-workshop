@@ -6,6 +6,7 @@
 #include "global.h"
 #include "main_pool.h"
 #include "moves.h"
+#include "641E0.h"
 #include "4420.h"
 #include "4C2E0.h"
 #include "585D0.h"
@@ -28,6 +29,8 @@
 #include "hippodrome/rental_nav.h"
 #include "rules/port_rules.h"
 #include "ds/prime_cup.h"
+#include "ds/workshop.h"
+extern s32 Port_MoveIsLegal(s32 species, s32 move, s32 level);
 
 extern s32 func_81304444(Fragment14PartyPanel* party, PartyPanelEntry* entry, s32 item);
 extern s32 func_8130456C(Fragment14PartyPanel* party, PartyPanelEntry* entry);
@@ -42,6 +45,7 @@ extern void* Port_GlcCup_LoadTable(void* archive, s32 file);
 extern s32 Port_GlcCup_TableId(u16 code, s32 gym, s32 round2);
 
 #define SLOTS 6
+#define WORKSHOP(list) ((list)->deckCount + 2)
 #define CREATED(list) ((list)->deckCount + 1) // the source of the created ones; the rentals have deckCount
 #define MOVES 251
 #define RENTAL_ROW 0x18
@@ -74,8 +78,9 @@ static DsTeamPool sPool;
 static u8 sPlace[DS_TEAM_MONS]; // the entry's place in its deck or in the rental table
 static PartyPanelEntry sEntry;
 static s32 sStale = 1;
+static int sWorkshop[WS_SLOTS][WS_FIELDS];
 
-void DiaulosDsTeamReset(void) { sStale = 1; }
+void DiaulosDsTeamReset(void) { sStale = 1; memset(sWorkshop, 0, sizeof sWorkshop); }
 
 static BattleRules* Rules(const Fragment14RentalList* list) {
     return Port_CheatOnForPort(PORT_CHEAT_ANY_PARTY, list->controller) ? NULL : list->owner->data->unk_940;
@@ -145,7 +150,7 @@ static void Add(const Fragment14RentalList* list, const u8* raw, s32 source, u8 
     DiaulosDsRate(&m->rated, mon);
     // (what Assign takes off does not count)
     if (m->rated.item != 0 && (!ItemsAllowed(list) || func_81601FA0(m->rated.item) == 0)) m->rated.item = 0;
-    if (source < sPool.rentals) Port_TextToUtf8(mon->unk_34, m->name, PORT_ENH_TEXT);
+    if (source < sPool.rentals || source == WORKSHOP(list)) Port_TextToUtf8(mon->unk_34, m->name, PORT_ENH_TEXT);
     sPlace[sPool.count++] = place;
 }
 
@@ -157,6 +162,35 @@ static void Create(const Fragment14RentalList* list, s32 place, u8* mon) {
     row[RENTAL_ITEM] = 0;       // (FreeItem)
     memset(row + 9, 0xFF, 13);  // happiness, Stat Exp. and DVs
     Pokemon_FromPresetRecord(mon, row);
+}
+
+
+static void WorkshopMon(const int* v, u8* mon) {
+    u8 row[WS_ROW];
+    ws_row(v, row);
+    Pokemon_FromPresetRecord(mon, row);
+    if (v[14]) {
+        char *name = ((unk_func_80071E48_arg0*)mon)->unk_34;
+        for (int i=0;i<10;i++) name[i]=(char)v[i+14];
+        name[10]=0;
+    }
+}
+
+// Reject the whole import before changing the pool if any member is invalid.
+static s32 ValidateWorkshop(const Fragment14RentalList* list, int vals[WS_SLOTS][WS_FIELDS]) {
+    s32 count=0;
+    for (int i=0;i<WS_SLOTS;i++) {
+        const int* v=vals[i];
+        if (!v[0]) continue;
+        if (!ws_valid(v) || !func_8007126C(Rules(list), v[0]-1, v[1])) return -(100+i+1);
+        if (v[2] && (!ItemsAllowed(list) || !func_81601FA0((u8)v[2]))) return -(200+i+1);
+        for (int k=3;k<7;k++) if(v[k] && !Port_MoveIsLegal(v[0],v[k],v[1])) return -(300+i+1);
+        for(int j=0;j<i;j++) if(vals[j][0] &&
+            ((v[0]==vals[j][0] && Rules(list) && !Rules_AllowsDuplicateSpecies(list->owner->data->unk_940)) ||
+            (v[2] && v[2]==vals[j][2]))) return -(400+i+1);
+        count++;
+    }
+    return count ? count : -1;
 }
 
 // What a created Pokémon holds: the first of these that the cup allows and no one in the party has
@@ -257,6 +291,8 @@ static void LoadPool(const Fragment14RentalList* list) {
     sPool.round2 = data->unk_94C != 0;
     LoadTitle(data);
     LoadMoves();
+    if(ItemsAllowed(list)) for(i=1;i<=250;i++) if(func_81601FA0((u8)i))
+        Port_TextToUtf8((const char*)Item_GetName((u8)i),sPool.items[i],PORT_ENH_TEXT);
     for (source = 0; source < list->deckCount; source++) {
         const Fragment14RentalRow* row = &list->rows[source];
         u8* deck = row->count > 0 ? OpenDeck(list, source) : NULL;
@@ -276,6 +312,10 @@ static void LoadPool(const Fragment14RentalList* list) {
         if (species < 1 || species > DS_SPECIES) continue;
         Create(list, i, mon);
         Add(list, mon, CREATED(list), (u8)i);
+    }
+    for (i=0;i<WS_SLOTS;i++) if(sWorkshop[i][0]) {
+        WorkshopMon(sWorkshop[i], mon);
+        Add(list, mon, WORKSHOP(list), (u8)i);
     }
     sPool.castle = (data->unk_950 & 0xFF00) == FAMILY_CASTLE;
     sPool.advice = DiaulosDsAdviceOn();
@@ -307,6 +347,10 @@ static s32 BuildEntry(const Fragment14RentalList* list, s32 index) {
         read = ReadMon(list, deck, source, sPlace[index], (u8*)&sEntry);
         Deck_Close(deck);
         if (!read) return 0;
+    } else if (source == WORKSHOP(list)) {
+        if (sPlace[index] >= WS_SLOTS || !sWorkshop[sPlace[index]][0]) return 0;
+        WorkshopMon(sWorkshop[sPlace[index]], (u8*)&sEntry);
+        sEntry.flags |= 4;
     } else {
         if (list->table == NULL || sPlace[index] >= list->table[0]) return 0;
         if (source == CREATED(list)) Create(list, sPlace[index], (u8*)&sEntry);
@@ -452,7 +496,15 @@ void DiaulosDsTeamFrame(struct Fragment14State* screen) {
         LoadPool(list);
         sStale = 0;
     }
-    if (Screen(list) == DS_TEAM_READY && (action = DiaulosDsTakeTeam(values)) != 0) Tap(list, action, values);
+    if (Screen(list) == DS_TEAM_READY) {
+        int workshop[WS_SLOTS][WS_FIELDS];
+        if (DiaulosDsTakeWorkshop(workshop)) {
+            s32 result = func_8160A8DC(&list->owner->party.base) == 0 ? ValidateWorkshop(list, workshop) : -2;
+            if (result > 0) { memcpy(sWorkshop, workshop, sizeof sWorkshop); LoadPool(list); }
+            DiaulosDsWorkshopResult(result);
+        }
+        if ((action = DiaulosDsTakeTeam(values)) != 0) Tap(list, action, values);
+    }
     state.screen = Screen(list);
     state.canEnter = CanEnter(list);
     for (i = 0; i < SLOTS; i++) state.team[i] = EntryOf(&screen->party.base.entries[i]);

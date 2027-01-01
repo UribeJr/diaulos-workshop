@@ -2,13 +2,13 @@
   "$schema": "https://recompa.app/schema/recompa.json",
   "format": 1,
   "kind": "port",
-  "name": "Diaulos DS",
+  "name": "Diaulos Workshop",
   "game": "Pokémon Stadium 2",
   "original_platform": "n64",
   "type": "decomp",
-  "upstream": "https://github.com/team-hippodrome/diaulos",
+  "upstream": "https://github.com/exusxt/diaulos-ds",
   "license": "MIT",
-  "description": "Pokémon Stadium 2 port with touch battle controls, a Pokédex and a type chart on the second screen of handhelds such as the AYN Thor. Needs your own Nintendo 64 ROM (USA or Europe). Your Spanish, Japanese, German, French or Italian ROM can add the official text and announcer.",
+  "description": "Independent Android fork with an integrated custom Pokémon team Workshop. Requires your own supported Stadium 2 ROM.",
   "genres": [
     "strategy",
     "rpg"

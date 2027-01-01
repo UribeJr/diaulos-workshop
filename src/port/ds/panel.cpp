@@ -116,7 +116,7 @@ void DiaulosDsReadSettings(void) {
               (CVarGetInteger("gDS.Details", 1) ? DS_DETAILS : 0) | (CVarGetInteger("gDS.Matchup", 0) ? DS_MATCHUP : 0) |
               (CVarGetInteger("gDS.Stages", 1) ? DS_STAGES : 0) | (CVarGetInteger("gDS.Dex", 1) ? DS_DEX : 0) |
               (CVarGetInteger("gDS.Tools", 0) ? DS_TOOLS : 0) | (CVarGetInteger("gDS.Team", 0) ? DS_TEAM : 0) |
-              (CVarGetInteger("gDS.Pick", 0) ? DS_BUILD : 0) | (CVarGetInteger("gDS.BattleAdvice", 0) ? DS_BATTLE : 0) |
+              (CVarGetInteger("gDS.Pick", 1) ? DS_BUILD : 0) | (CVarGetInteger("gDS.BattleAdvice", 0) ? DS_BATTLE : 0) |
               (CVarGetInteger("gDS.Touch", 0) ? DS_TOUCH : 0);
     if ((options & DS_BUILD) && CVarGetInteger("gDS.Advice", 0)) {
         options = options | DS_ADVICE | (CVarGetInteger("gDS.Create", 0) ? DS_CREATE : 0);
@@ -128,7 +128,7 @@ void DiaulosDsReadSettings(void) {
 }
 
 void DiaulosDsStart(void) {
-    if (CVarGetInteger("gDS.Split", 0)) split = Port::AspectSetting() == 1 ? 2 : 1;
+    if (CVarGetInteger("gDS.Split", 1)) split = Port::AspectSetting() == 1 ? 2 : 1;
     DiaulosDsReadSettings();
 }
 

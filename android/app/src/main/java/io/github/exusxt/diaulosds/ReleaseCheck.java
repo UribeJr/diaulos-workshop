@@ -11,7 +11,7 @@ import org.json.JSONObject;
 
 // Asks GitHub for our latest stable release. No account, ROM data or file paths are sent.
 final class ReleaseCheck {
-    private static final String API = "https://api.github.com/repos/exusxt/diaulos-ds/releases/latest";
+    private static final String API = "https://api.github.com/repos/UribeJr/diaulos-workshop/releases/latest";
     private static final long DAY = 86400000L;
     private static final int LIMIT = 524288;
 
@@ -34,7 +34,7 @@ final class ReleaseCheck {
         HttpsURLConnection c = (HttpsURLConnection) new URL(API).openConnection();
         c.setConnectTimeout(6000);
         c.setReadTimeout(8000);
-        c.setRequestProperty("User-Agent", "Diaulos-DS-Android");
+        c.setRequestProperty("User-Agent", "Diaulos-Workshop-Android");
         c.setRequestProperty("Accept", "application/vnd.github+json");
         c.setUseCaches(false);
         c.setInstanceFollowRedirects(false);

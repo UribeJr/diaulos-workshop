@@ -129,7 +129,7 @@ typedef struct DsCatalog {
 } DsCatalog;
 
 // Picking and registering the six (team_entry.c, team_link.cpp, TeamPick.java)
-enum { DS_TEAM_MONS = 976, DS_TEAM_MOVES = 252, DS_TEAM_TRAINERS = 12 };
+enum { DS_TEAM_MONS = 982, DS_TEAM_MOVES = 252, DS_TEAM_TRAINERS = 12 };
 typedef struct DsTeamMon {
     char name[PORT_ENH_TEXT];       // the nickname, "" for a rental
     uint8_t source;                 // 0 the party, 1.. the boxes, DsTeamPool.rentals, then the created ones
@@ -137,6 +137,7 @@ typedef struct DsTeamMon {
 } DsTeamMon;
 typedef struct DsTeamPool {
     DsTeamMon mons[DS_TEAM_MONS];
+    char items[251][PORT_ENH_TEXT]; // permitted held items by ID
     char moves[DS_TEAM_MOVES][PORT_ENH_TEXT]; // the names, by number
     DsRated foes[DS_TEAM_TRAINERS][6];
     char title[PORT_ENH_TEXT], room[PORT_ENH_TEXT];
@@ -237,6 +238,8 @@ int DiaulosDsCreateOn(void);           // gDS.Create, with both
 void DiaulosDsSetTeamPool(const DsTeamPool* pool);
 void DiaulosDsSetTeam(const DsTeamState* state);
 void DiaulosDsTeamEnd(void);
+int DiaulosDsTakeWorkshop(int values[6][24]);
+void DiaulosDsWorkshopResult(int result);
 int DiaulosDsTakeTeam(int values[6]);  // DS_TEAM_ADD.. once, 0 without one
 uint16_t DiaulosDsTeamButtons(void);
 int DiaulosDsTakeTouch(void); // DS_MOVE.. or DS_SWITCH.. once, 0 without one

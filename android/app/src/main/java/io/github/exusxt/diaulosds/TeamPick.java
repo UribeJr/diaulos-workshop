@@ -13,6 +13,8 @@ final class TeamPick {
     private static native int[] state();
     private static native byte[] pool();
     private static native void send(int pool, int action, int[] values);
+    private static native boolean loadWorkshop(int pool, int[] values);
+    private static native int workshopResult();
 
     private static final int READY = 1, LEVELS = 3; // DS_TEAM_* in panel.h
     private static final int ADD = 1, REMOVE = 2, ENTER = 3, TAKE = 4, BUTTON = 5;
@@ -40,7 +42,7 @@ final class TeamPick {
     private int[] state;
     private int loaded;
     private Entry[] entries = new Entry[0];
-    private String[] moveNames;
+    private String[] moveNames, itemNames;
     private String title = "", room = "";
     private int rentals, round, low, high, cap, unique, registering, trainers;
     private int source, page, filter;
@@ -51,6 +53,8 @@ final class TeamPick {
     private final ArrayList<RectF> places = new ArrayList<>();
     private final ArrayList<Runnable> actions = new ArrayList<>();
     private int pressed = -1;
+    private DexIndex workshopDex;
+    private boolean workshopPending;
 
     TeamPick(BattlePanel.Board board) { this.board = board; }
 
@@ -59,6 +63,26 @@ final class TeamPick {
     // True when something changed
     boolean poll(DexIndex index) {
         int[] next = state();
+        if (workshopPending) {
+            int result=workshopResult();
+            if(result!=0 || next==null){
+                workshopPending=false;
+                if(result>0) {
+                    if(next!=null && next[0]!=loaded && load(index)) loaded=next[0];
+                    state=next;
+                    show(rentals+2);
+                    int[] selection=new int[6]; Arrays.fill(selection,-1); int at=0;
+                    for(int i=0;i<entries.length && at<6;i++) if(entries[i].source==rentals+2)selection[at++]=i;
+                    if(at==result) send(TAKE,selection);
+                    return true;
+                }
+                int slot=(-result)%100;
+                String why=result==-2?"Clear the selected party before importing":result<=-400?"Duplicate species or held item in slot "+slot:
+                    result<=-300?"Illegal move in slot "+slot:result<=-200?"Held item not allowed in slot "+slot:
+                    result<=-100?"Species or level is not allowed in slot "+slot:"Team entry closed or empty";
+                android.widget.Toast.makeText(board.getContext(),why,android.widget.Toast.LENGTH_LONG).show();
+            }
+        }
         if (Arrays.equals(next, state)) return false;
         if (next != null && next[0] != loaded) {
             if (load(index)) loaded = next[0];
@@ -70,6 +94,7 @@ final class TeamPick {
     }
 
     private boolean load(DexIndex index) {
+        workshopDex=index;
         entries = new Entry[0];
         builder = null;
         advice = new Advice[4];
@@ -91,6 +116,7 @@ final class TeamPick {
             creating = root.getInt(14) != 0;
             moveNames = new String[moves.length()];
             for (int i = 0; i < moveNames.length; i++) moveNames[i] = moves.getString(i);
+            JSONArray items=root.getJSONArray(15);itemNames=new String[items.length()];for(int i=0;i<items.length();i++)itemNames[i]=items.getString(i);
             Entry[] list = new Entry[mons.length()];
             Duel.Fighter[] candidates = new Duel.Fighter[list.length];
             for (int i = 0; i < list.length; i++) {
@@ -165,7 +191,7 @@ final class TeamPick {
         final Advice[] mine = advice;
         final boolean[] allowed = new boolean[entries.length];
         for (int i = 0; i < allowed.length; i++) {
-            int from = entries[i].source, kind = from == rentals ? RENTED : from > rentals ? CREATED : 1;
+            int from = entries[i].source, kind = from == rentals ? RENTED : from == rentals+1 ? CREATED : 1;
             allowed[i] = (which == ALL || which == kind) &&
                 (tired[which] == null || !tired[which][entries[i].mon.species]);
         }
@@ -288,6 +314,23 @@ final class TeamPick {
         return 0;
     }
 
+    private void openWorkshop() {
+        if(workshopDex==null || moveNames==null) return;
+        int[][] defaults=new int[252][];
+        for(Entry e:entries) {
+            if(e.source<rentals || e.source>rentals+1)continue;
+            int[] m=new int[4];
+            for(int i=0;i<Math.min(4,e.mon.moves.length);i++)m[i]=e.mon.moves[i][Duel.NUMBER];
+            defaults[e.mon.species]=m;
+        }
+        new Workshop(board.activity,workshopDex,moveNames,itemNames,defaults,low,high,team->{
+            if(state==null||picked()!=0||!loadWorkshop(loaded,team)){
+                android.widget.Toast.makeText(board.getContext(),"Clear your current team and try again at team selection",android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            workshopPending=true;
+        }).open();
+    }
     private void show(int next) {
         suggesting = false;
         source = next;
@@ -310,7 +353,8 @@ final class TeamPick {
             return;
         }
         int box = nextBox();
-        float tab = creating ? 147.2f : advising ? 186 : 250.6f, step = tab + 8, at = 16;
+        int tabs=4+(advising?1:0)+(creating?1:0)+(has(rentals+2)?1:0);
+        float tab=776f/tabs-8, step=tab+8, at=16;
         if (advising) {
             button(c, at, 60, tab, 44, "★ " + w[1], suggesting, GOLD, trainers > 0 ? () -> suggesting = true : null);
             at += step;
@@ -321,9 +365,12 @@ final class TeamPick {
         button(c, at + 2 * step, 60, tab, 44, w[4], !suggesting && source == rentals, TEXT,
                has(rentals) ? () -> show(rentals) : null);
         if (creating) {
-            button(c, at + 3 * step, 60, tab, 44, w[28], !suggesting && source > rentals, TEXT,
+            button(c, at + 3 * step, 60, tab, 44, w[28], !suggesting && source == rentals+1, TEXT,
                    has(rentals + 1) ? () -> show(rentals + 1) : null);
         }
+        at += (creating?4:3)*step;
+        if(has(rentals+2)) { button(c,at,60,tab,44,"My team",!suggesting && source==rentals+2,TEXT,()->show(rentals+2));at+=step; }
+        button(c,at,60,tab,44,"Workshop",false,GOLD,this::openWorkshop);
         if (suggesting) advice(c, w, bottom);
         else list(c, w, bottom);
     }
@@ -408,7 +455,7 @@ final class TeamPick {
             board.picture(c, e.mon.species, x + 8, mid, 76);
             board.label(c, e.name, x + 94, mid - line, 150, 23, TEXT);
             boolean rented = e.source >= rentals;
-            String from = e.source > rentals ? w[28] : rented ? w[4] : e.source == 0 ? w[2] : w[3] + " " + e.source;
+            String from = e.source == rentals+2 ? "Workshop" : e.source == rentals+1 ? w[28] : rented ? w[4] : e.source == 0 ? w[2] : w[3] + " " + e.source;
             board.right(c, from + "  Lv. " + e.mon.level, x + 368, mid - line, 118, 17, rented ? DIM : GREEN);
             types(c, e.mon, x + 94, mid, 270);
             float left = x + 94;

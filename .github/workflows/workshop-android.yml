@@ -1,0 +1,33 @@
+name: Workshop Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Record validation
+        run: cc -Wall -Wextra -Werror -std=c99 tools/test_workshop.c -o /tmp/test-workshop && /tmp/test-workshop
+      - name: Android toolchain
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;3.31.6'
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+      - name: Build standalone test APK
+        working-directory: android
+        run: ./gradlew --no-daemon -PlocalDebugSigning assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Diaulos-Workshop-test-APK
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
