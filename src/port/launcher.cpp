@@ -25,6 +25,10 @@
 #include "launcher_text.h"
 #include "system_language.h"
 #include "gb_cart_art.h"
+#include "ds/panel.h"
+#if defined(__ANDROID__)
+#include "ds/services.h"
+#endif
 #include "enhancements/gsc_shiny.h"
 #include "launcher_reliability.h"
 #include "graphics_advisor.h"
@@ -1710,6 +1714,9 @@ class LauncherWindow : public Ship::GuiWindow {
         float content = 0; // the content's height, last frame
         bool dragging = false;
         float grab = 0; // where the thumb was taken, from its top (design px)
+        bool tracking = false, swiping = false; // (handheld) a finger is down in the area, and has moved
+        float startY = 0, startOffset = 0;
+        int lastFrame = -1;
     };
     static constexpr float kScrollBarW = 6, kScrollWheelStep = 48;
     std::map<std::string, ScrollArea> mScrollAreas;
@@ -1725,9 +1732,35 @@ class LauncherWindow : public Ship::GuiWindow {
         if (ImGui::IsMouseHoveringRect(P(x, y), P(x + w, y + h)) && ImGui::IsWindowHovered() && !ImGui::IsAnyItemActive()) {
             a.offset -= ImGui::GetIO().MouseWheel * kScrollWheelStep;
         }
+        if (Handheld()) Swipe(a, max);
         a.offset = std::clamp(a.offset, 0.0f, max);
         ImGui::PushClipRect(P(x, y), P(x + w, y + h), true);
         mScrollOffset = a.offset;
+    }
+
+    // Touches arrive as the left mouse button: a finger that moves drags the list, and what it pressed lets go
+    void Swipe(ScrollArea& a, float max) {
+        const int frame = ImGui::GetFrameCount();
+        const float fingerY = ImGui::GetIO().MousePos.y;
+        if (a.lastFrame != frame - 1 || max == 0) a.tracking = false;
+        a.lastFrame = frame;
+        if (ImGui::IsMouseClicked(0)) {
+            a.tracking = max > 0 && ImGui::IsWindowHovered() &&
+                         ImGui::IsMouseHoveringRect(P(mScrollX, mScrollY),
+                                                    P(mScrollX + mScrollW - kScrollBarW - 6, mScrollY + mScrollH));
+            a.swiping = false;
+            a.startY = fingerY;
+            a.startOffset = a.offset;
+        }
+        if (a.tracking && ImGui::IsMousePosValid()) {
+            const float delta = (a.startY - fingerY) / mScale;
+            if (!a.swiping && std::fabs(delta) >= 6.0f) {
+                a.swiping = true;
+                ImGui::ClearActiveID();
+            }
+            if (a.swiping) a.offset = a.startOffset + delta;
+        }
+        if (!ImGui::IsMouseDown(0)) a.tracking = false;
     }
 
     void EndScroll(float bottom) {
@@ -1767,17 +1800,18 @@ class LauncherWindow : public Ship::GuiWindow {
                           kScrollBarW / 2 * mScale);
     }
 
-    // (handheld) brings the focused item into the area being drawn, from next frame on
-    void ScrollToItem(ImVec2 min, ImVec2 max) {
-        if (mScroll == nullptr) return;
+    // (handheld) brings the focused item into the area being drawn, from next frame on; false when it already was there
+    bool ScrollToItem(ImVec2 min, ImVec2 max) {
+        if (mScroll == nullptr) return false;
         const float top = (min.y - mOrigin.y) / mScale + mScrollOffset, bottom = (max.y - mOrigin.y) / mScale + mScrollOffset;
-        const float pad = 8;
+        const float pad = 8, before = mScroll->offset;
         if (top - pad < mScrollY + mScroll->offset) {
             mScroll->offset = top - pad - mScrollY;
         } else if (bottom + pad > mScrollY + mScrollH + mScroll->offset) {
             mScroll->offset = bottom + pad - mScrollY - mScrollH;
         }
-        mScroll->offset = std::max(0.0f, mScroll->offset);
+        mScroll->offset = std::clamp(mScroll->offset, 0.0f, std::max(0.0f, mScroll->content - mScrollH));
+        return std::fabs(mScroll->offset - before) > 0.5f;
     }
 
     void Text(float x, float y, const std::string& t, ImFont* font = nullptr, uint32_t color = Theme::text) {
@@ -3221,6 +3255,7 @@ class LauncherWindow : public Ship::GuiWindow {
                 ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, HexV(0x6E95E6));
                 ImGui::SetWindowFontScale(mScale);
                 ImGui::SliderInt(sid.c_str(), &v, 0, HU_STAT_EXP_MAX, "%d", ImGuiSliderFlags_AlwaysClamp);
+                if (mScroll && ImGui::IsItemActivated()) mScroll->tracking = false; // (its own drag, not the list's)
                 ImGui::SetWindowFontScale(1.0f);
                 ImGui::PopStyleColor(5);
                 ImGui::PopStyleVar(1);
@@ -4168,12 +4203,17 @@ class LauncherWindow : public Ship::GuiWindow {
         }
         if ((ImGui::GetCurrentWindow()->Flags & ImGuiWindowFlags_ChildWindow) && !ImGui::IsItemVisible())
             ImGui::SetScrollHereY(0.5f);
-        ScrollToItem(ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
+        // Once per move of the focus: a list scrolled by touch stays where it is. A first brings its item back.
+        bool accept = mNavAccept;
+        if (mFocus != mFocusShown || accept) {
+            if (ScrollToItem(ImGui::GetItemRectMin(), ImGui::GetItemRectMax())) accept = false;
+            mFocusShown = mFocus;
+        }
         const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
         const float pad = 3 * mScale;
         ImGui::GetWindowDrawList()->AddRect(ImVec2(a.x - pad, a.y - pad), ImVec2(b.x + pad, b.y + pad),
                                             Hex(Theme::players[0]), 8 * mScale, 0, 3 * mScale);
-        return mNavAccept;
+        return accept;
     }
 
     // Moves the focus to the nearest item in the pressed direction (last frame's item rectangles); presses repeat
@@ -4212,7 +4252,7 @@ class LauncherWindow : public Ship::GuiWindow {
             move = false;
         }
         if (mNavPrev.empty()) {
-            mFocus = -1; // (the page's items are not known before its first frame)
+            mFocus = mFocusShown = -1; // (the page's items are not known before its first frame)
         } else if (mFocus < 0 || mFocus >= (int)mNavPrev.size()) {
             mFocus = mDefaultFocus;
         }
@@ -4316,7 +4356,13 @@ class LauncherWindow : public Ship::GuiWindow {
             mFocusReset = true;
         }
         ImDrawList* dl = ImGui::GetWindowDrawList();
+#if defined(__ANDROID__)
+        Text(24, 14, "Diaulos DS", gFonts.title);
+        DiaulosDsInfo(0, "", Port::LauncherLanguage(), LanguageRomCode(mState->languageRom).c_str());
+        DsFrame(*mState);
+#else
         Text(24, 14, "diaulos", gFonts.title);
+#endif
         const char* pageName = mPage == kPageTransferPak ? Tr("Transfer Pak") : mPage == kPageControls ? Tr("Controls")
                                : mPage == kPageGraphics ? Tr("Graphics") : mPage == kPageSound ? Tr("Sound")
                                : mPage == kPageEnhancements ? Tr("Enhancements") : mPage == kPageCheats ? Tr("Cheats")
@@ -4327,6 +4373,11 @@ class LauncherWindow : public Ship::GuiWindow {
         Text(220, 17, pageName, gFonts.body, Theme::dim);
         dl->AddRectFilled(P(0, 50), P(DesignW(), 51), Hex(Theme::cardBorder));
 
+#if defined(__ANDROID__)
+        if (mPage == kPageDS) {
+            DsPage();
+        } else
+#endif
         if (mPage == kPageGbSaveEditor) {
             mDefaultFocus = 0; // (the editor names its own: the current section)
             EditorPanel(16, 62, DesignW() - 32, 438);
@@ -4441,6 +4492,9 @@ class LauncherWindow : public Ship::GuiWindow {
         std::string saveName = TrF("Save: {0}", FileName(s.save));
         saveName = Clip(saveName, 40);
         Text(cx + 24, cy + 296, saveName, gFonts.body, Theme::dim);
+#if defined(__ANDROID__)
+        if (!romError.empty()) DsRecompaButton(cx + 24, cy + 10, cw - 48, 36);
+#endif
         const int romFocus = (int)mNavItems.size();
         if (Button(s.rom.empty() ? Tr("Load ROM") : Tr("Change ROM"), cx + 24, cy + 340, 190, 56, gFonts.game)) {
             Pick(&s.rom, false, kRomFilter, 2);
@@ -4471,7 +4525,12 @@ class LauncherWindow : public Ship::GuiWindow {
         }
 
         // options, two per row
+#if defined(__ANDROID__)
+        const float bw = (rw - 14) / 2, bh = 46; // (room for the Diaulos DS button)
+        DsHomeButton(rx, cy + 170 + 3 * (bh + 14), rw, bh);
+#else
         const float bw = (rw - 14) / 2, bh = 60;
+#endif
         float y = cy + 170;
         int on = 0;
         for (const GbSlot& g : s.gb) on += g.enabled && !g.rom.empty();
@@ -4498,6 +4557,9 @@ class LauncherWindow : public Ship::GuiWindow {
             GoToPage(kPageLanguage);
         }
         y += bh + 14;
+#if defined(__ANDROID__)
+        y += bh; // (the Diaulos DS button)
+#endif
         // what Graphics is set to, at a glance
         const Port::ResolutionSetting r = Port::GetResolutionSetting();
         const int cur = ResIndex(r);
@@ -4517,9 +4579,12 @@ class LauncherWindow : public Ship::GuiWindow {
     static constexpr int kPageHome = 0, kPageTransferPak = 1, kPageControls = 2, kPageTools = 3, kPageGraphics = 5,
                          kPageSound = 6, kPageEnhancements = 7, kPageCheats = 8, kPageSaveEditor = 9,
                          kPageGbSaveEditor = 10, kPageLanguage = 11;
+#if defined(__ANDROID__)
+#include "ds/launcher_page.inl"
+#endif
     int mPage = kPageHome;
     std::vector<NavRect> mNavItems, mNavPrev; // this frame's and last frame's focus targets, in drawing order
-    int mFocus = -1, mDefaultFocus = 0;
+    int mFocus = -1, mDefaultFocus = 0, mFocusShown = -1; // (mFocusShown: scrolled to)
     bool mFocusReset = false; // the view changed: the new view's default focus
     bool mNavAccept = false, mNavBack = false, mWasAccept = true, mWasBack = true; // (held at start: not a press)
     int mHeldDx = 0, mHeldDy = 0;

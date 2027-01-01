@@ -1019,8 +1019,7 @@ extern "C" int Port_JapaneseKana(void) {
     return JapaneseFont() && !gKanji;
 }
 
-extern "C" uint32_t Port_JapaneseTextCodepoint(int character) {
-    if (!gKanji) return 0;
+static uint32_t JapaneseCodepoint(int character) {
     if (character < 0x80) return character >= 0x20 ? (uint32_t)character : 0;
     const int lead = character >> 8, trail = (character & 0xFF) - 0xA1;
     if (trail < 0 || trail >= 94) return 0;
@@ -1034,6 +1033,10 @@ extern "C" uint32_t Port_JapaneseTextCodepoint(int character) {
         if (code == index) return cp;
     }
     return index < (int)gKanjiChars.size() ? gKanjiChars[index] : 0;
+}
+
+extern "C" uint32_t Port_JapaneseTextCodepoint(int character) {
+    return gKanji ? JapaneseCodepoint(character) : 0;
 }
 
 extern "C" void Yay0_Decompress(void* src, void* dst); // stubs.c
@@ -1453,6 +1456,12 @@ extern "C" uint32_t Port_TextWideCodepoint(uint8_t lead, uint8_t trail) {
     if (lead < kWideLead || lead >= 0x90 || trail < 0x80) return 0;
     const size_t index = (size_t)(lead - kWideLead) * 0x80 + (trail - 0x80);
     return index < gWide.size() ? gWide[index] : 0;
+}
+
+// Diaulos DS: the code point of a two-byte character of the game's text, 0 when the bytes are not one
+extern "C" uint32_t Port_TextPairCodepoint(uint8_t lead, uint8_t trail) {
+    if (JapaneseFont() && lead >= 0xA1) return JapaneseCodepoint(lead << 8 | trail);
+    return Port_TextWideCodepoint(lead, trail);
 }
 
 // ---- the announcer's language (the Options' VOICE row) ---------------------------------------------------------------

@@ -26,6 +26,7 @@ concurrency:
 jobs:
   # the version without a leading "v" (Stadion once tagged "vv0.0.3")
   version:
+    if: github.repository == 'team-hippodrome/diaulos' # Diaulos DS: not in the fork
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.v.outputs.version }}

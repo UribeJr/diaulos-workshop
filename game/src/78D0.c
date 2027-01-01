@@ -2,6 +2,7 @@
 #include "78D0.h"
 #include "3280.h"
 #include "interp_hooks.h"
+#include "ds/panel.h" // PORT: Diaulos DS: the lower screen
 
 
 extern Gfx *D_800D0510;
@@ -43,6 +44,7 @@ void Gfx_SwapDisplayListBuffer(void) {
     state->end = (u8 *)entry + state->size;
     D_800D0510 = entry;
     Port_InterpBeginFrame(entry); // PORT: Smooth motion records this frame's matrices (interp.cpp)
+    DiaulosDsFrame(); // PORT: Diaulos DS: its Pokédex (src/port/ds/catalog.c)
 }
 
 void Gfx_GetDisplayListRange(void **arg0, s32 *arg1) {

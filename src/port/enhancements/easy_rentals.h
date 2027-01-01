@@ -17,6 +17,9 @@ void Port_Enh_SetEasyRentalsEnabled(int on);
 // keeps its own moves.
 uint8_t* Port_EasyRentals_Table(uint8_t* table);
 
+// The four good moves of a species (1-251) at a level, whether the option is on or not (Diaulos DS: created Pokémon)
+const uint8_t* Port_EasyRentals_Moves(int32_t species, int32_t level);
+
 #ifdef __cplusplus
 }
 #endif

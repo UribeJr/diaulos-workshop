@@ -390,6 +390,10 @@ add_custom_command(
   COMMENT "Packing diaulos.o2r")
 target_sources(diaulos PRIVATE ${CMAKE_BINARY_DIR}/generated/diaulos_o2r.c)
 
+if(ANDROID)
+  include(cmake/DiaulosDS.cmake)
+endif()
+
 # Debug aid: cmake -DPORT_ASAN=ON builds the game code and the port layer with AddressSanitizer.
 option(PORT_ASAN "Build game code with AddressSanitizer" OFF)
 if(PORT_ASAN)

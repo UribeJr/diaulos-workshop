@@ -4,6 +4,7 @@
 #include "global.h"
 #include "fragment79.h"
 #include "enhancements/order_queue.h" // PORT: order queueing hooks
+#include "ds/panel.h" // PORT: Diaulos DS: the lower screen
 #include "enhancements/combo_button.h" // PORT: combo button hooks
 #include "enhancements/cheats_battle.h" // PORT: the launcher's battle cheats
 #include "enhancements/hue_choice.h" // PORT: LZ's shiny choice rides beside the records' DVs
@@ -1362,6 +1363,7 @@ extern void Audio_PlayBattleSfx(s32, s32, s32);
 /* Transitions to command selection (phase 4), starts wipe/audio, and blocks the battle thread until choices are confirmed. */
 void BattleThread_RequestTurnChoices(u8 arg0, u8 arg1, u8 arg2) {
     s32 i;
+    DiaulosDsRequestChoices(arg0, arg1, arg2); // PORT: Diaulos DS: switch after a KO (src/port/ds/ko.c)
     sSideSelectionStates[0].menuPhase = arg0;
     sSideSelectionStates[0].rootMenuKind = arg0;
     sSideSelectionStates[1].menuPhase = arg1;
@@ -2481,6 +2483,8 @@ void BattleSelection_UpdateAllSides(void) {
                 else if (active) BattleSelection_UpdateComDriver(i);
                 else {
                     Port_OrderQueueCommandFrame((u8)i); // PORT: order queueing enters a queued order (src/port/enhancements)
+                    DiaulosDsCommandFrame((u8)i); // PORT: Diaulos DS: the lower screen (src/port/ds/battle.c)
+                    if (DiaulosDsKoInput((u8)i)) continue; // PORT: Diaulos DS: switch after a KO
                     BattleSelection_UpdateHumanInput(i);
                 }
             }
@@ -2572,6 +2576,7 @@ void Battle_UpdatePhase(void) {
 
     switch (sBattlePhase) {
     case 1:
+        DiaulosDsKoFrame(); // PORT: Diaulos DS: switch after a KO
         if (sSideSelectionStates[0].menuPhase >= 11 && sSideSelectionStates[1].menuPhase >= 11) {
             if (sSideSelectionStates[0].uiReady == 0 || sSideSelectionStates[1].uiReady == 0) break;
             BattleHud_SlideOutSidePanels(0);
@@ -2683,7 +2688,7 @@ s32 Battle_UpdateTimers(void) {
     s32 sp24;
     s32 sp20;
 
-    if ((sBattleTimerFlags & 3) && !(sBattleTimerFlags & 4)) {
+    if ((sBattleTimerFlags & 3) && !(sBattleTimerFlags & 4) && !DiaulosDsKoAsking()) { // PORT: Diaulos DS
         sBattleTimerState[0].elapsed = func_80002014() + sBattleTimerState[0].elapsed;
         sBattleTimerState[0].turnElapsed = func_80002014() + sBattleTimerState[0].turnElapsed;
         sp2C = sBattleTimerState[0].totalTimeLimit - (s32)sBattleTimerState[0].elapsed;

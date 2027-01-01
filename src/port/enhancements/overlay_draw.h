@@ -50,6 +50,9 @@ void InstallMemoryScreen(void* gui);
 // The Seeded Challenge Cup's seed window (seed_entry.cpp), added with the summary bars'.
 void InstallSeedEntry(void* gui);
 
+// Diaulos DS: the question after a KO (ds/ko_notice.cpp)
+void InstallKoNotice(void* gui);
+
 } // namespace PortOverlay
 
 #endif

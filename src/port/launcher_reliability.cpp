@@ -3,6 +3,9 @@
 #include "launcher_text.h"
 #include "file_io.h"
 #include "save_file.h"
+#if defined(__ANDROID__)
+#include "ds/services.h"
+#endif
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -271,6 +274,9 @@ bool ExportLauncherDiagnostics(const fs::path& directory, const std::string& bui
         if (size > 16384) { const auto newline = tail.find('\n'); tail = newline == std::string::npos ? "" : tail.substr(newline + 1); }
         report += "\nRecent log (paths redacted):\n" + RedactDiagnosticLog(tail) + "\n";
     }
+#if defined(__ANDROID__)
+    report += Ds::DiagnosticText(RedactDiagnosticLog);
+#endif
     const auto folder = directory / "diagnostics";
     std::error_code ec; fs::create_directories(folder, ec);
     if (ec) { error = TrF("Cannot create diagnostics folder: {0}", ec.message()); return false; }

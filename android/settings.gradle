@@ -12,6 +12,10 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+        maven { // Diaulos DS: only for recompa-sdk
+            url = uri("https://jitpack.io")
+            content { includeModule("com.github.kalasyan", "recompa-sdk") }
+        }
     }
 }
 rootProject.name = "diaulos"

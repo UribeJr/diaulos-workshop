@@ -37,7 +37,7 @@ def literal(group):
 def used():
     """(context, english) -> the first place that uses it, in source order."""
     found = {}
-    for path in sorted(glob.glob(os.path.join(ROOT, "src", "port", "**", "*.cpp"), recursive=True)):
+    for path in sorted(p for ext in ("cpp", "inl") for p in glob.glob(os.path.join(ROOT, "src", "port", "**", "*." + ext), recursive=True)):
         source = open(path, encoding="utf-8").read()
         source = re.sub(rf"({STRING})|//[^\n]*", lambda m: m.group(1) or "", source)
         for m in CALL.finditer(source):

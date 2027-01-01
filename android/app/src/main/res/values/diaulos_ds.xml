@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_name">Diaulos DS</string>
+    <color name="ds_background">#222133</color>
+</resources>

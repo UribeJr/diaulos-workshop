@@ -2,6 +2,7 @@
 #include "fragment14.h"
 #include "fragments/battle_setup_ui_support/fragment18.h"
 #include "enhancements/enhancements.h" // PORT: level adjustment (an enhancement)
+#include "ds/panel.h" // PORT: Diaulos DS
 s32 func_81700974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, const char *arg4, u8 *arg5, u8 *arg6, s32 arg7); // PORT: declaration kept from the port branch (merge)
 
 // The rental/party setup screen's state machine: one slot (player) at a time, Fragment14State.active picks the
@@ -136,6 +137,7 @@ void Fragment14_ConfigureControllerSelection(Fragment14State *arg0, s32 arg1, s3
     }
     func_81300244(arg0, arg2, arg1);
     func_81307DC0(&arg0->list, arg0, arg1, arg2, arg0->rentalTable);
+    DiaulosDsTeamReset(); // PORT: Diaulos DS: picking on the lower screen (src/port/ds/team_entry.c)
     id = 0;
     name[0] = '\0'; // D_81312180, an empty string
     if (arg2 < 4 && arg2 >= 0) {
@@ -507,6 +509,7 @@ void Fragment14_UpdateSlotDialog(Fragment14State *arg0, void *arg1) {
 void func_81301648(Fragment14State *arg0, void *arg1) {
     s32 result;
 
+    DiaulosDsTeamFrame(arg0); // PORT: Diaulos DS
     func_8130A044(&arg0->list, arg1);
     func_81303EF4(&arg0->party, arg1);
     func_813000DC(&arg0->party);
@@ -556,6 +559,7 @@ void Fragment14_UpdateSelectionPreview(Fragment14State *arg0, void *arg1) {
 void Fragment14_UpdateSelectionPage(Fragment14State *arg0, void *arg1) {
     s32 result;
 
+    DiaulosDsTeamFrame(arg0); // PORT: Diaulos DS
     func_8130A044(&arg0->list, arg1);
     func_81303EF4(&arg0->party, arg1);
     func_8130F2C4(&arg0->detail, arg1);

@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.repository == 'team-hippodrome/diaulos' # Diaulos DS: not in the fork
     runs-on: ubuntu-24.04
     outputs:
       build: ${{ steps.c.outputs.build }}

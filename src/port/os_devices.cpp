@@ -35,6 +35,7 @@
 #include <unistd.h>
 #include "DiaulosPort.h"
 #include "pad_assign.h"
+#include "ds/panel.h"
 #include "enhancements/enhancements.h" // Port_Enh_ComboMode
 
 #include <hippodrome/combo_button.h>
@@ -1136,6 +1137,7 @@ extern "C" void port_osContGetReadData(OSContPad* pad) {
     memcpy(pad, Port_Lockstep() ? gPadLatched : gPadSnapshot, sizeof(gPadSnapshot));
     const uint8_t* face = Port_Lockstep() ? gFaceLatched : gFaceSnapshot;
     for (int i = 0; i < MAXCONTROLLERS; i++) {
+        pad[i].button |= DiaulosDsButtons(i); // Diaulos DS: picks touched on the lower screen
         const bool held = (pad[i].button & PORT_BTN_LZ) != 0;
         gLZPressed[i] = held && !gLZHeld[i];
         gLZHeld[i] = held;
@@ -2174,6 +2176,10 @@ void Port::PumpRspTasks() {
             if (regular) {
                 sSkipsInRow = catchUp && skipped ? sSkipsInRow + 1 : 0;
                 NoteGameFrame(catchUp && skipped);
+#if defined(__ANDROID__)
+                DiaulosDsGameFrame(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - taskStart).count(),
+                                   skipped, gTick.load(), gClockLagNs.load() / 1e6);
+#endif
             }
             if (stopFrame) {
                 fprintf(stderr, "[stop] reached frame %llu\n", (unsigned long long)gTick.load());

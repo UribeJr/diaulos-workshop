@@ -134,6 +134,8 @@ const char* Port_DebugMenuTextOverride(int file, int index);
 // its code point, 0 when the bytes are not one.
 int Port_TextGlyphsActive(void);
 uint32_t Port_TextWideCodepoint(uint8_t lead, uint8_t trail);
+// The same, and the Japanese ROM's two-byte characters
+uint32_t Port_TextPairCodepoint(uint8_t lead, uint8_t trail);
 // Whether the text is the Japanese ROM's, in kana and in its own font (gPort.JapaneseText 0)
 int Port_JapaneseKana(void);
 // With the Japanese ROM's text spelled with kanji (gPort.JapaneseText 1), all of it is drawn in the Unicode glyphs:

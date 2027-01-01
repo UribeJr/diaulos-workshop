@@ -100,3 +100,11 @@ Testing/
 # translation/README.md: your ROM's own text stays on your machine
 translation/rom-text/
 translation/work/
+
+# Diaulos DS: local builds and the private signing key
+/signierung/
+/build.log
+/build.previous.log
+/apk/
+*.p12
+*.jks

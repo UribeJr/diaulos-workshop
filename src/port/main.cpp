@@ -26,6 +26,10 @@
 #include <csignal>
 #include "DiaulosPort.h"
 #include "enhancements/enhancements.h"
+#include "ds/panel.h"
+#if defined(__ANDROID__)
+#include "ds/services.h"
+#endif
 #if defined(_WIN32)
 #include <exception>
 #include <io.h>
@@ -193,10 +197,12 @@ static void InstallSignalHandlers() {
 
 // The loaded ROM must be an original dump (rom_check.h): any other starts and then crashes in the middle of the game.
 // The message goes to stderr and, as there is no console on Windows or in the macOS app, to a message box.
+static bool sEuropeanRom = false;
 static bool RomIsOriginal(const std::string& path) {
     const std::string error = Port::CheckRomDump(Port::RomData(), Port::RomSize());
     if (error.empty()) {
         if (Port::UseUsRomLayout()) {
+            sEuropeanRom = true;
             fprintf(stderr, "[rom] European English ROM: read in the US ROM's layout\n");
         }
         return true;
@@ -215,6 +221,9 @@ static bool RomIsOriginal(const std::string& path) {
 }
 
 static int RunGame(int argc, char** argv) {
+#if defined(__ANDROID__)
+    Ds::StartLog();
+#endif
 #if defined(_WIN32)
     Port::AttachToConsole();
 #endif
@@ -261,6 +270,9 @@ static int RunGame(int argc, char** argv) {
     if (!Port::Init()) {
         return 1;
     }
+#if defined(__ANDROID__)
+    DiaulosDsReadSettings();
+#endif
     InstallSignalHandlers();
     if (romPath.empty()) {
         bool restart = false;
@@ -309,6 +321,10 @@ static int RunGame(int argc, char** argv) {
             Port::LoadTextTranslation("");
         }
     }
+#if defined(__ANDROID__)
+    DiaulosDsReadSettings();
+    DiaulosDsInfo(1, sEuropeanRom ? "Europe" : "USA", Port_TextLanguageCode(), Port_LangRomCode());
+#endif
     Port::EnsureGameFonts(); // (the launcher loads them when it shows)
     Port_Enh_InstallOverlay(Port::GetWindow()->GetGui().get()); // the summary bars beside the picture
     if (!Port::RunShaderWarmup()) {

@@ -27,6 +27,7 @@
 #include <mutex>
 #include <string>
 #include "DiaulosPort.h"
+#include "ds/panel.h"
 
 extern "C" double Port_Speed();
 
@@ -98,6 +99,17 @@ void Advance() {
     }
 }
 
+// Diaulos DS: sound faults for the diagnostics (src/port/ds/tools.cpp)
+#if defined(__ANDROID__)
+void Fault(int fault, int queued = -1, double gap = 0) {
+    DiaulosDsAudioFault(fault, gTick, gFreq, gap * 1000, queued < 0 || gFreq <= 0 ? -1.0 : queued * 250.0 / gFreq,
+                        gQueueTarget * 1000, gRatio);
+}
+#define DS_FAULT(condition, ...) do { if (condition) Fault(__VA_ARGS__); } while (0)
+#else
+#define DS_FAULT(condition, ...) ((void)0)
+#endif
+
 void OpenStream() {
     if (gStream != nullptr && gStreamFreq == gFreq) {
         return;
@@ -107,6 +119,7 @@ void OpenStream() {
         gStream = nullptr;
     }
     if (!SDL_WasInit(SDL_INIT_AUDIO) && !SDL_InitSubSystem(SDL_INIT_AUDIO)) {
+        DS_FAULT(true, DS_AUDIO_INIT);
         fprintf(stderr, "[audio] SDL audio init failed: %s\n", SDL_GetError());
         gEnabled = 0;
         return;
@@ -125,6 +138,7 @@ void OpenStream() {
     }
 #endif
     if (gStream == nullptr) {
+        DS_FAULT(true, DS_AUDIO_OPEN);
         fprintf(stderr, "[audio] no audio device: %s\n", SDL_GetError());
         gEnabled = 0;
         return;
@@ -198,6 +212,10 @@ void Output(const void* data, uint32_t bytes) {
                          SDL_GetAudioStreamAvailable(gStream) == 0;
     const uint64_t now = SDL_GetTicksNS();
     const double sinceLast = gLastOutNs != 0 ? (now - gLastOutNs) / 1e9 : 0.0;
+    DS_FAULT(queued < 0, DS_AUDIO_QUEUE, queued, sinceLast);
+    DS_FAULT(drained, DS_AUDIO_EMPTY, queued, sinceLast);
+    DS_FAULT(queued > kMaxQueue * bytesPerSecond, DS_AUDIO_BACKLOG, queued, sinceLast);
+    DS_FAULT(gPlaying && queued >= 0 && !drained && sinceLast >= 0.060, DS_AUDIO_GAP, queued, sinceLast);
     if (drained || queued > kMaxQueue * bytesPerSecond) {
         if (trace) {
             fprintf(stderr, "[audio-out] frame %llu rebuffering (%s)\n", (unsigned long long)gTick,
@@ -231,11 +249,15 @@ void Output(const void* data, uint32_t bytes) {
         SDL_SetAudioStreamGain(gStream, gain);
         gGain = gain;
     }
-    SDL_PutAudioStreamData(gStream, data, (int)bytes);
+    const bool submitted = SDL_PutAudioStreamData(gStream, data, (int)bytes);
+    DS_FAULT(!submitted, DS_AUDIO_SUBMIT, queued, sinceLast);
+    (void)submitted;
     if (!gPlaying && SDL_GetAudioStreamQueued(gStream) >= gQueueTarget * bytesPerSecond) {
         gPlaying = true;
         gQueueAvg = gQueueTarget;
-        SDL_ResumeAudioStreamDevice(gStream);
+        const bool resumed = SDL_ResumeAudioStreamDevice(gStream);
+        DS_FAULT(!resumed, DS_AUDIO_RESUME, queued, sinceLast);
+        (void)resumed;
     }
     static uint64_t lastTrace = 0, put = 0, lastPut = 0;
     static double lastT = 0;
@@ -301,6 +323,7 @@ int32_t port_osAiSetNextBuffer(void* buf, uint32_t size) {
     std::lock_guard<std::mutex> g(gLock);
     Advance();
     if (gNext != 0) {
+        DS_FAULT(gPlaying, DS_AUDIO_FIFO);
         return -1; // FIFO full: the hardware ignores the buffer
     }
     size &= ~7u;

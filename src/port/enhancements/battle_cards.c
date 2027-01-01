@@ -33,6 +33,7 @@
 #include "enhancements/enhancements.h"
 #include "enhancements/battle_cards.h"
 #include "enhancements/card_models.h"
+#include "ds/panel.h"
 #include "rules/port_rules.h"
 
 #include <hippodrome/speed_estimate.h>
@@ -1001,6 +1002,7 @@ static void Publish(void) {
         }
     }
     Port_Enh_PublishBattle(&v);
+    DiaulosDsPublish(&v, sRowOfCard, sShownRow); // Diaulos DS: the lower screen
 }
 
 // The engine's active Pokémon of side s is party row `row` while the HUD still shows another (or none yet): the engine
@@ -1142,7 +1144,7 @@ void Port_EnhOrderSelectFrame(void) {
     Fragment12State* st = &D_81407BB8;
     s32 s, i;
 
-    if (!Port_Enh_SummaryBarsEnabled()) return;
+    if (!Port_Enh_SummaryBarsEnabled() && !DiaulosDsVisible()) return; // (the lower screen shows the cards' data too)
     for (s = 0; s < 2; s++) {
         const Fragment12Selection* sel = st->sides[s].selections[0];
         if (sel == NULL || st->sides[s].selections[1] != NULL) return; // (none yet, or a tag battle)
@@ -1188,9 +1190,10 @@ void Port_EnhOrderSelectFrame(void) {
     }
     for (s = 0; s < 2; s++) {
         hu_side_tick(&sSides[s]);
+        if (!Port_Enh_SummaryBarsEnabled()) continue;
         for (i = 0; i < sSides[s].count; i++) PortEnh_CardModelsLoad(s, i, Row(s, i));
     }
-    PortEnh_CardModelsDraw(sSides, NULL);
+    if (Port_Enh_SummaryBarsEnabled()) PortEnh_CardModelsDraw(sSides, NULL);
     Publish();
 }
 

@@ -10,6 +10,7 @@
 #include "color_adjustment.h"
 #include "moves.h" // PORT: WING_ATTACK/HORN_ATTACK for BattleMove_AnnounceUse
 #include "enhancements/order_queue.h" // PORT: order queueing hooks
+#include "ds/panel.h" // PORT: Diaulos DS
 #include "enhancements/hue_choice.h" // PORT: LZ's shiny choice rides beside the records' DVs
 #include "controller.h"
 #include "3280.h"
@@ -5801,6 +5802,7 @@ void Battle_ResolveOpponentFaint(u8 side) {
         else BattleThread_RequestTurnChoices(12, 5, 0);
     }
     Battle_RefreshSideAfterSwitch(peer);
+    DiaulosDsKoSwitch(side); // PORT: Diaulos DS: switch after a KO (src/port/ds/ko.c)
     BattleSnapshot_FlushAndWait();
 }
 

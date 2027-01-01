@@ -44,6 +44,7 @@
 #include <thread>
 #include <vector>
 #include "DiaulosPort.h"
+#include "ds/panel.h"
 #include "pad_assign.h"
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -968,6 +969,7 @@ bool PumpFrame() {
         sLastPumpNs = now;
     }
     Port_ProcessControllerInitRequests();
+    DiaulosDsPump(); // Diaulos DS: settings changed on the lower screen
     sWindow->HandleEvents();
     { // the display the window is on sets the pacing (os_devices.cpp, LockstepClock)
         int n = 0;

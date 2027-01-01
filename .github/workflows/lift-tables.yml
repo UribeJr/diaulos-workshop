@@ -34,6 +34,7 @@ env:
 
 jobs:
   regenerate:
+    if: github.repository == 'team-hippodrome/diaulos' # Diaulos DS: not in the fork
     runs-on: ubuntu-24.04
     outputs:
       prs: ${{ steps.prs.outputs.prs }}

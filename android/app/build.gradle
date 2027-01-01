@@ -21,11 +21,12 @@ android {
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
-        applicationId = "com.teamhippodrome.diaulos"
+        applicationId = "io.github.exusxt.diaulosds"
         minSdk = 29
         targetSdk = 36
-        versionCode = (project.findProperty("portVersionCode") ?: "1").toInteger()
-        versionName = project.findProperty("portVersion") ?: "0.0.1"
+        versionCode = (project.findProperty("portVersionCode") ?: project.property("diaulosDsVersionCode")).toInteger()
+        versionName = "${project.findProperty("portVersion") ?: project.property("diaulosDsVersion")}" +
+            "+diaulos.${project.property("diaulosBaseVersion")}.g${project.property("diaulosBaseCommit")}"
         externalNativeBuild {
             cmake {
                 arguments "-DANDROID_STL=c++_static", "-DPORT_VERSION=${versionName}"
@@ -70,5 +71,29 @@ android {
 androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
         variant.packaging.jniLibs.keepDebugSymbols.add("**/libmain.so")
+    }
+}
+
+// Diaulos DS: Recompa hands the ROM over (docs/DIAULOS_DS.md). Apache-2.0; none of its AndroidX parts are used.
+dependencies {
+    implementation("com.github.kalasyan:recompa-sdk:0.1.0") { exclude group: "androidx.annotation" }
+}
+
+// The APK carries recompa.json, so Recompa knows the app without a separate file beside it.
+abstract class StageRecompaAssets extends DefaultTask {
+    @InputFile abstract RegularFileProperty getManifestFile()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+
+    @TaskAction void stage() {
+        outputDir.file("recompa.json").get().asFile.bytes = manifestFile.get().asFile.bytes
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        def stage = tasks.register("stageRecompaAssets", StageRecompaAssets) {
+            manifestFile.set(new File(repo, "recompa.json"))
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(stage, { it.outputDir })
     }
 }

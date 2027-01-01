@@ -144,12 +144,17 @@ std::string Port::PortStringColumn(const char* lang) {
     return all;
 }
 
+extern "C" uint32_t Port_TextPairCodepoint(uint8_t lead, uint8_t trail); // language_rom.h
+
 extern "C" int Port_TextToUtf8(const char* text, char* out, int size) {
     if (out == nullptr || size <= 0) return 0;
     int n = 0;
     for (const unsigned char* p = (const unsigned char*)(text != nullptr ? text : ""); *p != 0; p++) {
         uint32_t cp = *p;
-        if (cp == PORT_TEXT_MALE) {
+        if (const uint32_t pair = p[0] >= 0x80 && p[1] != 0 ? Port_TextPairCodepoint(p[0], p[1]) : 0; pair != 0) {
+            cp = pair; // (Japanese, Korean and Portuguese text)
+            p++;
+        } else if (cp == PORT_TEXT_MALE) {
             cp = 0x2642;
         } else if (cp == PORT_TEXT_FEMALE) {
             cp = 0x2640;

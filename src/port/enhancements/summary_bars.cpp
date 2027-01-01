@@ -316,4 +316,7 @@ extern "C" void Port_Enh_InstallOverlay(void* gui) {
     w->Show();
     PortOverlay::InstallMemoryScreen(gui);
     PortOverlay::InstallSeedEntry(gui);
+#if defined(__ANDROID__)
+    PortOverlay::InstallKoNotice(gui); // Diaulos DS
+#endif
 }

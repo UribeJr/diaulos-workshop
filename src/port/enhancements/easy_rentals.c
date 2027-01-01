@@ -291,6 +291,8 @@ static const u8* MovesFor(s32 species, s32 level) {
     return kMoves[species];
 }
 
+const uint8_t* Port_EasyRentals_Moves(int32_t species, int32_t level) { return MovesFor(species, level); }
+
 uint8_t* Port_EasyRentals_Table(uint8_t* table) {
     static u8 easy[RENTAL_TABLE_SIZE];
     s32 i;
