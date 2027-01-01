@@ -4,12 +4,12 @@
 
 [Project website](https://exusxt.github.io/diaulos-ds/) · [Gameplay video](https://youtu.be/Xv6EqDzQoeU)
 
-Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/diaulos), a native port of the sequel to an N64 game, for dual-screen handhelds such as the AYN Thor. Use the lower screen for battle controls, the Pokédex and the type chart, or play on one screen with the panel disabled. Its sister project for the first game is [Stadion DS](https://github.com/exusxt/stadion-ds).
+Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/diaulos), a native port of the sequel to an N64 game, for dual-screen handhelds such as the AYN Thor. Use the lower screen for battle controls, the Pokédex and the type chart, or play on one screen with the panel disabled or beside the game. Its sister project for the first game is [Stadion DS](https://github.com/exusxt/stadion-ds).
 
 ⭐ **Giving us a star on GitHub?** Please give one to [Diaulos by Team Hippodrome](https://github.com/team-hippodrome/diaulos) too. Without it, Diaulos DS most likely wouldn't exist.
 
 > [!IMPORTANT]
-> **Playing on a single screen?** We recommend [the original Diaulos project](https://github.com/team-hippodrome/diaulos). Diaulos DS is designed for dual-screen handhelds such as the AYN Thor.
+> **Playing on a single screen?** We recommend [the original Diaulos project](https://github.com/team-hippodrome/diaulos). Diaulos DS is designed for dual-screen handhelds such as the AYN Thor. Since v0.1.8 it can also put the panel and a touch controller around the game on one screen, which has not been tested on phones yet.
 
 [![Diaulos DS on the AYN Thor: the battle on the upper screen, the team and four moves on the lower one](docs/assets/thor/dual.png)](https://youtu.be/Xv6EqDzQoeU)
 
@@ -30,15 +30,15 @@ Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/di
 
 Other dual-screen devices with Android 10 or newer may work too. Tried one? Please [open an issue](https://github.com/exusxt/diaulos-ds/issues/new/choose) with your device, whether the lower screen and touch work, and how it runs. If something goes wrong, attach the report from **Files & help → Export diagnostics**. Please don't upload any ROMs.
 
-## Download v0.1.7
+## Download v0.1.8
 
 Get Diaulos DS through [Recompa](https://recompa.app/port/diaulos-ds/), or use the signed APK below.
 
 | Download | Use |
 | --- | --- |
-| [Signed Android APK](https://github.com/exusxt/diaulos-ds/releases/download/v0.1.7/Diaulos-DS-v0.1.7_Diaulos-v0.1.0-438fe68.apk) | Install on Android 10 or newer (ARM64). |
+| [Signed Android APK](https://github.com/exusxt/diaulos-ds/releases/download/v0.1.8/Diaulos-DS-v0.1.8_Diaulos-v0.1.0-438fe68.apk) | Install on Android 10 or newer (ARM64). |
 
-[Release notes](https://github.com/exusxt/diaulos-ds/releases/tag/v0.1.7) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md) · [Android guide](docs/DIAULOS_DS.md)
+[Release notes](https://github.com/exusxt/diaulos-ds/releases/tag/v0.1.8) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md) · [Android guide](docs/DIAULOS_DS.md)
 
 1. Install the APK and open Diaulos DS.
 2. Import your own 64 MiB big-endian `.z64` ROM of the US or the European English release. The checksums are in the [upstream section](#upstream-diaulos). ROMs in other languages can be added for their texts, but one of these two is always required. No ROMs are included.
@@ -48,7 +48,35 @@ The separate application ID `io.github.exusxt.diaulosds` lets you keep upstream 
 
 **Updating Diaulos DS?** Install the signed APK over your existing copy to keep your saves and settings.
 
-## What’s new in v0.1.7
+## What’s new in v0.1.8
+
+- **Prime Cup with four leagues.** The Prime Cup gets the Poké, Great, Ultra and Master Ball, each with eight new trainers and two rounds. Team suggestion, team helper and battle advice know the new teams. Your progress is kept apart from the save, and the game's own Prime Cup is still there with the switch off.
+- **Play by touch.** A full controller on the lower screen, with the stick and every button. Turn on **Diaulos DS → Touch controller**.
+- **One screen.** The lower screen's pages and the touch controller stand around the game's picture, for devices without a second screen. The picture keeps its 4:3 or widescreen shape. Turn on **Diaulos DS → One screen**. It has not been tested on phones yet.
+- **Mini-games on the lower screen.** See the instructions, the time left and everyone's score in all twelve mini-games. The touch controller shows only the buttons you need.
+- **Personal records.** Diaulos DS keeps your best result in each mini-game, which the game itself does not do.
+- **One backup for everything.** **Back up everything** puts your settings, records, saves, Game Boy saves and Pokédex favorites in one file, and **Restore everything** brings them back after a new install. ROMs are not included.
+- **Battle advice fix.** The ★ no longer stays away when every move wins just as surely.
+
+The Prime Cup leagues, the touch controller and the one-screen mode are off by default.
+
+| Touch controller | A mini-game |
+| --- | --- |
+| ![Illustration of the lower screen with a full touch controller](docs/assets/touch/controls.png) | ![Illustration of the lower screen in a mini-game with scores, record, time and two large buttons](docs/assets/touch/mini-game.png) |
+
+| One screen | Prime Cup with four leagues |
+| --- | --- |
+| ![Illustration of the one-screen mode with a placeholder for the game picture, the panel and the touch controller](docs/assets/touch/one-screen.png) | ![Mock-up of the four balls of the Prime Cup and a new trainer's greeting](docs/assets/preview/prime-cup.png) |
+
+*Illustrations with sample data. The Prime Cup picture is a mock-up, not a game screenshot.*
+
+See the guide for [touch and one screen](docs/DIAULOS_DS.md#touch-controller-and-one-screen), [mini-games](docs/DIAULOS_DS.md#mini-games) and the [Prime Cup](docs/DIAULOS_DS.md#prime-cup-with-four-leagues).
+
+### Known issue
+
+In the Gym Leader Castle, the floor pattern can end at a straight edge when the camera is low. This only affects the picture, not the battle. The same happens in the unmodified Diaulos. We are looking for a fix.
+
+## Added in v0.1.7
 
 - **Battle advice.** During a battle against the computer, ★ on the lower screen marks the move that helps most right now, or the Pokémon to switch to when that is clearly better. It plays the rest of the battle many times from where it stands, with the current HP, status, PP, stat changes and weather. Turn it on with **Diaulos DS → Battle advice**. It is off by default and only a hint.
 - **Blocked moves.** A move that Disable or Encore rules out is struck through and can no longer be tapped. The lower screen also says why your Pokémon cannot choose a move or switch, for example while it recharges or is held. This is always on.
@@ -97,6 +125,8 @@ Open **Diaulos DS** on the launcher's home screen. Every option has its own swit
 | Option | Default | What it does |
 | --- | --- | --- |
 | **Lower screen** | On | Shows your team, its moves and the opponent on the second screen and takes touches there. |
+| **Touch controller** | Off | Adds a tab with every button and the stick. Battles and the other pages keep their own tabs. |
+| **One screen** | Off | Puts the lower screen's pages and a touch controller around the game's picture. The second screen is not used then. |
 | **OLED black** | Off | A black background for the lower screen, with outlined cards. |
 | **Opponent info** | On | The opponent's name, level, types, HP bar and status. |
 | **Animated HP bars** | On | HP bars run to their new value instead of jumping. |
@@ -106,6 +136,7 @@ Open **Diaulos DS** on the launcher's home screen. Every option has its own swit
 | **Battle advice** | Off | In a battle against the computer, ★ marks the move that helps most this turn, or the Pokémon to switch to. |
 | **Pokédex and type chart** | On | Adds both tabs to the lower screen. |
 | **All rental Pokémon** | Off | Adds Mewtwo, Mew, Lugia, Ho-Oh and Celebi to the rentals wherever the rules allow them. The same switch as upstream's Uber rentals. |
+| **Prime Cup with four leagues** | Off | Gives the Prime Cup the Poké, Great, Ultra and Master Ball, each with eight new trainers. The Rival still asks for the game's own Prime Cup, which is there with this off. |
 | **Switch after KO** | Off | When the computer has to replace a fainted Pokémon, you may switch first. Press **A** to stay in or **B** to open your team. The match timers wait. |
 | **Next opponent** | Off | Names the computer's next Pokémon before you choose. Needs **Switch after KO**. With **Team helper** on, the lower screen also suggests whether to switch. |
 | **Team helper** | Off | Compares both teams on the battle order screen and suggests three. Tap an opponent for its weaknesses. |
@@ -132,13 +163,15 @@ Once the game has started, both tabs appear on the lower screen. **The game and 
 - **Follow VS.** During a battle, keeps the entry on the active opponent. Tap it again to stop following.
 - **Type chart.** Pick a type, then **Attack** to see how it fares against each defender or **Defense** to check incoming attacks. It has 17 types, 18 when a battle rule adds Fairy.
 
-## Back up and restore your save
+## Back up and restore
 
-On the launcher's **Diaulos DS** page, choose **Back up save** and store the file outside the app. To restore it, choose **Restore save**, pick the file and confirm. The previous file is kept. Game Boy saves are separate.
+**Moving to a new install?** On the launcher's **Diaulos DS** page, choose **Back up everything** and store the file outside the app. It holds your settings, mini-game records, saves, Game Boy saves and Pokédex favorites. After the new install, choose **Restore everything**, pick the file and confirm. ROMs are not included, so choose yours again.
+
+**Only the save?** Choose **Back up save** and store the file outside the app. To restore it, choose **Restore save**, pick the file and confirm. The previous file is kept. Game Boy saves are separate.
 
 ## Release details
 
-- **Versions.** Diaulos DS v0.1.7 (Android versionCode 8) is based on [Diaulos v0.1.0 plus 17 commits](https://github.com/team-hippodrome/diaulos/compare/v0.1.0...438fe68). The APK filename includes the upstream version and commit.
+- **Versions.** Diaulos DS v0.1.8 (Android versionCode 9) is based on [Diaulos v0.1.0 plus 17 commits](https://github.com/team-hippodrome/diaulos/compare/v0.1.0...438fe68). The APK filename includes the upstream version and commit.
 - **Recompa.** When Recompa opens Diaulos DS with a prepared ROM, the launcher takes it if no working one is set. A ROM you chose is never replaced by itself. The five language ROMs are optional files. The APK includes the Recompa manifest; the separate `recompa.json` is for catalogs.
 - **Building.** To build it yourself, see [Building](docs/DIAULOS_DS.md#building).
 
