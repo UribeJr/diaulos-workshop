@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 JAVA = Path(__file__).resolve().parents[1] / "android/app/src/main/java/io/github/exusxt/diaulosds"
-SOURCES = [JAVA / "TeamBuilder.java", JAVA / "Duel.java"]
+SOURCES = [JAVA / "TeamBuilder.java", JAVA / "Duel.java", JAVA / "BattleAdvice.java"]
 
 # Only what they ask of the real one, which needs Android's JSON classes
 INDEX = """

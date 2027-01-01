@@ -84,6 +84,7 @@ bool Accepts(const DsView& v, int code) {
     if (!v.battle.orderSelect) {
         if (code == DS_STAY) return v.ko != DS_KO_NONE;
         if (code == DS_CHANGE) return v.ko == DS_KO_ASK;
+        if (code == DS_PASS) return v.ko == DS_KO_NONE && v.lock >= DS_LOCK_BIDE;
         if (code >= DS_MOVE && code < DS_MOVE + 4) return v.ko == DS_KO_NONE && v.canUse[code - DS_MOVE] != 0;
         for (int i = 0; i < mine.count; ++i) {
             if (v.canSwitch[i] && code == DS_SWITCH + v.row[i]) return true;
@@ -106,7 +107,7 @@ void DiaulosDsReadSettings(void) {
               (CVarGetInteger("gDS.Details", 1) ? DS_DETAILS : 0) | (CVarGetInteger("gDS.Matchup", 0) ? DS_MATCHUP : 0) |
               (CVarGetInteger("gDS.Stages", 1) ? DS_STAGES : 0) | (CVarGetInteger("gDS.Dex", 1) ? DS_DEX : 0) |
               (CVarGetInteger("gDS.Tools", 0) ? DS_TOOLS : 0) | (CVarGetInteger("gDS.Team", 0) ? DS_TEAM : 0) |
-              (CVarGetInteger("gDS.Pick", 0) ? DS_BUILD : 0);
+              (CVarGetInteger("gDS.Pick", 0) ? DS_BUILD : 0) | (CVarGetInteger("gDS.BattleAdvice", 0) ? DS_BATTLE : 0);
     if ((options & DS_BUILD) && CVarGetInteger("gDS.Advice", 0)) {
         options = options | DS_ADVICE | (CVarGetInteger("gDS.Create", 0) ? DS_CREATE : 0);
     }
@@ -118,6 +119,7 @@ void DiaulosDsReadSettings(void) {
 int DiaulosDsVisible(void) { return attached && panelOn == 1; }
 int DiaulosDsOled(void) { return oled; }
 int DiaulosDsTeamOn(void) { return (options & DS_BUILD) != 0; }
+int DiaulosDsBattleAdviceOn(void) { return (options & DS_BATTLE) != 0; }
 int DiaulosDsAdviceOn(void) { return (options & DS_ADVICE) != 0; }
 int DiaulosDsCreateOn(void) { return (options & DS_CREATE) != 0; }
 int DiaulosDsKoSwitchOn(void) { return koSwitch; }
@@ -241,7 +243,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL DS_JNI(catalog)(JNIEnv* env, jclass, jin
     int now;
     {
         std::lock_guard<std::mutex> guard(lock);
-        if (catalogVersion == version || !(options & (DS_DEX | DS_TOOLS | DS_TEAM | DS_BUILD))) return nullptr;
+        if (catalogVersion == version || !(options & (DS_DEX | DS_TOOLS | DS_TEAM | DS_BUILD | DS_BATTLE))) return nullptr;
         now = catalogVersion;
         c = catalog;
     }
@@ -288,7 +290,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL DS_JNI(snapshot)(JNIEnv* env, jclass) {
         for (int k = 0; k < 4; ++k) {
             const DsMove& m = v.moves[k];
             moves.push_back(Json::array({ b.moves[me][i][k], v.pp[k], m.type, v.canUse[k] ? DS_MOVE + k : 0, m.matchup,
-                                          m.typeName, m.power, m.accuracy, m.description }));
+                                          m.typeName, m.power, m.accuracy, m.description, v.blocked[k] != 0 }));
         }
     }
     if (!b.orderSelect && (options & DS_FOE)) {
@@ -334,5 +336,6 @@ extern "C" JNIEXPORT jbyteArray JNICALL DS_JNI(snapshot)(JNIEnv* env, jclass) {
         ko = Json::array({ v.ko, v.koSpecies, v.koName, std::move(advice), raised > 0 });
     }
     return Bytes(env, Text(Json::array({ b.orderSelect ? int(v.pickState) : -1, team, moves, opponent, int(options),
-                                         Json::array({ v.stages[me], v.stages[foe] }), std::move(helper), std::move(ko) })));
+                                         Json::array({ v.stages[me], v.stages[foe] }), std::move(helper), std::move(ko),
+                                         int(v.lock), v.held != 0, Ds::Fight(v.fight) })));
 }

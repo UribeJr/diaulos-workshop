@@ -15,6 +15,7 @@
 #include "DiaulosPort.h"
 #include "ds/ko.h"
 #include "ds/panel.h"
+#include "enhancements/gags.h"
 #include "enhancements/battle_cards.h"
 #include "enhancements/order_queue.h"
 #include "rules/port_rules.h"
@@ -33,7 +34,10 @@ extern const char* Port_TextLanguageCode(void); // language_rom.h
 #define PHASE_PARTY 5   // to 7: the Pokémon menu
 #define PHASE_QUIT 8
 #define PHASE_ERROR 9   // "It has no PP left" and so on, until a button is pressed
+#define PHASE_CHOSEN 11 // and up
 #define KIND_COMMAND 1  // rootMenuKind: the command bar can be returned to
+#define KIND_SWITCH 5   // the next Pokémon has to come in
+#define KIND_NO_CHOICE 12
 // sBattlePhase
 #define BATTLE_COMMAND 1
 
@@ -56,7 +60,168 @@ static struct {
     s8 stages[7];
     u8 types[2];
     u8 identified;
+    u8 blocked[4], lock, held; // as in DsView
 } sSeen[2] = { { -1 }, { -1 } };
+
+// What the cards know, by party row, from the last published view
+static struct {
+    u8 sentOut, gender;
+} sKnown[2][SLOTS];
+
+static DsFight sFight;
+static s32 sFightAge = 99; // pictures since it was filled
+
+// Whether the side's Pokémon could be switched out: what BattleSelection_HandlePartyChoice asks
+static s32 Held(s32 s) {
+    return sSideSelectionStates[s].rootMenuKind != KIND_SWITCH &&
+           ((sBattleActiveMons[!s]->subStatus5 & SUBSTATUS5_CANT_ESCAPE) || PortRule_TrapKeepsIn(s, sBattleActiveMons[s]->unk_1B));
+}
+
+static s32 Usable(const BattleMonRuntime* mon, s32 k) {
+    return mon->moves[k] != 0 && (mon->pp[k] & 0x3F) != 0 && mon->moves[k] != mon->disabledMove;
+}
+
+static s32 SlotOf(const BattleMonRuntime* mon, u8 move) { // from 1, 0 none
+    s32 k;
+    for (k = 0; k < 4; k++) {
+        if (move != 0 && mon->moves[k] == move) return k + 1;
+    }
+    return 0;
+}
+
+// What keeps side s from choosing freely. menu: the command menu comes up (Battle_CanSelectTurnAction)
+static void SampleLocks(s32 s, s32 menu) {
+    const BattleMonRuntime* mon = sBattleActiveMons[s];
+    const s32 encored = (mon->subStatus5 & SUBSTATUS5_ENCORED) ? SlotOf(mon, mon->unk_26[1]) : 0;
+    s32 k;
+    sSeen[s].row = (s8)sBattleTeams[s]->activePartyIndex;
+    sSeen[s].held = sBattleActivePartyMons[s]->hp != 0 && Held(s);
+    sSeen[s].lock = DS_LOCK_NONE;
+    for (k = 0; k < 4; k++) {
+        sSeen[s].blocked[k] = mon->moves[k] != 0 && (mon->moves[k] == mon->disabledMove || (encored != 0 && encored != k + 1));
+    }
+    if (sBattleActivePartyMons[s]->hp == 0 || sSideSelectionStates[s].rootMenuKind == KIND_SWITCH) {
+        memset(sSeen[s].blocked, 0, sizeof sSeen[s].blocked);
+    } else if (!menu) {
+        sSeen[s].lock = (mon->subStatus4 & SUBSTATUS4_RECHARGE) ? DS_LOCK_RECHARGE
+                      : (mon->subStatus3 & SUBSTATUS3_CHARGED) ? DS_LOCK_CHARGED
+                      : (mon->subStatus3 & SUBSTATUS3_RAMPAGE) || (mon->subStatus1 & SUBSTATUS1_ROLLOUT) ||
+                        (mon->subStatus4 & SUBSTATUS4_RAGE) ? DS_LOCK_GOES_ON
+                                                            : DS_LOCK_HOLDS; // (a rule: Wrap as its user)
+    } else if (mon->subStatus3 & SUBSTATUS3_BIDE) {
+        sSeen[s].lock = DS_LOCK_BIDE;
+    } else if (mon->unk_1B > 0 && !PortRule_TrapHurts() && SlotOf(mon, RAPID_SPIN) == 0) {
+        sSeen[s].lock = DS_LOCK_HELD; // (the same rule, as its target)
+    } else if (Battle_HasUsableMove((u8)s) == 0) {
+        sSeen[s].lock = DS_LOCK_NO_MOVES;
+    } else if (encored != 0 && !Usable(mon, encored - 1)) {
+        sSeen[s].lock = DS_LOCK_ENCORE; // (any other move the menu takes turns into that one)
+    }
+}
+
+void DiaulosDsNoChoice(int32_t s) {
+    if (sBattleActiveMons[0] != NULL && sBattleActiveMons[1] != NULL && DiaulosDsVisible() && DiaulosDsPlayerCommands(s)) SampleLocks(s, 0);
+}
+
+// The place DS_PASS confirms: one the menu takes
+static s32 PassSlot(const BattleMonRuntime* mon) {
+    s32 k, any = -1;
+    for (k = 0; k < 4; k++) {
+        if (Usable(mon, k)) return k;
+        if (any < 0 && mon->moves[k] != 0) any = k;
+    }
+    return any;
+}
+
+static u8 Status(u8 condition, s32 toxic) { // hu_status
+    if (condition & STATUS_SLEEP_MASK) return HU_STATUS_SLEEP;
+    if (condition & STATUS_POISON) return toxic ? HU_STATUS_TOXIC : HU_STATUS_POISON;
+    if (condition & STATUS_PARALYSIS) return HU_STATUS_PARALYSIS;
+    if (condition & STATUS_FREEZE) return HU_STATUS_FREEZE;
+    return condition & STATUS_BURN ? HU_STATUS_BURN : HU_STATUS_NONE;
+}
+
+static void Fighter(DsFighter* out, s32 s, s32 row) {
+    const BattleTeam* team = sBattleTeams[s];
+    const BattleMonRuntime* mon = sBattleActiveMons[s];
+    BattleMon now = team->party[row];
+    const s32 active = row == team->activePartyIndex;
+    s32 i;
+    if (active) {
+        memcpy(now.moves, mon->moves, 4);
+        now.dvs = mon->dvs;
+        now.attack = mon->unmodifiedAttack;
+        now.defense = mon->unmodifiedDefense;
+        now.speed = mon->unmodifiedSpeed;
+        now.specialAttack = mon->unmodifiedSpecialAttack;
+        now.specialDefense = mon->unmodifiedSpecialDefense;
+    }
+    DiaulosDsRate(&out->rated, &now);
+    out->types[0] = PortEnh_HuType(active ? mon->type1 : Pokemon_GetType1(now.species));
+    out->types[1] = PortEnh_HuType(active ? mon->type2 : Pokemon_GetType2(now.species));
+    out->hp = now.hp;
+    out->status = Status(now.statusCondition, active && (mon->subStatus5 & SUBSTATUS5_TOXIC));
+    out->gender = sKnown[s][row].gender;
+    out->flags = (active ? DS_F_OUT : 0) | (active || sKnown[s][row].sentOut ? DS_F_SEEN : 0);
+    for (i = 0; i < 4; i++) out->pp[i] = (active ? mon->pp[i] : now.pp[i]) & 0x3F;
+    if (!active || now.hp == 0) return;
+    for (i = 0; i < 7; i++) out->stages[i] = (s8)(mon->statStages[i] - 7);
+    out->poison = (u8)(mon->unk_13[1] + 1);
+    out->substitute = (mon->subStatus4 & SUBSTATUS4_SUBSTITUTE) ? mon->substituteHp : 0;
+    out->last = (u8)SlotOf(mon, mon->unk_26[1]);
+    out->disabled = (u8)SlotOf(mon, mon->disabledMove);
+    if (mon->subStatus5 & SUBSTATUS5_ENCORED) out->encored = out->last;
+    if (mon->subStatus3 & SUBSTATUS3_CHARGED) out->charging = (u8)SlotOf(mon, team->unk_001);
+    else if ((mon->subStatus3 & SUBSTATUS3_RAMPAGE) || (mon->subStatus1 & SUBSTATUS1_ROLLOUT)) out->locked = (u8)SlotOf(mon, team->unk_001);
+    out->count = (mon->subStatus1 & SUBSTATUS1_ROLLOUT) ? mon->unk_12 : mon->unk_13[5];
+    out->protects = mon->unk_13[6];
+    out->perish = (mon->subStatus1 & SUBSTATUS1_PERISH_SONG) ? mon->unk_13[4] : 0;
+    out->flags |= (mon->subStatus3 & SUBSTATUS3_CONFUSED ? DS_F_CONFUSED : 0) | (mon->subStatus4 & SUBSTATUS4_LEECH_SEED ? DS_F_SEEDED : 0) |
+                  (mon->subStatus4 & SUBSTATUS4_RECHARGE ? DS_F_RECHARGING : 0) | (mon->subStatus1 & SUBSTATUS1_CURSE ? DS_F_CURSED : 0) |
+                  (mon->subStatus1 & SUBSTATUS1_NIGHTMARE ? DS_F_NIGHTMARE : 0) | (mon->subStatus1 & SUBSTATUS1_IN_LOVE ? DS_F_IN_LOVE : 0) |
+                  (mon->subStatus4 & SUBSTATUS4_FOCUS_ENERGY ? DS_F_FOCUSED : 0) | (mon->subStatus2 & SUBSTATUS2_CURLED ? DS_F_CURLED : 0) |
+                  (mon->subStatus5 & SUBSTATUS5_LOCK_ON ? DS_F_AIMED_AT : 0) | (mon->unk_1B > 0 ? DS_F_TRAPPED : 0);
+}
+
+// The battle for the advice. Only what is no free choice is left out: a turn without one, and the question after a KO
+static void Fight(s32 me) {
+    const s32 kind = sSideSelectionStates[me].rootMenuKind;
+    const u8* context = (const u8*)sBattleContext;
+    DsFight* f = &sFight;
+    s32 n, row, out = 0;
+    if (!DiaulosDsBattleAdviceOn() || (kind != KIND_COMMAND && kind != KIND_SWITCH) ||
+        sSideSelectionStates[me].menuPhase >= PHASE_CHOSEN || DiaulosDsKoState() != DS_KO_NONE || Port_Gags_MetronomeMode() ||
+        sBattleActivePartyMons[!me]->hp == 0) {
+        return;
+    }
+    if (kind == KIND_COMMAND && sSeen[me].lock != DS_LOCK_NONE && sSeen[me].lock != DS_LOCK_NO_MOVES) return;
+    memset(f, 0, sizeof *f);
+    f->replacing = kind == KIND_SWITCH;
+    f->passing = f->replacing && sBattleActivePartyMons[me]->hp != 0;
+    f->held = sSeen[me].held;
+    f->weather = context[0x9C4];
+    f->weatherFor = context[0x9C5];
+    for (n = 0; n < 2; n++) {
+        const s32 s = n == 0 ? me : !me;
+        const BattleTeam* team = sBattleTeams[s];
+        const BattleMonRuntime* mon = sBattleActiveMons[s];
+        f->reflect[n] = (team->sideScreens & SIDE_SCREEN_REFLECT) ? team->reflectTurns : 0;
+        f->screen[n] = (team->sideScreens & SIDE_SCREEN_LIGHT_SCREEN) ? team->lightScreenTurns : 0;
+        f->safeguard[n] = (team->sideScreens & SIDE_SCREEN_SAFEGUARD) ? team->safeguardTurns : 0;
+        f->spikes[n] = (team->sideScreens & SIDE_SCREEN_SPIKES) != 0;
+        f->future[n] = mon->unk_13[7] > 1 ? mon->unk_13[7] - 1 : 0;
+        f->futureDamage[n] = mon->unk_30;
+        for (row = 0; row < SLOTS; row++) {
+            if (team->party[row].species < 1 || team->party[row].species > 251 || (n == 0 && row >= team->pickedCount)) break;
+            Fighter(&f->mons[n][row], s, row);
+            if (n == 1 && (f->mons[n][row].flags & DS_F_SEEN)) out++;
+        }
+        f->count[n] = (u8)row;
+    }
+    f->hidden = (u8)(sBattleTeams[!me]->pickedCount > out ? sBattleTeams[!me]->pickedCount - out : 0);
+    f->on = 1;
+    sFightAge = 0;
+}
 
 static void Sample(void) {
     s32 s, i;
@@ -80,6 +245,10 @@ void DiaulosDsCommandFrame(uint8_t side) {
         return;
     }
     Sample();
+    if (sBattleActiveMons[0] != NULL && sBattleActiveMons[1] != NULL && sSideSelectionStates[s].menuPhase < PHASE_CHOSEN) {
+        SampleLocks(s, 1);
+        Fight(s);
+    }
     touch = DiaulosDsTakeTouch();
     if (touch == DS_STAY) {
         sOrder.touch = 0;
@@ -100,7 +269,12 @@ void DiaulosDsCommandFrame(uint8_t side) {
     }
     phase = sSideSelectionStates[s].menuPhase;
     want = sOrder.touch >= DS_SWITCH ? PHASE_PARTY : PHASE_FIGHT;
-    slot = sOrder.touch - (sOrder.touch >= DS_SWITCH ? DS_SWITCH : DS_MOVE);
+    slot = sOrder.touch == DS_PASS ? PassSlot(sBattleActiveMons[s])
+                                   : sOrder.touch - (sOrder.touch >= DS_SWITCH ? DS_SWITCH : DS_MOVE);
+    if (slot < 0) {
+        sOrder.touch = 0;
+        return;
+    }
     if (++sOrder.age > GIVE_UP_FRAMES || phase == PHASE_QUIT || phase > PHASE_ERROR) {
         sOrder.touch = 0;
     } else if (phase == PHASE_ERROR) {
@@ -256,14 +430,18 @@ static void Battle(DsView* out, s32 shownRow, s32 foeRow) {
         const s32 row = out->row[i];
         out->canSwitch[i] = row < team->pickedCount && row != shownRow && mine->cards[i].hp > 0;
     }
+    if (shownRow >= 0 && sSeen[s].row == shownRow) {
+        memcpy(out->blocked, sSeen[s].blocked, sizeof out->blocked);
+        out->lock = sSeen[s].lock;
+        out->held = sSeen[s].held;
+        for (i = 0; i < mine->count && (out->held || (out->lock != 0 && out->lock < DS_LOCK_BIDE)); i++) out->canSwitch[i] = 0;
+    }
     if (shownRow >= 0 && shownRow < 6) {
         // While a switch plays out the engine's Pokémon is already the next one: then the party's own record counts
         const s32 same = team->activePartyIndex == shownRow;
-        const s32 usable = !same || Battle_HasUsableMove((u8)s) != 0;
         for (k = 0; k < 4; k++) {
             out->pp[k] = (same ? mon->pp[k] : ((const u8*)&team->party[shownRow])[0x18 + k]) & 0x3F;
-            // (without a usable move, any of them is Struggle)
-            out->canUse[k] = !usable || (out->pp[k] != 0 && !(same && mon->moves[k] == mon->disabledMove));
+            out->canUse[k] = out->lock == DS_LOCK_NONE && out->pp[k] != 0 && !out->blocked[k];
         }
     }
     for (i = 0; i < foes->count; i++) {
@@ -295,12 +473,22 @@ void DiaulosDsPublish(const PortEnhBattleView* view, const int8_t rows[2][6], co
     out.battle = *view;
     out.me = view->viewer;
     for (i = 0; i < HU_SIDE_MAX && i < 6; i++) out.row[i] = (u8)rows[out.me][i];
+    for (i = 0; i < 12; i++) {
+        const s32 s = i / 6, card = i % 6, row = rows[s][card];
+        if (card >= view->sides[s].count || row < 0 || row >= SLOTS) continue;
+        sKnown[s][row].sentOut = (view->sides[s].cards[card].flags & HU_CARD_F_SENT_OUT) != 0;
+        sKnown[s][row].gender = view->gender[s][card];
+    }
     DiaulosDsLanguage(Port_TextLanguageCode()); // (the Options' Language row can change it while the game runs)
     if (view->orderSelect) {
         sSeen[0].row = sSeen[1].row = -1; // a new battle
         OrderScreen(&out);
     } else {
         Battle(&out, shownRow[out.me], shownRow[!out.me]);
+        if (sFightAge < 4) { // (the next picture fills it again as long as the menu is open)
+            sFightAge++;
+            out.fight = sFight;
+        }
         out.ko = (u8)DiaulosDsKoState();
         out.koSpecies = out.ko != DS_KO_NONE ? (u8)DiaulosDsKoNext() : 0;
         if (out.koSpecies != 0) {

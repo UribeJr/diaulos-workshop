@@ -16,13 +16,19 @@ extern "C" {
 // Kept in line with PanelOptions.java
 enum { DS_FOE = 1, DS_ANIMATE = 2, DS_DETAILS = 4, DS_MATCHUP = 8, DS_STAGES = 16, DS_DEX = 32, DS_TOOLS = 64, DS_TEAM = 128,
        DS_BUILD = 256, DS_ADVICE = 512, // (DS_ADVICE only together with DS_BUILD,
-       DS_CREATE = 1024 };                 // and DS_CREATE with DS_ADVICE)
+       DS_CREATE = 1024,                   // and DS_CREATE with DS_ADVICE)
+       DS_BATTLE = 2048 };                 // the advice during a battle (gDS.BattleAdvice)
 // Switch after a KO: nothing asked, the question, the party opened from it
 enum { DS_KO_NONE, DS_KO_ASK, DS_KO_PARTY };
 // DsView.pickState: what the battle order screen waits for
 enum { DS_PICK_NONE, DS_PICK_ORDER, DS_PICK_CONFIRM, DS_PICK_LEVELS };
 // What a touch asks for (BattlePanel.java sends these numbers)
-enum { DS_MOVE = 10, DS_SWITCH = 20, DS_STAY = 26, DS_CHANGE = 27, DS_PICK = 30, DS_TAKE_BACK = 36, DS_ACCEPT = 37, DS_REFUSE = 38 };
+enum { DS_MOVE = 10, DS_PASS = 14, DS_SWITCH = 20, DS_STAY = 26, DS_CHANGE = 27, DS_PICK = 30, DS_TAKE_BACK = 36, DS_ACCEPT = 37, DS_REFUSE = 38 };
+
+// DsView.lock: why no move can be chosen. Up to DS_LOCK_HOLDS the game shows no menu; from DS_LOCK_BIDE on it does, and
+// DS_PASS goes on with whatever happens then. Kept in line with BattleHints.java
+enum { DS_LOCK_NONE, DS_LOCK_RECHARGE, DS_LOCK_GOES_ON, DS_LOCK_CHARGED, DS_LOCK_HOLDS, DS_LOCK_BIDE, DS_LOCK_HELD,
+       DS_LOCK_ENCORE, DS_LOCK_NO_MOVES };
 
 // A move of the player's Pokémon that is out, for its card and the page a long press opens
 #define DS_DESCRIPTION 480 // (the game's 121 characters, up to three bytes each)
@@ -51,6 +57,32 @@ typedef struct DsRated {
     DsRatedMove moves[4];
 } DsRated;
 
+// The battle as it stands while the player chooses, for the advice (BattleHints.java, Duel.Position)
+enum { DS_F_CONFUSED = 1, DS_F_SEEDED = 2, DS_F_RECHARGING = 4, DS_F_CURSED = 8, DS_F_NIGHTMARE = 16, DS_F_IN_LOVE = 32,
+       DS_F_FOCUSED = 64, DS_F_CURLED = 128, DS_F_AIMED_AT = 256, DS_F_TRAPPED = 512, DS_F_OUT = 1024, DS_F_SEEN = 2048 };
+typedef struct DsFighter {
+    DsRated rated;                   // of the one that is out: its moves and stats now (Mimic, Transform)
+    uint8_t types[2];                // hu_type
+    uint8_t status;                  // hu_status
+    uint8_t poison;                  // Toxic's next damage in sixteenths
+    uint16_t hp, substitute;
+    uint8_t pp[4];
+    int8_t stages[7];
+    uint8_t last, disabled, encored, charging, locked; // places of moves, from 1; 0 none
+    uint8_t count, protects, perish; // as in Duel.Now
+    uint8_t gender;                  // 0 genderless, 1 male, 2 female
+    uint16_t flags;                  // DS_F_*
+} DsFighter;
+typedef struct DsFight {
+    uint8_t on, replacing, passing, held;
+    uint8_t weather, weatherFor;     // 1 rain, 2 sun, 3 sandstorm
+    uint8_t hidden;                  // how many of the opponent's were brought and not seen yet
+    uint8_t count[2];                // the player's side first, here and below
+    uint8_t reflect[2], screen[2], safeguard[2], spikes[2], future[2];
+    uint16_t futureDamage[2];
+    DsFighter mons[2][6];
+} DsFight;
+
 // What the lower screen shows besides the summary bars' view, filled on the game's thread (battle.c)
 typedef struct DsView {
     PortEnhBattleView battle;
@@ -61,6 +93,9 @@ typedef struct DsView {
     uint8_t canSwitch[HU_SIDE_MAX];  // that card may be sent in
     uint8_t order[HU_SIDE_MAX];      // the order screen: picked as number 1 to 6, 0 not picked
     uint8_t pp[4], canUse[4];        // the moves of the player's Pokémon that is out
+    uint8_t blocked[4];              // Disable, or Encore on another move
+    uint8_t lock;                    // DS_LOCK_*
+    uint8_t held;                    // it cannot be switched out (Mean Look, Wrap and the like)
     char foeTypes[2][PORT_ENH_TEXT]; // the second one is "" with a single type
     uint8_t foeTypeIds[2];           // hu_type
     DsMove moves[4];
@@ -78,6 +113,7 @@ typedef struct DsView {
         char move[PORT_ENH_TEXT];
     } advice[HU_SIDE_MAX];
     int8_t stages[2][7];             // -6 to 6: Attack, Defense, Speed, the Specials, accuracy, evasion
+    DsFight fight;                   // with DS_BATTLE, while the player chooses
 } DsView;
 
 // The Pokédex (catalog.c)
@@ -167,6 +203,7 @@ int DiaulosDsKoSwitchOn(void);         // gDS.KoSwitch
 int DiaulosDsKoNextOn(void);           // gDS.KoNext
 void DiaulosDsKoNotice(const char* next); // each frame of the question, for the upper screen (ko_notice.cpp)
 int DiaulosDsTeamOn(void);             // gDS.Pick
+int DiaulosDsBattleAdviceOn(void);     // gDS.BattleAdvice
 int DiaulosDsAdviceOn(void);           // gDS.Advice, with gDS.Pick
 int DiaulosDsCreateOn(void);           // gDS.Create, with both
 void DiaulosDsSetTeamPool(const DsTeamPool* pool);

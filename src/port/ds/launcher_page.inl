@@ -216,6 +216,9 @@
             Tr("Each move shows how well its type works against the opponent, by the battle rules you chose."));
         row(Tr("Stat changes"), "gDS.Stages", true,
             Tr("Raised and lowered stats of both Pokémon, as they are when you choose."));
+        row(Tr("Battle advice"), "gDS.BattleAdvice", false,
+            Tr("While you choose in a battle against the computer: a star marks the move that helps most right now, or "
+               "the Pokémon to switch to when that is clearly better. A hint, no promise."));
         row(Tr("Pokédex and type chart"), "gDS.Dex", true,
             Tr("Two tabs on the lower screen: all 251 Pokémon with base stats and weaknesses, and the type chart. Both "
                "follow the battle rules."));

@@ -15,6 +15,7 @@ Launcher home screen, **Diaulos DS**.
 | Move details | `gDS.Details` | on |
 | Effectiveness | `gDS.Matchup` | off |
 | Stat changes | `gDS.Stages` | on |
+| Battle advice | `gDS.BattleAdvice` | off |
 | Pokédex and type chart | `gDS.Dex` | on |
 | All rental Pokémon | upstream's `gEnhancements.UberRentals` | off |
 | Switch after KO | `gDS.KoSwitch` | off |
@@ -35,6 +36,8 @@ The page also backs up and restores the save, checks GitHub for a newer release 
 - Hold a move to read its type, power, accuracy and description. Letting go closes the page without using the move.
 - **Effectiveness** uses the game's own type function, so battle rules such as Fairy, Foresight and changed types count. Status moves and fixed damage show nothing unless the opponent is immune to the damage.
 - Stat changes show both sides as they were when you last chose. They do not move while a turn plays out.
+- **Blocked moves** are always shown, without a switch. A move under Disable is struck through and marked, and so are the other three during Encore. They cannot be tapped, but a long press still shows their details. When no move can be chosen at all, the reason stands below the moves. With Bide, in a hold that costs the turn (a battle rule), under Encore on a move that is used up or disabled, and with no PP left, the game waits: **Continue** or **Struggle** goes on, or you switch. While recharging, during Rollout or a rampage such as Thrash, with Rage or a hold under the older battle rules, and in the second turn of a move such as Fly, it goes on by itself. A Pokémon that is asleep or frozen can still choose, as in the game, since it may wake or use Snore or Sleep Talk.
+- While your Pokémon is held by Mean Look, Wrap and the like, the others are marked as unable to come in.
 - **Pokédex**: all 251 Pokémon with search, favorites, base stats, weaknesses, a comparison and a button that follows the opponent. **Type chart**: 17 types, 18 when a battle rule adds Fairy. Species names come from the game in its text language. The tabs appear once the game has started. **♪** plays the cry, **Auto** plays it for every entry that opens.
 - **Team helper**: the battle order screen shows whom each of your Pokémon is strong (▲) or weak (▼) against. Strong means the best own move does at least twice as well as the opponent's best type does in return. Tap an opponent for its weaknesses and each Pokémon's best move. Moves whose damage does not follow their type are left out of ▲ and ▼. With more than three to choose from, stars mark the suggested three within the level limit, and **★1** the one to begin with. They come from the battle calculation described under [Team building](#team-building), with the moves, stats and items of both sides.
 - **Tools**: volumes, sound delay (applies at the next start), OLED black, pictures per second, memory and the diagnostics report.
@@ -57,6 +60,20 @@ While you enter or register a team, the first tab of the lower screen shows the 
 - The game's own pick of three before each battle stays as it is.
 
 The calculation is in `Duel.java`, the search for a team in `TeamBuilder.java`. `tools/test_ds_team_builder.py` checks both.
+
+## Battle advice
+
+With **Battle advice** on, a gold frame and ★ mark the best choice while you give your order in a battle against the computer: a move, or the Pokémon to switch to. If a switch is better, the best move still has a pale ☆. After one of yours fainted, ★ shows who should follow. It is only a hint. The question after a KO of the opponent stays with the team helper.
+
+- Every usable move and every possible switch is played to the end up to 2000 times from the battle as it stands. The one that wins most is the advice. Only when two are close, what is left of both teams decides.
+- HP, status, PP, stat changes, items, weather, Substitute, screens, Spikes, Perish Song, Future Sight, Encore, Disable and holds count. A switch gives the opponent a free turn, which counts too, and it has to be clearly better, so the advice does not go back and forth.
+- As for the team suggestion, the opponent's moves and stats go into the calculation but are never shown. Which Pokémon it has brought, what it chooses this turn and how long sleep, confusion, Disable or Encore last are not used.
+- The calculation is simplified. The opponent does not switch by itself. Metronome, Mirror Move, Mimic, Sketch, Conversion, Spite, Foresight, Mean Look, Bide, Beat Up and Mist count as doing nothing, so they are hardly ever recommended. Changed battle rules count only where they change the types or a hold.
+- There is no advice while your Pokémon is locked into a move, in Metronome Mode and between two players.
+
+Measured with the real trainers of the Little, Poké and Prime Cup and the castle against random rental teams, three against three, in the same simplified model, so as a comparison and not as a promise for the game: always the strongest move won 40 % of 1384 battles, the move that looks best in itself 41 %, the advice 55 %. It switched in about one of 20 turns. Against an opponent that always uses its strongest move it was 43, 47 and 57 %, against one that also switches 39, 41 and 55 %.
+
+`BattleAdvice.java` compares the options and knows nothing about the game's rules. Those are in `Duel.java`. `BattleHints.java` reads what `Fight()` in `src/port/ds/battle.c` fills. Tested by `tools/test_ds_battle_advice.py`.
 
 ## Switch after a KO
 

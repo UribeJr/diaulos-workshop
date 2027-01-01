@@ -96,7 +96,8 @@ final class BattlePanel extends Presentation {
 
     // The snapshot's fields (the snapshot function in panel.cpp)
     static final class Field {
-        static final int PICK = 0, TEAM = 1, MOVES = 2, FOE = 3, OPTIONS = 4, STAGES = 5, HELPER = 6, KO = 7;
+        static final int PICK = 0, TEAM = 1, MOVES = 2, FOE = 3, OPTIONS = 4, STAGES = 5, HELPER = 6, KO = 7,
+            LOCK = 8, HELD = 9, FIGHT = 10;
         // the question after a KO; its first field is KO_ASK or KO_PARTY
         static final int KO_SPECIES = 1, KO_NAME = 2, KO_ADVICE = 3, KO_RAISED = 4;
         // a team entry
@@ -104,7 +105,7 @@ final class BattlePanel extends Presentation {
             GENDER = 9, ITEM = 10;
         // a move
         static final int MOVE_PP = 1, MOVE_TYPE = 2, MOVE_ACTION = 3, MOVE_MATCHUP = 4, MOVE_TYPE_NAME = 5,
-            MOVE_POWER = 6, MOVE_ACCURACY = 7, MOVE_TEXT = 8;
+            MOVE_POWER = 6, MOVE_ACCURACY = 7, MOVE_TEXT = 8, MOVE_BLOCKED = 9;
         // the opponent
         static final int FOE_HP = 1, FOE_MAX = 2, FOE_STATUS = 3, FOE_TYPES = 4, FOE_TYPE_IDS = 6, FOE_CARD = 8,
             FOE_GENDER = 9, FOE_LEVEL = 10, FOE_ITEM = 11, FOE_SPECIES = 12;
@@ -113,7 +114,7 @@ final class BattlePanel extends Presentation {
     static final class Board extends View implements Runnable {
         // The page is laid out 800 wide, as high as the display's shape makes it.
         private static final float WIDTH = 800, MARGIN = 16, GAP = 10;
-        static final int TEXT = 0xffe6e9ee, DIM = 0xffa4afbe, GOLD = 0xfff0b429;
+        static final int TEXT = 0xffe6e9ee, DIM = 0xffa4afbe, GOLD = 0xfff0b429, ORANGE = 0xffff9269;
         private static final int CARD = 0xff1a1f27, GREEN = 0xff45c36a, RED = 0xffe5484d, MALE = 0xff67abff, FEMALE = 0xffff77a3;
         // by hu_type: Normal to Ghost, Steel, Fire to Dark, Fairy, ???
         private static final int[] TYPES = { 0xb7b8a4, 0xe56448, 0xb6abff, 0xd18edb, 0xe6bc79, 0xcbbb74, 0xa9ce42, 0x998ad2,
@@ -124,7 +125,7 @@ final class BattlePanel extends Presentation {
         private static final int FOE_BAR = 6;
         private static final int ACTIONS = TeamPanel.FOE + 6; // DS_* in panel.h
         private static final int NOT_PICKING = -1, PICK_ORDER = 1, PICK_CONFIRM = 2, PICK_LEVELS = 3;
-        private static final int MOVE = 10;
+        private static final int MOVE = 10, PASS = 14, NO_MOVES = 8; // (NO_MOVES: DS_LOCK_NO_MOVES)
         private static final int STAY = 26, CHANGE = 27, KO_PARTY = 2;
         private static final int TAKE_BACK = 36, ACCEPT = 37, REFUSE = 38;
         private static final long STARTED = SystemClock.elapsedRealtime();
@@ -138,6 +139,7 @@ final class BattlePanel extends Presentation {
         final DiaulosDsActivity activity;
         private final TeamPanel helper = new TeamPanel(this);
         private final TeamPick pick = new TeamPick(this); // the team entry screen
+        private final BattleHints hints = new BattleHints(this);
         private boolean pickTouch;
         private byte[] last;
         private JSONArray data;
@@ -167,6 +169,7 @@ final class BattlePanel extends Presentation {
         @Override
         protected void onDetachedFromWindow() {
             removeCallbacks(this);
+            hints.clear();
             release();
             visible(false);
             super.onDetachedFromWindow();
@@ -187,6 +190,7 @@ final class BattlePanel extends Presentation {
                     release();
                 }
                 if (data == null || data.optInt(Field.PICK) != NOT_PICKING) Arrays.fill(bars, null);
+                hints.update(data == null ? null : data.optJSONArray(Field.FIGHT), dex == null ? null : dex.index());
                 invalidate();
             }
             if (now >= nextTick) {
@@ -246,6 +250,7 @@ final class BattlePanel extends Presentation {
                 DexIndex index = new DexIndex(root);
                 if (dex == null) dex = new Pokedex(this, index);
                 else dex.update(index);
+                last = null; // (read again what was published before the Pokédex was there)
                 invalidate();
             } catch (JSONException e) {
                 android.util.Log.e("DiaulosDS", "Pokédex", e);
@@ -536,15 +541,19 @@ final class BattlePanel extends Presentation {
             float top = stages(c, opponent(c)), bottom = height - MARGIN;
             float h = (bottom - top + GAP) / Math.max(3, team.length());
             JSONArray ko = data.optJSONArray(Field.KO);
-            int advised = ko.length() == 0 ? -1 : TeamPanel.advised(ko, team);
+            int advised = ko.length() == 0 ? hints.change() : TeamPanel.advised(ko, team);
             for (int i = 0; i < team.length() && i < 6; i++) {
                 member(c, team.optJSONArray(i), i, top + i * h, h - GAP);
-                if (i == advised) ring(c, new RectF(MARGIN, top + i * h, 395, top + i * h + h - GAP), GOLD);
+                if (i != advised) continue;
+                ring(c, new RectF(MARGIN, top + i * h, 395, top + i * h + h - GAP), GOLD);
+                if (ko.length() == 0) star(c, 34, top + i * h + 22, true);
             }
             if (ko.length() > 0) {
                 question(c, ko, team, advised, top, bottom);
                 return;
             }
+            int lock = data.optInt(Field.LOCK), best = hints.move();
+            if (lock > 0) bottom = lock(c, lock, bottom);
             h = (bottom - top + GAP) / 4;
             for (int k = 0; k < moves.length(); k++) {
                 JSONArray a = moves.optJSONArray(k);
@@ -558,13 +567,37 @@ final class BattlePanel extends Presentation {
                 c.drawRoundRect(405, y + 14, 411, end - 14, 3, 3, p);
                 label(c, MOVE_KEYS[k], 430, y + h * .27f, 80, 22, color);
                 right(c, a.optInt(Field.MOVE_PP) + " PP", 766, y + h * .27f, 110, 22, a.optInt(Field.MOVE_PP) == 0 ? RED : DIM);
-                label(c, name, 430, y + h * .62f, 336, 31, action != 0 ? TEXT : DIM);
+                boolean blocked = a.optBoolean(Field.MOVE_BLOCKED);
+                p.setStrikeThruText(blocked);
+                label(c, name, 430, y + h * .62f, blocked ? 210 : 306, 31, action != 0 ? TEXT : DIM);
+                p.setStrikeThruText(false);
+                if (blocked) right(c, word(Words.BLOCKED), 766, y + h * .62f, 110, 22, ORANGE);
+                if (k == best && action != 0) { // pale when a switch is better still
+                    if (advised < 0) ring(c, new RectF(405, y, 784, end), GOLD);
+                    star(c, 756, y + h * .62f, advised < 0);
+                }
                 int matchup = a.optInt(Field.MOVE_MATCHUP, -1);
                 if (option(PanelOptions.MATCHUP)) {
                     label(c, PanelOptions.matchup(matchup), 540, y + h * .27f, 90, 24, matchupColor(matchup));
                 }
             }
             if (detail >= 0 && detail < moves.length()) description(c, height, moves.optJSONArray(detail));
+        }
+
+        private void star(Canvas c, float x, float y, boolean best) {
+            label(c, best ? "★" : "☆", x - 13, y, 30, 26, best ? GOLD : DIM);
+        }
+
+        // Below the moves: why none can be chosen and, if the game waits for an order, a button that goes on
+        private float lock(Canvas c, int lock, float bottom) {
+            boolean waits = lock >= BattleHints.GOES_ON;
+            float top = bottom - (waits ? 112 : 40);
+            String[] reasons = Words.LOCKS[language];
+            if (lock <= reasons.length) label(c, reasons[lock - 1], 412, top + 18, 366, 23, ORANGE);
+            if (waits) {
+                button(c, new RectF(405, top + 40, 784, bottom), PASS, "A", word(lock == NO_MOVES ? Words.STRUGGLE : Words.GO_ON), true);
+            }
+            return top - GAP;
         }
 
         // Instead of the moves: stay in or switch, before the opponent's next Pokémon comes in. Only the highlight
@@ -664,7 +697,11 @@ final class BattlePanel extends Presentation {
                 return;
             }
             float second = first + line * 1.2f;
-            health(c, slot, a.optString(Field.NAME) + a.optInt(Field.SPECIES), hp, max, x, second - 5, 238 - x);
+            if (data.optBoolean(Field.HELD) && hp > 0 && !a.optBoolean(Field.ACTIVE)) {
+                label(c, word(Words.HELD), x, second, 238 - x, 20, ORANGE);
+            } else {
+                health(c, slot, a.optString(Field.NAME) + a.optInt(Field.SPECIES), hp, max, x, second - 5, 238 - x);
+            }
             String condition = status(a.optInt(Field.STATUS));
             right(c, hp + "/" + max + (condition.isEmpty() ? "" : "  " + condition), 381, second, 136, 20, DIM);
             if (roomy) label(c, item, x, second + line * 1.05f, 381 - x, 20, DIM);

@@ -1,5 +1,10 @@
 # Diaulos DS changelog
 
+## 0.1.7
+
+- Battle advice: while you choose in a battle against the computer, ★ on the lower screen marks the move that helps most right now, or the Pokémon to switch to when that is clearly better, also after one of yours fainted. It plays the rest of the battle many times from the current HP, status, PP, stat changes, weather and field. A switch on the **Diaulos DS** page, off by default.
+- Blocked moves: a move that Disable or Encore rules out is struck through, marked and cannot be tapped. When no move can be chosen, the lower screen says why, and **Continue** or **Struggle** goes on where the game waits. Pokémon that cannot come in because yours is held are marked too. Always on.
+
 ## 0.1.6
 
 - Recompa: your Spanish, Japanese, German, French and Italian ROMs can come from Recompa too, for the official text, signs and announcer. Diaulos DS takes those you prepared there when Recompa opens it, and the launcher's **Language** page asks Recompa for a missing one. This works once the Recompa catalog lists the files for Diaulos DS.

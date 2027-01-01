@@ -73,6 +73,8 @@ void DiaulosDsRequestChoices(uint8_t kind0, uint8_t kind1, uint8_t midTurn) {
     const s32 s = kind0 == KIND_NO_CHOICE && kind1 == KIND_FORCED_SWITCH ? 0
                 : kind1 == KIND_NO_CHOICE && kind0 == KIND_FORCED_SWITCH ? 1 : -1;
     memset(&sKo, 0, sizeof(sKo));
+    if (!midTurn && kind0 == KIND_NO_CHOICE && kind1 != KIND_FORCED_SWITCH) DiaulosDsNoChoice(0);
+    if (!midTurn && kind1 == KIND_NO_CHOICE && kind0 != KIND_FORCED_SWITCH) DiaulosDsNoChoice(1);
     if (s < 0 || midTurn || sBattleTeams[s]->trainerType != 1 || !HasReserve(s)) {
         return;
     }

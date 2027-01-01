@@ -8,5 +8,6 @@ s32 DiaulosDsPlayerCommands(s32 s); // one human trainer with one controller aga
 int DiaulosDsKoState(void);         // DS_KO_*
 int DiaulosDsKoNext(void);          // the species the COM sends in, 0 while it is not to be told
 void DiaulosDsKoStay(void);
+void DiaulosDsNoChoice(s32 s);      // battle.c: a turn in which side s is not asked for anything
 
 #endif

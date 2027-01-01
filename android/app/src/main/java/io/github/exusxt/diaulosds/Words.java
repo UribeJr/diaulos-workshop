@@ -80,6 +80,30 @@ final class Words {
         "Pokémon wechseln?", "Cambiare Pokémon?", "Trocar de Pokémon?", "ポケモンを交代しますか？", "포켓몬을 교체할까요?" };
     static final String[] STAY = { "Stay in", "Seguir", "Continuer", "Weiterkämpfen", "Continua", "Continuar", "続ける", "계속 싸우기" };
     static final String[] CHANGE = { "Switch", "Cambiar", "Changer", "Wechseln", "Cambia", "Trocar", "交代", "교체" };
+    // A move that cannot be chosen now, and a Pokémon that cannot come in because the one that is out is held
+    static final String[] BLOCKED = { "disabled", "bloqueado", "bloquée", "blockiert", "bloccata", "bloqueado", "使えない", "사용 불가" };
+    static final String[] HELD = { "can't switch", "sin cambio", "pas d’échange", "kein Wechsel", "niente cambio", "sem troca",
+        "交代できない", "교체 불가" };
+    // Why no move can be chosen, as DS_LOCK_* in panel.h: recharging, goes on, charged, holds on, Bide, held, Encore, no PP
+    static final String[][] LOCKS = {
+        { "Must recharge", "Keeps attacking", "Attack under way", "Holds the opponent", "Biding its time", "Held by the opponent",
+            "Encore: that move is blocked", "No moves left" },
+        { "Debe descansar", "Sigue atacando", "Ataque en curso", "Retiene al rival", "Espera su momento", "Atrapado por el rival",
+            "Otra vez: movimiento bloqueado", "No quedan movimientos" },
+        { "Doit se reposer", "Continue d’attaquer", "Attaque préparée", "Tient l’adversaire", "Patiente", "Pris au piège",
+            "Encore : attaque bloquée", "Plus d’attaque disponible" },
+        { "Muss sich erholen", "Greift weiter an", "Attacke läuft", "Hält den Gegner fest", "Wartet ab", "Wird festgehalten",
+            "Zugabe: Attacke blockiert", "Keine Attacke mehr einsetzbar" },
+        { "Deve riposare", "Continua ad attaccare", "Attacco in corso", "Trattiene il nemico", "Attende", "Intrappolato",
+            "Ripeti: mossa bloccata", "Nessuna mossa disponibile" },
+        { "Precisa descansar", "Continua atacando", "Ataque em andamento", "Segura o oponente", "Aguarda", "Preso pelo oponente",
+            "Encore: golpe bloqueado", "Nenhum golpe disponível" },
+        { "反動で動けない", "攻撃を続ける", "技の途中", "相手をしめつけている", "がまんしている", "しめつけられている",
+            "アンコール：技が使えない", "出せる技がない" },
+        { "반동으로 움직일 수 없다", "공격을 계속한다", "기술 준비 중", "상대를 조이고 있다", "참는 중", "붙잡혀 있다",
+            "앙코르: 기술 사용 불가", "쓸 수 있는 기술이 없다" } };
+    static final String[] GO_ON = { "Continue", "Continuar", "Continuer", "Weiter", "Continua", "Continuar", "続ける", "계속" };
+    static final String[] STRUGGLE = { "Struggle", "Combate", "Lutte", "Verzweifler", "Scontro", "Struggle", "わるあがき", "발버둥" };
     // Why: low HP, asleep, frozen, raised stats, nothing better
     static final String[][] REASONS = { { "low HP", "asleep", "frozen", "stats raised", "no better switch" },
         { "pocos PS", "dormido", "congelado", "características subidas", "ningún cambio mejor" },
