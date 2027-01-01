@@ -28,15 +28,15 @@ Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/di
 
 Other dual-screen devices with Android 10 or newer may work too. Tried one? Please [open an issue](https://github.com/exusxt/diaulos-ds/issues/new/choose) with your device, whether the lower screen and touch work, and how it runs. If something goes wrong, attach the report from **Files & help → Export diagnostics**. Please don't upload any ROMs.
 
-## Download v0.1.6
+## Download v0.1.7
 
 Get Diaulos DS through [Recompa](https://recompa.app/port/diaulos-ds/), or use the signed APK below.
 
 | Download | Use |
 | --- | --- |
-| [Signed Android APK](https://github.com/exusxt/diaulos-ds/releases/download/v0.1.6/Diaulos-DS-v0.1.6_Diaulos-v0.1.0-438fe68.apk) | Install on Android 10 or newer (ARM64). |
+| [Signed Android APK](https://github.com/exusxt/diaulos-ds/releases/download/v0.1.7/Diaulos-DS-v0.1.7_Diaulos-v0.1.0-438fe68.apk) | Install on Android 10 or newer (ARM64). |
 
-[Release notes](https://github.com/exusxt/diaulos-ds/releases/tag/v0.1.6) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md) · [Android guide](docs/DIAULOS_DS.md)
+[Release notes](https://github.com/exusxt/diaulos-ds/releases/tag/v0.1.7) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md) · [Android guide](docs/DIAULOS_DS.md)
 
 1. Install the APK and open Diaulos DS.
 2. Import your own 64 MiB big-endian `.z64` ROM of the US or the European English release. The checksums are in the [upstream section](#upstream-diaulos). ROMs in other languages can be added for their texts, but one of these two is always required. No ROMs are included.
@@ -46,7 +46,20 @@ The separate application ID `io.github.exusxt.diaulosds` lets you keep upstream 
 
 **Updating Diaulos DS?** Install the signed APK over your existing copy to keep your saves and settings.
 
-## What’s new in v0.1.6
+## What’s new in v0.1.7
+
+- **Battle advice.** During a battle against the computer, ★ on the lower screen marks the move that helps most right now, or the Pokémon to switch to when that is clearly better. It plays the rest of the battle many times from where it stands, with the current HP, status, PP, stat changes and weather. Turn it on with **Diaulos DS → Battle advice**. It is off by default and only a hint.
+- **Blocked moves.** A move that Disable or Encore rules out is struck through and can no longer be tapped. The lower screen also says why your Pokémon cannot choose a move or switch, for example while it recharges or is held. This is always on.
+
+| The best move | Time to switch | A blocked move |
+| --- | --- | --- |
+| ![Preview of the lower screen in battle with a star on Flamethrower](docs/assets/preview/advice-move.png) | ![Preview of the lower screen in battle recommending a switch to Blastoise](docs/assets/preview/advice-switch.png) | ![Preview of the lower screen in battle with Flamethrower struck through as blocked](docs/assets/preview/blocked-move.png) |
+
+*Previews with sample data, with the panel in German.*
+
+See the [battle advice guide](docs/DIAULOS_DS.md#battle-advice) for what it knows and how it decides.
+
+## Added in v0.1.6
 
 - **Language ROMs from Recompa.** Your Spanish, Japanese, German, French and Italian ROMs add the official text, signs and announcer. Diaulos DS takes those you prepared in Recompa, and the launcher's **Language** page can ask for a missing one. This works once the Recompa catalog lists the files for Diaulos DS.
 - **Switch languages freely.** Loaded language ROMs stay in the list, and their announcers can be chosen under **Sound**.
@@ -88,6 +101,7 @@ Open **Diaulos DS** on the launcher's home screen. Every option has its own swit
 | **Move details** | On | Hold a move to read its type, power, accuracy and description. Letting go closes the page without using the move. |
 | **Effectiveness** | Off | Shows how well each damaging move works against the opponent under the current battle rules. |
 | **Stat changes** | On | Shows raised and lowered stats of both sides, as they are when you choose. |
+| **Battle advice** | Off | In a battle against the computer, ★ marks the move that helps most this turn, or the Pokémon to switch to. |
 | **Pokédex and type chart** | On | Adds both tabs to the lower screen. |
 | **All rental Pokémon** | Off | Adds Mewtwo, Mew, Lugia, Ho-Oh and Celebi to the rentals wherever the rules allow them. The same switch as upstream's Uber rentals. |
 | **Switch after KO** | Off | When the computer has to replace a fainted Pokémon, you may switch first. Press **A** to stay in or **B** to open your team. The match timers wait. |
@@ -122,7 +136,7 @@ On the launcher's **Diaulos DS** page, choose **Back up save** and store the fil
 
 ## Release details
 
-- **Versions.** Diaulos DS v0.1.6 (Android versionCode 7) is based on [Diaulos v0.1.0 plus 17 commits](https://github.com/team-hippodrome/diaulos/compare/v0.1.0...438fe68). The APK filename includes the upstream version and commit.
+- **Versions.** Diaulos DS v0.1.7 (Android versionCode 8) is based on [Diaulos v0.1.0 plus 17 commits](https://github.com/team-hippodrome/diaulos/compare/v0.1.0...438fe68). The APK filename includes the upstream version and commit.
 - **Recompa.** When Recompa opens Diaulos DS with a prepared ROM, the launcher takes it if no working one is set. A ROM you chose is never replaced by itself. The five language ROMs are optional files. The APK includes the Recompa manifest; the separate `recompa.json` is for catalogs.
 - **Building.** To build it yourself, see [Building](docs/DIAULOS_DS.md#building).
 
