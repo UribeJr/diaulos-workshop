@@ -2085,6 +2085,11 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         Intent intent = new Intent(forWrite ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, allowMultiple);
+        // Diaulos DS: a name for the backup of everything; SDL leaves out the suggested one.
+        if (forWrite && filters != null && filters.length == 1 && "json".equals(filters[0])) {
+            intent.putExtra(Intent.EXTRA_TITLE, "Diaulos-DS-Backup_" + new java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss",
+                    java.util.Locale.US).format(new java.util.Date()) + ".json");
+        }
         switch (mimes.size()) {
             case 0:
                 intent.setType("*/*");

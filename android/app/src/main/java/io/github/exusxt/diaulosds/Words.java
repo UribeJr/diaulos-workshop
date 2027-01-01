@@ -36,6 +36,15 @@ final class Words {
     // The Pokédex and the type chart
     static final String[] HOME = { "Home", "Inicio", "Accueil", "Übersicht", "Home", "Início", "ホーム", "홈" };
     static final String[] BATTLE = { "Battle", "Combate", "Combat", "Kampf", "Lotta", "Batalha", "バトル", "배틀" };
+    // The controller's tab and the mini-games
+    static final String[] PAD = { "Controls", "Controles", "Commandes", "Steuerung", "Comandi", "Controles", "操作", "조작" };
+    static final String[] MINI_GAME = { "Mini-game", "Minijuego", "Mini-jeu", "Minispiel", "Minigioco", "Minijogo", "ミニゲーム", "미니게임" };
+    static final String[] RECORD = { "Record", "Récord", "Record", "Rekord", "Record", "Recorde", "記録", "기록" };
+    static final String[] NEW_RECORD = { "New record!", "¡Nuevo récord!", "Nouveau record !", "Neuer Rekord!", "Nuovo record!",
+        "Novo recorde!", "新記録！", "신기록!" };
+    static final String[] TIME = { "Time", "Tiempo", "Temps", "Zeit", "Tempo", "Tempo", "タイム", "시간" };
+    static final String[] COINS = { "# coins win", "Gana quien reúna #", "# pièces pour gagner", "# Münzen gewinnen", "# monete per vincere",
+        "# moedas para vencer", "コイン#枚で優勝", "코인 #개로 우승" };
     static final String[] TYPE_CHART = { "Type chart", "Tipos", "Types", "Typentabelle", "Tipi", "Tipos", "タイプ相性", "타입 상성" };
     static final String[] SEARCH = { "Name or number", "Nombre o número", "Nom ou numéro", "Name oder Nummer", "Nome o numero",
         "Nome ou número", "名前・番号", "이름 또는 번호" };

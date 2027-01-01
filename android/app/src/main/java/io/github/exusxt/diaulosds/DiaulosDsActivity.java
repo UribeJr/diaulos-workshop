@@ -2,9 +2,17 @@ package io.github.exusxt.diaulosds;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.widget.RelativeLayout;
 import android.widget.Toast;
 import com.teamhippodrome.diaulos.DiaulosActivity;
 import io.github.kalasyan.recompa.sdk.RecompaAsset;
@@ -17,6 +25,7 @@ import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
 
 // Upstream's activity plus the lower screen, which exists only while the game is in front, and what the launcher's
 // Diaulos DS page and the Tools tab need from Android (src/port/ds/services.cpp, tools.cpp).
@@ -66,7 +75,67 @@ public class DiaulosDsActivity extends DiaulosActivity {
         if (!mBrokenLibraries) lifecycle(resumed, getWindowManager().getDefaultDisplay().getRefreshRate());
     }
 
+    // ---- one screen: the lower screen's pages and the controller around the game (PanelLayout) ----
+
+    private boolean split;
+
+    PanelLayout addPanel() {
+        PanelLayout panel = new PanelLayout(this, true);
+        mLayout.addView(panel, new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // Android paints a black strip over the lowest buttons while the navigation bar is there, even an empty one.
+        // (Without this flag, which the app's old theme does not set, the strip is black whatever its color.)
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarContrastEnforced(false);
+        split = true;
+        hideBars();
+        return panel;
+    }
+
+    private void hideBars() {
+        if (!split || Build.VERSION.SDK_INT < 30) return;
+        WindowInsetsController bars = getWindow().getInsetsController();
+        if (bars == null) return;
+        bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        bars.hide(WindowInsets.Type.systemBars());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideBars();
+    }
+
+    // at: left, top, right, bottom. SDL follows the surface's new size by itself.
+    void placeGame(int[] at) {
+        if (mSurface == null) return;
+        RelativeLayout.LayoutParams game = new RelativeLayout.LayoutParams(at[2] - at[0], at[3] - at[1]);
+        game.leftMargin = at[0];
+        game.topMargin = at[1];
+        mSurface.setLayoutParams(game);
+    }
+
     // ---- called from native code ----
+
+    // The Pokédex favorites and its Auto cry switch (Pokedex.java) as "star25,star150,cry", for the backup of everything
+    // (launcher_page.inl): with null it only reads, otherwise it stores the given ones first.
+    public String dexFavorites(String set) {
+        SharedPreferences prefs = getSharedPreferences("ds-dex", MODE_PRIVATE);
+        if (set != null) {
+            SharedPreferences.Editor edit = prefs.edit().clear();
+            for (String key : set.split(",")) {
+                if (key.matches("star[0-9]{1,3}|cry")) edit.putBoolean(key, true);
+            }
+            edit.commit(); // (the app ends right after)
+        }
+        StringBuilder all = new StringBuilder();
+        for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+            if (!Boolean.TRUE.equals(entry.getValue())) continue;
+            if (all.length() > 0) all.append(',');
+            all.append(entry.getKey());
+        }
+        return all.toString();
+    }
 
     public void checkRelease(boolean automatic) { ReleaseCheck.start(getApplicationContext(), automatic); }
 

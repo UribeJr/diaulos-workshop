@@ -2,6 +2,11 @@
 
 ## 0.1.8
 
+- Touch controller: a tab on the lower screen with every button and the stick, off by default.
+- One screen: the lower screen's pages and a touch controller stand around the game's picture, for devices without a second screen. Off by default. The picture keeps its 4:3 or widescreen shape.
+- Mini-games: the lower screen shows how the game is played, the standings, the time left and, with the touch controller or **One screen**, only the buttons this game needs.
+- Personal records for all twelve mini-games. The game itself keeps none.
+- **Back up everything** and **Restore everything**: settings, saves, records and Pokédex favorites in one file, for a new install. ROMs are not included.
 - Prime Cup with four leagues: Poké, Great, Ultra and Master Ball, each with eight new trainers and two rounds, in all eight languages. Team suggestion, team helper and battle advice know the new teams. Progress is kept apart from the save, and the game's own Prime Cup stays as it is. A switch on the **Diaulos DS** page, off by default.
 - Battle advice: the ★ no longer stays away when every move wins just as surely, for example with a very strong Pokémon against a weak one. It marks an attack that does it then.
 

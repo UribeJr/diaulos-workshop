@@ -25,6 +25,7 @@
 #include "launcher_text.h"
 #include "system_language.h"
 #include "gb_cart_art.h"
+#include "ds/backup.h"
 #include "ds/panel.h"
 #if defined(__ANDROID__)
 #include "ds/services.h"
@@ -808,7 +809,34 @@ bool ApplyPick(State& state) {
 const SDL_DialogFileFilter kRomFilter[] = { { PORT_TR_NOOP("N64 ROM (.z64)"), "z64" }, { PORT_TR_NOOP("All files"), "*" } };
 const SDL_DialogFileFilter kSaveFilter[] = { { PORT_TR_NOOP("N64 cartridge save"), "flash;fla;sra;sav;bin" }, { PORT_TR_NOOP("All files"), "*" } };
 const SDL_DialogFileFilter kGbRomFilter[] = { { PORT_TR_NOOP("Game Boy ROM"), "gb;gbc" }, { PORT_TR_NOOP("All files"), "*" } };
+const SDL_DialogFileFilter kBackupFilter[] = { { PORT_TR_NOOP("Diaulos DS backup (.json)"), "json" }, { PORT_TR_NOOP("All files"), "*" } };
 const SDL_DialogFileFilter kGbSaveFilter[] = { { PORT_TR_NOOP("Game Boy save (.sav)"), "sav" }, { PORT_TR_NOOP("All files"), "*" } };
+
+#if defined(__ANDROID__)
+// The Pokédex favorites, kept by Android beside the config (DiaulosDsActivity). set: what to store, nullptr to read them.
+std::string DexFavorites(const std::string* set = nullptr) {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    auto activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if (env == nullptr || activity == nullptr) return "";
+    std::string value;
+    jclass cls = env->GetObjectClass(activity);
+    jmethodID method = env->GetMethodID(cls, "dexFavorites", "(Ljava/lang/String;)Ljava/lang/String;");
+    if (method != nullptr) {
+        jstring argument = set != nullptr ? env->NewStringUTF(set->c_str()) : nullptr;
+        auto result = static_cast<jstring>(env->CallObjectMethod(activity, method, argument));
+        if (!env->ExceptionCheck() && result != nullptr) {
+            if (const char* chars = env->GetStringUTFChars(result, nullptr)) {
+                value = chars;
+                env->ReleaseStringUTFChars(result, chars);
+            }
+        }
+    }
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->DeleteLocalRef(cls);
+    env->DeleteLocalRef(activity);
+    return value;
+}
+#endif
 
 // Android's app-files directory is restricted in system file browsers. Export through the
 // Storage Access Framework rather than requiring broad storage permissions or a share provider.
@@ -823,7 +851,7 @@ void ExportPicked(void*, const char* const* files, int) {
         std::ifstream input(fs::u8path(source), std::ios::binary | std::ios::ate);
         const auto length = input ? input.tellg() : std::streampos(-1);
         std::vector<uint8_t> data;
-        bool readable = length > 0 && length <= 1024 * 1024;
+        bool readable = length > 0 && length <= static_cast<std::streamoff>(DsBackup::kMaxSize);
         if (readable) {
             data.resize(static_cast<size_t>(length)); input.seekg(0);
             readable = bool(input.read(reinterpret_cast<char*>(data.data()), data.size()));
@@ -852,9 +880,10 @@ void OfferExport(const std::string& path) {
     }
     const SDL_DialogFileFilter saveFilter[] = {{Tr("N64 save (.fla)"), "fla"}};
     const SDL_DialogFileFilter reportFilter[] = {{Tr("Diagnostic report (.txt)"), "txt"}};
-    const bool report = fs::u8path(path).extension() == ".txt";
+    const SDL_DialogFileFilter backupFilter[] = {{Tr("Diaulos DS backup (.json)"), "json"}};
+    const auto extension = fs::u8path(path).extension();
     static SDL_DialogFileFilter filter; // SDL keeps the pointer until the dialog closes
-    filter = report ? reportFilter[0] : saveFilter[0];
+    filter = extension == ".txt" ? reportFilter[0] : extension == ".json" ? backupFilter[0] : saveFilter[0];
     SDL_ShowSaveFileDialog(ExportPicked, nullptr, MainWindow(), &filter, 1, path.c_str());
 #else
     (void)path;
@@ -1239,6 +1268,16 @@ NavInput ReadNavInput() {
         }
         SDL_free(ids);
     }
+#ifdef __ANDROID__
+    int x, y; // Diaulos DS: the controller on the lower screen
+    const unsigned pad = DiaulosDsPad(&x, &y);
+    in.up |= (pad & 0x0800) || y > 50;
+    in.down |= (pad & 0x0400) || y < -50;
+    in.left |= (pad & 0x0200) || x < -50;
+    in.right |= (pad & 0x0100) || x > 50;
+    in.accept |= (pad & 0x9000) != 0;
+    in.back |= (pad & 0x4000) != 0;
+#endif
     in.up |= ImGui::IsKeyDown(ImGuiKey_UpArrow);
     in.down |= ImGui::IsKeyDown(ImGuiKey_DownArrow);
     in.left |= ImGui::IsKeyDown(ImGuiKey_LeftArrow);

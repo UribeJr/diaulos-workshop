@@ -322,7 +322,7 @@ static int RunGame(int argc, char** argv) {
         }
     }
 #if defined(__ANDROID__)
-    DiaulosDsReadSettings();
+    DiaulosDsStart();
     DiaulosDsInfo(1, sEuropeanRom ? "Europe" : "USA", Port_TextLanguageCode(), Port_LangRomCode());
 #endif
     Port::EnsureGameFonts(); // (the launcher loads them when it shows)

@@ -10,6 +10,7 @@
 
     bool mDsStarted = false;
     std::string mDsLanguageSeen; // the language ROM DsKeepPickedLanguage looked at
+    std::string mPack;    // a backup of everything picked with "Restore everything"
     std::string mRestore; // a save picked with "Restore save", imported as a file of its own
 
     static bool DsConfirm(const char* title, const std::string& message, const char* accept) {
@@ -40,6 +41,7 @@
             if (gPickTarget != nullptr || !gPickExportSource.empty()) return; // (a file picker is open)
         }
         if (!mRestore.empty()) DsRestore(s);
+        if (!mPack.empty()) DsRestorePack(s);
         DsKeepPickedLanguage(s);
         Ds::RecompaFile file;
         if (Ds::TakeRecompaFile(file)) DsImport(s, file); // (one a frame, each is 64 MiB)
@@ -68,6 +70,39 @@
             std::error_code ec;
             fs::remove(fs::u8path(copy), ec);
         }
+    }
+
+    // The config on disk is replaced while this process still has the old settings, so it ends right after, without the
+    // Store() of a normal exit; the next start reads the new ones.
+    void DsRestorePack(State& s) {
+        const std::string file = std::exchange(mPack, {});
+        const char* title = Tr("Restore everything");
+        const auto directory = fs::u8path(Ship::Context::GetAppDirectoryPath());
+        DsBackup::Pack pack;
+        std::string error;
+        std::error_code ec;
+        const bool readable = DsBackup::Read(fs::u8path(file), pack, error);
+        const fs::path folder = fs::u8path(file).parent_path(); // (the copy, in its own folder: ImportPicked)
+        if (folder.parent_path().lexically_normal() == (directory / "imported").lexically_normal()) {
+            fs::remove(fs::u8path(file), ec);
+            fs::remove(folder, ec); // (only when empty)
+        }
+        if (readable) {
+            if (!DsConfirm(title, TrF("Backup from {0} with {1} saves. Replace all settings and use its saves? Your current "
+                                      "saves are kept as files. Diaulos DS closes afterwards.", pack.created, pack.SaveCount()),
+                           title)) {
+                return;
+            }
+            Store(s); // (the copy of the earlier config is complete)
+            if (DsBackup::Restore(pack, directory, error)) {
+                if (pack.hasFavorites) DexFavorites(&pack.favorites);
+                DsMessage(title, Tr("Everything is restored. Diaulos DS closes now. ROMs are not in the backup: after a new "
+                                    "install, load them again."));
+                fflush(nullptr);
+                _exit(0);
+            }
+        }
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, error.c_str(), MainWindow());
     }
 
     // Recompa sends its ROMs whenever it opens the app. Those never replace a working one, and are not copied for nothing.
@@ -206,6 +241,11 @@
         row(Tr("Lower screen"), "gDS.Panel", true,
             Tr("Shows your team, its moves and the opponent on the second screen and takes touches there. Sending in "
                "another Pokémon needs a second tap."));
+        row(Tr("Touch controller"), "gDS.Touch", false,
+            Tr("A tab on the lower screen with every button and the stick. Battles and the other pages keep their own tabs."));
+        row(Tr("One screen"), "gDS.Split", false,
+            Tr("Once the game runs, the lower screen's pages and a touch controller stand around its picture. The second screen "
+               "is not used then."));
         row(Tr("OLED black"), "gDS.Oled", false, Tr("A black background for the lower screen, with outlined cards."));
         row(Tr("Opponent info"), "gDS.Foe", true,
             Tr("The opposing Pokémon's name, level, types, HP bar and status above your team."));
@@ -276,6 +316,19 @@
         }
         if (action("", Tr("Restore save"), "", cx + wide + 10)) Pick(&mRestore, false, kSaveFilter, 2, "", true);
         ry += 60;
+        if (action(Tr("Everything"), Tr("Back up everything"),
+                   Tr("All settings, saves, records and Pokédex favorites in one file, for a new install. ROMs are not included."),
+                   cx)) {
+            std::string path, error;
+            Store(s);
+            if (DsBackup::Create(fs::u8path(Ship::Context::GetAppDirectoryPath()), DexFavorites(), path, error)) {
+                OfferExport(path);
+            } else {
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Tr("Back up everything"), error.c_str(), MainWindow());
+            }
+        }
+        if (action("", Tr("Restore everything"), "", cx + wide + 10)) Pick(&mPack, false, kBackupFilter, 2);
+        ry += 72;
         row(Tr("Automatic update check"), "gDS.AutoUpdate", false,
             Tr("Asks GitHub for a newer release when the launcher opens, at most once a day. Nothing is installed by itself."));
         ImGui::BeginDisabled(Ds::CheckingRelease());

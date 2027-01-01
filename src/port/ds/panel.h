@@ -17,7 +17,8 @@ extern "C" {
 enum { DS_FOE = 1, DS_ANIMATE = 2, DS_DETAILS = 4, DS_MATCHUP = 8, DS_STAGES = 16, DS_DEX = 32, DS_TOOLS = 64, DS_TEAM = 128,
        DS_BUILD = 256, DS_ADVICE = 512, // (DS_ADVICE only together with DS_BUILD,
        DS_CREATE = 1024,                   // and DS_CREATE with DS_ADVICE)
-       DS_BATTLE = 2048 };                 // the advice during a battle (gDS.BattleAdvice)
+       DS_BATTLE = 2048,                   // the advice during a battle (gDS.BattleAdvice)
+       DS_TOUCH = 4096 };                  // the controller has a tab (gDS.Touch)
 // Switch after a KO: nothing asked, the question, the party opened from it
 enum { DS_KO_NONE, DS_KO_ASK, DS_KO_PARTY };
 // DsView.pickState: what the battle order screen waits for
@@ -157,8 +158,25 @@ typedef struct DsTeamState {
 enum { DS_TEAM_ADD = 1, DS_TEAM_REMOVE, DS_TEAM_ENTER, DS_TEAM_TAKE, DS_TEAM_BUTTON };
 struct Fragment14State;
 
+// The mini-games (mini_games.c, mini.cpp, MiniGames.java): the order of their names in the game's text, from 1
+enum { DS_MINI_GOLBAT = 1, DS_MINI_HITMONTOP, DS_MINI_SCYTHER, DS_MINI_FURRET, DS_MINI_MR_MIME, DS_MINI_PICHU, DS_MINI_DONPHAN,
+       DS_MINI_CLEFFA, DS_MINI_TOGEPI, DS_MINI_DELIBIRD, DS_MINI_CHANSEY, DS_MINI_EEVEE };
+enum { DS_MINI_HELP, DS_MINI_COUNTDOWN, DS_MINI_PLAY, DS_MINI_RESULT };
+enum { DS_MINI_LAPS = 9, DS_MINI_ACTIONS = 2 };
+typedef struct DsMiniGame { // MiniGames.java reads it as 21 numbers
+    int game, phase, paused, seconds; // seconds: left, -1 without a clock
+    int tournament, goal, level;      // goal: coins that win the tournament; level: of the computer, 0 to 3
+    int human[4], wins[4];
+    int score[4];                     // hearts, points, percent, laps or eggs, by game
+    int record, fresh;                // mini_records.h, 0: none yet; fresh: set in this round
+} DsMiniGame;
+typedef struct DsMiniTexts {          // in the game's text language, with its <tags>
+    char title[256], help[2048], actions[DS_MINI_ACTIONS][256];
+} DsMiniTexts;
+
 // Settings (gDS.*): read when the app starts, when the game starts and after each change in the launcher
 void DiaulosDsReadSettings(void);
+void DiaulosDsStart(void);  // the game starts: reads them, and whether this run has one screen (gDS.Split)
 int DiaulosDsVisible(void); // the lower screen is there and switched on
 int DiaulosDsOled(void);
 // The idle page's lines. language: "en", "de" and so on, for the lower screen's own words
@@ -178,6 +196,10 @@ void DiaulosDsKoSwitch(uint8_t side);   // the opponent's next Pokémon is in: t
 // The buttons a touch stands for on the battle order screen, for controller `pad`
 uint16_t DiaulosDsButtons(int pad);
 
+// The controller on the lower screen or beside the game (TouchPad.java)
+int DiaulosDsTouch(void);               // it is there, so the overlay of touch_controls.cpp is not needed
+uint16_t DiaulosDsPad(int* x, int* y);  // the CONT_* bits it holds and its stick
+
 // The team entry screen (fragment14): a list was set up; a frame of it, before its input
 void DiaulosDsTeamReset(void);
 void DiaulosDsTeamFrame(struct Fragment14State* screen);
@@ -196,6 +218,12 @@ void DiaulosDsAudioFault(int fault, uint64_t tick, int rate, double gapMs, doubl
 void DiaulosDsPump(void);
 
 // ---- between the game's side and panel.cpp ----
+void DiaulosDsMiniFrame(void);              // each picture (catalog.c)
+void DiaulosDsMiniJudge(DsMiniGame* state); // keeps a new record and fills in the last two fields
+int DiaulosDsMiniStarts(int game);          // its texts are not there yet
+void DiaulosDsSetMiniTexts(const DsMiniTexts* texts);
+void DiaulosDsSetMini(const DsMiniGame* state);
+void DiaulosDsSaveMiniRecords(void);        // the window's thread (DiaulosDsPump)
 void DiaulosDsSetCatalog(const DsCatalog* catalog);
 void DiaulosDsSetView(const DsView* view);
 void DiaulosDsLanguage(const char* language);

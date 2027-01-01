@@ -3,7 +3,7 @@ package io.github.exusxt.diaulosds;
 // The switches of the launcher's Diaulos DS page. Keep the bits aligned with src/port/ds/panel.h.
 final class PanelOptions {
     static final int FOE = 1, ANIMATE = 2, DETAILS = 4, MATCHUP = 8, STAGES = 16, DEX = 32, TOOLS = 64, TEAM = 128, PICK = 256,
-        BATTLE_ADVICE = 2048;
+        BATTLE_ADVICE = 2048, TOUCH = 4096;
 
     // Times ten, as the game keeps it
     static String matchup(int tenths) {

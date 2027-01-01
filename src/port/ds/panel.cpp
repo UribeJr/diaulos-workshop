@@ -29,6 +29,7 @@ using Json = nlohmann::json;
 std::atomic<bool> attached{ false }; // the presentation is on the second display
 std::atomic<int> panelOn{ -1 };      // gDS.Panel, -1 before the settings were read
 std::atomic<bool> oled{ false };
+std::atomic<int> split{ 0 };         // one screen: 1 with a 4:3 picture, 2 with a 16:9 one
 std::atomic<int> options{ 0 };
 std::atomic<bool> koSwitch{ false }, koNext{ false }, primeCup{ false };
 std::atomic<int> cry{ 0 };             // the species to hear
@@ -100,6 +101,13 @@ bool Accepts(const DsView& v, int code) {
         default: return false;
     }
 }
+
+// The controller. A tap can be over before the game looks: every button stays down for at least this long
+constexpr auto kTap = std::chrono::milliseconds(70);
+std::mutex padLock;
+unsigned padHeld = 0;
+Clock::time_point padUntil[16]{};
+int padX = 0, padY = 0;
 } // namespace
 
 void DiaulosDsReadSettings(void) {
@@ -108,14 +116,20 @@ void DiaulosDsReadSettings(void) {
               (CVarGetInteger("gDS.Details", 1) ? DS_DETAILS : 0) | (CVarGetInteger("gDS.Matchup", 0) ? DS_MATCHUP : 0) |
               (CVarGetInteger("gDS.Stages", 1) ? DS_STAGES : 0) | (CVarGetInteger("gDS.Dex", 1) ? DS_DEX : 0) |
               (CVarGetInteger("gDS.Tools", 0) ? DS_TOOLS : 0) | (CVarGetInteger("gDS.Team", 0) ? DS_TEAM : 0) |
-              (CVarGetInteger("gDS.Pick", 0) ? DS_BUILD : 0) | (CVarGetInteger("gDS.BattleAdvice", 0) ? DS_BATTLE : 0);
+              (CVarGetInteger("gDS.Pick", 0) ? DS_BUILD : 0) | (CVarGetInteger("gDS.BattleAdvice", 0) ? DS_BATTLE : 0) |
+              (CVarGetInteger("gDS.Touch", 0) ? DS_TOUCH : 0);
     if ((options & DS_BUILD) && CVarGetInteger("gDS.Advice", 0)) {
         options = options | DS_ADVICE | (CVarGetInteger("gDS.Create", 0) ? DS_CREATE : 0);
     }
     koSwitch = CVarGetInteger("gDS.KoSwitch", 0) != 0;
     primeCup = CVarGetInteger("gDS.PrimeCup", 0) != 0;
     koNext = CVarGetInteger("gDS.KoNext", 0) != 0;
-    panelOn = CVarGetInteger("gDS.Panel", 1) != 0;
+    panelOn = split != 0 || CVarGetInteger("gDS.Panel", 1) != 0;
+}
+
+void DiaulosDsStart(void) {
+    if (CVarGetInteger("gDS.Split", 0)) split = Port::AspectSetting() == 1 ? 2 : 1;
+    DiaulosDsReadSettings();
 }
 
 int DiaulosDsVisible(void) { return attached && panelOn == 1; }
@@ -167,6 +181,22 @@ int DiaulosDsTakeTouch(void) {
 int DiaulosDsTakeCry(void) {
     const int species = cry.exchange(0);
     return Clock::now().time_since_epoch().count() < cryUntil ? species : 0;
+}
+
+int DiaulosDsTouch(void) { return DiaulosDsVisible() && (split != 0 || (options & DS_TOUCH)); }
+
+uint16_t DiaulosDsPad(int* x, int* y) {
+    *x = *y = 0;
+    if (!DiaulosDsTouch()) return 0;
+    const auto now = Clock::now();
+    std::lock_guard<std::mutex> guard(padLock);
+    unsigned pressed = padHeld;
+    for (int i = 0; i < 16; ++i) {
+        if (now < padUntil[i]) pressed |= 1u << i;
+    }
+    *x = padX;
+    *y = padY;
+    return static_cast<uint16_t>(pressed);
 }
 
 // Held for a moment, as a button is: the game reads the pads once a frame and looks for new presses
@@ -246,7 +276,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL DS_JNI(catalog)(JNIEnv* env, jclass, jin
     int now;
     {
         std::lock_guard<std::mutex> guard(lock);
-        if (catalogVersion == version || !(options & (DS_DEX | DS_TOOLS | DS_TEAM | DS_BUILD | DS_BATTLE))) return nullptr;
+        if (catalogVersion == version || !(options & (DS_DEX | DS_TOOLS | DS_TEAM | DS_BUILD | DS_BATTLE | DS_TOUCH))) return nullptr;
         now = catalogVersion;
         c = catalog;
     }
@@ -341,4 +371,20 @@ extern "C" JNIEXPORT jbyteArray JNICALL DS_JNI(snapshot)(JNIEnv* env, jclass) {
     return Bytes(env, Text(Json::array({ b.orderSelect ? int(v.pickState) : -1, team, moves, opponent, int(options),
                                          Json::array({ v.stages[me], v.stages[foe] }), std::move(helper), std::move(ko),
                                          int(v.lock), v.held != 0, Ds::Fight(v.fight) })));
+}
+
+#define PAD_JNI(name) Java_io_github_exusxt_diaulosds_TouchPad_##name
+
+extern "C" JNIEXPORT jboolean JNICALL PAD_JNI(enabled)(JNIEnv*, jclass) { return (options & DS_TOUCH) != 0; }
+extern "C" JNIEXPORT jint JNICALL PAD_JNI(split)(JNIEnv*, jclass) { return split; }
+
+extern "C" JNIEXPORT void JNICALL PAD_JNI(send)(JNIEnv*, jclass, jint buttons, jint x, jint y) {
+    const auto until = Clock::now() + kTap;
+    std::lock_guard<std::mutex> guard(padLock);
+    for (int i = 0; i < 16; ++i) {
+        if ((buttons & ~padHeld) >> i & 1) padUntil[i] = until;
+    }
+    padHeld = static_cast<unsigned>(buttons) & 0xffff;
+    padX = std::clamp<int>(x, -80, 80);
+    padY = std::clamp<int>(y, -80, 80);
 }

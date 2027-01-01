@@ -186,6 +186,7 @@ void DiaulosDsAudioFault(int fault, uint64_t tick, int rate, double gapMs, doubl
 }
 
 void DiaulosDsPump(void) {
+    DiaulosDsSaveMiniRecords();
     if (!dirty.exchange(false)) return;
     for (int i = 0; i < kCount; ++i) {
         const int change = pending[i].exchange(0);

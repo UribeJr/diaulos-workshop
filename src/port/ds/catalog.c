@@ -25,6 +25,7 @@ void DiaulosDsFrame(void) {
     const u8* entry;
     s32 i, k;
 
+    DiaulosDsMiniFrame();
     if (!DiaulosDsVisible()) return;
     k = DiaulosDsTakeCry();
     if (k != 0) Audio_PlayCry(k, 0); // (as the game plays it, on the channel its cries have; the announcer has another)

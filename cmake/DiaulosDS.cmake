@@ -1,10 +1,11 @@
 # Diaulos DS (docs/DIAULOS_DS.md): the fork's own sources, added to upstream's Android targets.
 target_sources(diaulos_game PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/battle.c ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/catalog.c
                ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/ko.c
+               ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/mini_games.c
                ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/prime_cup.c
                ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/team_entry.c)
 target_sources(diaulos PRIVATE src/port/ds/panel.cpp src/port/ds/services.cpp src/port/ds/tools.cpp
-               src/port/ds/ko_notice.cpp src/port/ds/team_link.cpp)
+               src/port/ds/ko_notice.cpp src/port/ds/team_link.cpp src/port/ds/mini.cpp src/port/ds/backup.cpp)
 target_link_libraries(diaulos PRIVATE log)
 
 # Changes to Fast3D, made to copies in the build tree: libultraship stays as upstream has it. The configuration stops if

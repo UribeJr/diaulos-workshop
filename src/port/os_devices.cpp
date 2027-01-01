@@ -1138,6 +1138,15 @@ extern "C" void port_osContGetReadData(OSContPad* pad) {
     const uint8_t* face = Port_Lockstep() ? gFaceLatched : gFaceSnapshot;
     for (int i = 0; i < MAXCONTROLLERS; i++) {
         pad[i].button |= DiaulosDsButtons(i); // Diaulos DS: picks touched on the lower screen
+#ifdef __ANDROID__
+        if (int x, y; i == 0) { // and its touch controller
+            pad[i].button |= DiaulosDsPad(&x, &y);
+            if (x != 0 || y != 0) {
+                pad[i].stick_x = (s8)x;
+                pad[i].stick_y = (s8)y;
+            }
+        }
+#endif
         const bool held = (pad[i].button & PORT_BTN_LZ) != 0;
         gLZPressed[i] = held && !gLZHeld[i];
         gLZHeld[i] = held;

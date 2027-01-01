@@ -32,6 +32,7 @@ final class BattlePanel extends Presentation {
         private final Runnable refresh = this::update;
         private DisplayManager manager;
         private BattlePanel panel;
+        private PanelLayout side; // beside the game, on devices with one screen
 
         Displays(DiaulosDsActivity activity) { this.activity = activity; }
 
@@ -47,6 +48,7 @@ final class BattlePanel extends Presentation {
             manager = null;
             handler.removeCallbacks(refresh);
             close();
+            if (side != null) side.empty(); // its place stays, so the game's picture keeps its size
         }
 
         private void close() {
@@ -63,6 +65,12 @@ final class BattlePanel extends Presentation {
                 close();
                 return;
             }
+            if (TouchPad.split() != 0) {
+                close();
+                if (side == null) side = activity.addPanel();
+                side.fill(activity);
+                return;
+            }
             Display target = null;
             int main = activity.getWindowManager().getDefaultDisplay().getDisplayId();
             for (Display d : manager.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)) {
@@ -71,7 +79,7 @@ final class BattlePanel extends Presentation {
                     break;
                 }
             }
-            if (target != null && panel != null && panel.isShowing() &&
+            if (target != null && panel != null && panel.isShowing() && panel.touch == TouchPad.enabled() &&
                 target.getDisplayId() == panel.getDisplay().getDisplayId()) return;
             close();
             if (target == null) return;
@@ -88,10 +96,14 @@ final class BattlePanel extends Presentation {
         @Override public void onDisplayRemoved(int id) { update(); }
     }
 
+    private final boolean touch = TouchPad.enabled();
+
     private BattlePanel(DiaulosDsActivity activity, Display display) {
         super(activity, display);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE); // the game keeps the controller
-        setContentView(new Board(getContext(), activity));
+        PanelLayout content = new PanelLayout(getContext(), false);
+        content.fill(activity);
+        setContentView(content);
     }
 
     // The snapshot's fields (the snapshot function in panel.cpp)
@@ -115,7 +127,8 @@ final class BattlePanel extends Presentation {
         // The page is laid out 800 wide, as high as the display's shape makes it.
         private static final float WIDTH = 800, MARGIN = 16, GAP = 10;
         static final int TEXT = 0xffe6e9ee, DIM = 0xffa4afbe, GOLD = 0xfff0b429, ORANGE = 0xffff9269;
-        private static final int CARD = 0xff1a1f27, GREEN = 0xff45c36a, RED = 0xffe5484d, MALE = 0xff67abff, FEMALE = 0xffff77a3;
+        static final int CARD = 0xff1a1f27;
+        private static final int GREEN = 0xff45c36a, RED = 0xffe5484d, MALE = 0xff67abff, FEMALE = 0xffff77a3;
         // by hu_type: Normal to Ghost, Steel, Fire to Dark, Fairy, ???
         private static final int[] TYPES = { 0xb7b8a4, 0xe56448, 0xb6abff, 0xd18edb, 0xe6bc79, 0xcbbb74, 0xa9ce42, 0x998ad2,
             0xaabbd1, 0xff8848, 0x67abff, 0x80ce68, 0xffd452, 0xff77a3, 0x7be2e2, 0x957bff, 0xaa9587, 0xf5ace4, 0x8b95a3 };
@@ -152,9 +165,15 @@ final class BattlePanel extends Presentation {
         private long nextTick, nextIcon;
         private Pokedex dex; // once the game has booted, null while switched off
         private boolean dexTouch;
+        private final MiniGames mini = new MiniGames(this);
+        private final PanelLayout layout;
+        boolean tabPad;          // the controller has a tab here
+        private boolean playing; // a battle, the team entry or a mini-game is on the panel
+        private long quiet;
 
-        Board(Context context, DiaulosDsActivity activity) {
+        Board(Context context, DiaulosDsActivity activity, PanelLayout layout) {
             super(context);
+            this.layout = layout;
             this.activity = activity;
             p.setTypeface(medium);
         }
@@ -208,16 +227,40 @@ final class BattlePanel extends Presentation {
                 dex.update(now);
             }
             if (dex != null && pick.poll(dex.index()) && data == null) invalidate();
+            if (mini.poll()) invalidate();
+            followGame(now);
             if (oled != oledEnabled()) {
                 oled = !oled;
                 invalidate();
+                layout.redraw();
             }
             if (confirmation.expire(now)) invalidate();
-            postDelayed(this, data == null && !picking() ? 150 : 50);
+            postDelayed(this, mini.active() ? 100 : data == null && !picking() ? 150 : 50);
             timing(System.nanoTime() - began, false);
         }
 
         private boolean picking() { return data == null && dex != null && pick.active(); }
+
+        // In the menus the controller is in front. Battles, the team entry and the mini-games come to the front by
+        // themselves, and for a moment take no taps, which were still meant for the controller.
+        private void followGame(long now) {
+            layout.showGame(mini.playing(), mini.menu());
+            if (!tabPad) return;
+            boolean next = data != null || picking() || mini.active();
+            if (next != playing) {
+                playing = next;
+                if (dex != null && dex.follow(next)) {
+                    quiet = now + 400;
+                    release();
+                    confirmation.clear();
+                    invalidate();
+                }
+            }
+            layout.showPad(dex == null ? data == null : dex.padOpen(), dex != null && !dex.open(), dex != null);
+        }
+
+        // START goes on from a mini-game's instructions, so no pause menu follows.
+        boolean startsGame() { return mini.helps(); }
 
         private static JSONArray parse(byte[] bytes) {
             if (bytes == null) return null;
@@ -248,7 +291,7 @@ final class BattlePanel extends Presentation {
             if (root == null) return;
             try {
                 DexIndex index = new DexIndex(root);
-                if (dex == null) dex = new Pokedex(this, index);
+                if (dex == null) dex = new Pokedex(this, index, tabPad && data == null);
                 else dex.update(index);
                 last = null; // (read again what was published before the Pokédex was there)
                 invalidate();
@@ -291,6 +334,8 @@ final class BattlePanel extends Presentation {
         private boolean option(int flag) { return (data.optInt(Field.OPTIONS) & flag) != 0; }
 
         int language() { return language; }
+
+        boolean oled() { return oled; }
 
         static int typeColor(int type) {
             return 0xff000000 | TYPES[type >= 0 && type < TYPES.length ? type : TYPES.length - 1];
@@ -348,8 +393,10 @@ final class BattlePanel extends Presentation {
             c.drawRoundRect(x, y, x + w, y + h, h / 2, h / 2, p);
         }
 
-        void surface(Canvas c, RectF b, boolean active, boolean pressed) {
-            int fill = pressed ? 0xff374658 : active ? 0xff193b30 : CARD;
+        void surface(Canvas c, RectF b, boolean active, boolean pressed) { surface(c, b, CARD, active, pressed); }
+
+        void surface(Canvas c, RectF b, int color, boolean active, boolean pressed) {
+            int fill = pressed ? 0xff374658 : active ? 0xff193b30 : color;
             if (oled) fill = pressed ? 0xff203446 : active ? 0xff062117 : Color.BLACK;
             p.setColor(fill);
             c.drawRoundRect(b, 12, 12, p);
@@ -396,11 +443,23 @@ final class BattlePanel extends Presentation {
                 shown = bars[slot].update(key + "/" + max, goal, SystemClock.uptimeMillis());
                 if (Math.abs(shown - goal) > .0001f) postInvalidateOnAnimation();
             }
+            meter(c, x, y, width, shown, shown > .5 ? GREEN : shown > .2 ? GOLD : RED);
+        }
+
+        void meter(Canvas c, float x, float y, float width, float shown, int color) {
             p.setColor(0xff394657);
             c.drawRoundRect(x, y, x + width, y + 10, 5, 5, p);
             if (shown <= 0) return;
-            p.setColor(shown > .5 ? GREEN : shown > .2 ? GOLD : RED);
-            c.drawRoundRect(x, y, x + width * shown, y + 10, 5, 5, p);
+            p.setColor(color);
+            c.drawRoundRect(x, y, x + width * Math.min(1, shown), y + 10, 5, 5, p);
+        }
+
+        // The Control Stick, as a sign
+        void stick(Canvas c, float x, float y) {
+            p.setColor(DIM);
+            c.drawCircle(x, y, 16, p);
+            p.setColor(TEXT);
+            c.drawCircle(x, y, 9, p);
         }
 
         // ---- the pages ----
@@ -420,10 +479,16 @@ final class BattlePanel extends Presentation {
             float scale = getWidth() / WIDTH, height = getHeight() / scale;
             c.scale(scale, scale);
             if (dex != null && dex.tabs()) {
-                dex.draw(c, height, word(data != null ? Words.BATTLE : picking() ? Words.PICK_TITLE : Words.HOME));
+                dex.draw(c, height, word(data != null ? Words.BATTLE : picking() ? Words.PICK_TITLE :
+                    mini.active() ? Words.MINI_GAME : Words.HOME));
                 if (dex.open()) return;
                 height -= Pokedex.BAR - MARGIN / 2;
             }
+            if (data == null && !picking() && mini.active()) {
+                mini.draw(c, height - layout.taken());
+                return;
+            }
+            if (tabPad) height -= PadKeys.LINE;
             if (picking()) pick.draw(c, height);
             else if (data == null) idle(c, height);
             else if (data.optInt(Field.PICK) != NOT_PICKING) order(c, height);
@@ -719,6 +784,7 @@ final class BattlePanel extends Presentation {
 
         @Override
         public boolean onTouchEvent(MotionEvent e) {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN && SystemClock.elapsedRealtime() < quiet) return false;
             if (dex != null && dex.tabs()) {
                 // A touch belongs to the page it began on
                 float scale = getWidth() / WIDTH, x = e.getX() / scale, y = e.getY() / scale;

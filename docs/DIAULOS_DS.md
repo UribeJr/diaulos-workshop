@@ -9,6 +9,8 @@ Launcher home screen, **Diaulos DS**.
 | Setting | Saved as | Default |
 | --- | --- | --- |
 | Lower screen | `gDS.Panel` | on |
+| Touch controller | `gDS.Touch` | off |
+| One screen | `gDS.Split` | off |
 | OLED black | `gDS.Oled` | off |
 | Opponent info | `gDS.Foe` | on |
 | Animated HP bars | `gDS.Animate` | on |
@@ -45,6 +47,26 @@ The page also backs up and restores the save, checks GitHub for a newer release 
 - Battle order screen: tap the Pokémon in the order they should fight. **B** and **A** on the lower screen answer the question that follows, **L** takes the last pick back.
 
 The controller keeps working at all times.
+
+## Touch controller and one screen
+
+**Touch controller** adds a tab with every button and the stick. Battles and the other pages keep their own tabs. Every press lasts at least 70 ms, so a short tap is not lost. Port 1 gets both the touch controller and a real one.
+
+**One screen** is read when the game starts. The lower screen's pages and the controller then stand around the picture, beside or below it, whichever leaves it larger. The picture keeps the chosen shape, 4:3 or 16:9, and the second screen is not used. The layouts are in `PadKeys.java` and `SplitPlan.java`, tested by `tools/test_ds_touch.py`.
+
+## Mini-games
+
+While a mini-game runs, the lower screen shows its instructions in the game's own words, the score of all four, the time left and the record. Percent stands for the way to the goal in Pichu's and Togepi's games, nine laps for the one in Donphan's. In tournaments the coins are there too. With the controller there are only the buttons this game uses.
+
+- The record counts for human players: points, hearts, ring-outs or eggs at the end of a round. In Pichu's, Togepi's and Donphan's games it is the time to the goal, pauses left out.
+- Records also count while the lower screen is off. They are saved as `gDS.Record.Mini1` to `Mini12`, in the order of the list in `panel.h`.
+- `mini_games.c` only reads each game's own state, so the games stay as they are. `tools/test_ds_mini_records.cpp` checks the records.
+
+## Backup of everything
+
+**Back up everything** on the Diaulos DS page writes one JSON file: the settings with the records, the save with the files beside it (colors, memory, Prime Cup leagues and so on), the Game Boy saves, mappings of controllers and the Pokédex favorites. ROMs are not in it.
+
+**Restore everything** asks first. The saves go to a new folder `saves/restored-<n>`, the earlier saves and a copy of the earlier settings stay. The renderer and the ROMs of this install stay as well. A Game Boy save is used only with its own cartridge. The app closes afterwards. The code is in `backup.cpp`, tested by `tools/test_ds_backup.py`.
 
 ## Team building
 
@@ -120,7 +142,7 @@ The game's rental tables were read from the USA ROM. The numbers are the Pokémo
 
 Our code is kept in its own files, so upstream merges stay small:
 
-- `src/port/ds/`: `battle.c` (the game's state, commands), `catalog.c` (Pokédex data), `team_entry.c` and `team_link.cpp` (Team building), `prime_cup.c` (Prime Cup with four leagues), `rated.h` (a Pokémon for the battle calculation), `panel.cpp` (settings, JNI), `services.cpp` (release check, Recompa), `tools.cpp` (Tools tab, event log), `launcher_page.inl` (launcher page)
+- `src/port/ds/`: `battle.c` (the game's state, commands), `catalog.c` (Pokédex data), `team_entry.c` and `team_link.cpp` (Team building), `prime_cup.c` (Prime Cup with four leagues), `mini_games.c`, `mini.cpp` and `mini_records.h` (mini-games), `backup.cpp` (one file with everything), `rated.h` (a Pokémon for the battle calculation), `panel.cpp` (settings, JNI), `services.cpp` (release check, Recompa), `tools.cpp` (Tools tab, event log), `launcher_page.inl` (launcher page)
 - `android/app/src/main/java/io/github/exusxt/diaulosds/`: the lower screen
 - `cmake/DiaulosDS.cmake` (also changes copies of two Fast3D files in the build tree: texture memory and timing), `recompa.json`, `build.sh`, `.github/workflows/diaulos-ds-release.yml`
 

@@ -10,7 +10,8 @@ import java.util.ArrayList;
 // the Tools tab. Only a cry and the sound settings reach the game.
 final class Pokedex {
     static final float BAR = 64; // the tabs' height
-    private static final int HOME = 0, LIST = 1, ENTRY = 2, SEARCH = 3, TYPES = 4, COMPARE = 5, TOOLS = 6;
+    private static final int HOME = 0, LIST = 1, ENTRY = 2, SEARCH = 3, TYPES = 4, COMPARE = 5, TOOLS = 6,
+        PAD = 7; // the controller, which TouchPad draws over the page
     private static final int TEXT = 0xffe6e9ee, DIM = 0xffa4afbe, GOLD = 0xfff0b429, GREEN = 0xff54d68a;
     private static final int COLUMNS = 3, KEYS = 40;
 
@@ -25,9 +26,11 @@ final class Pokedex {
     private boolean defense, follow, favoritesOnly, autoCry;
     private String query = "";
 
-    Pokedex(BattlePanel.Board board, DexIndex index) {
+    // pad: the controller's tab is in front at first
+    Pokedex(BattlePanel.Board board, DexIndex index, boolean pad) {
         this.board = board;
         this.index = index;
+        if (pad) screen = PAD;
         prefs = board.getContext().getSharedPreferences("ds-dex", Context.MODE_PRIVATE);
         for (int i = 1; i <= DexIndex.COUNT; i++) favorite[i] = prefs.getBoolean("star" + i, false);
         autoCry = prefs.getBoolean("cry", false);
@@ -37,7 +40,7 @@ final class Pokedex {
     int version() { return index.version; }
     DexIndex index() { return index; }
     private boolean has(int option) { return (index.options & option) != 0; }
-    boolean tabs() { return has(PanelOptions.DEX) || tools != null; } // (the team helper alone needs no tabs)
+    boolean tabs() { return has(PanelOptions.DEX) || tools != null || board.tabPad; } // (the team helper alone needs no tabs)
     void update(long now) { if (screen == TOOLS) tools.update(now); }
 
     void update(DexIndex next) { // (other battle rules or another language)
@@ -48,6 +51,14 @@ final class Pokedex {
     }
 
     boolean open() { return screen != HOME; }
+    boolean padOpen() { return screen == PAD; }
+
+    // A battle, the team entry or a mini-game begins or ends. The reference tabs stay open.
+    boolean follow(boolean playing) {
+        if (!board.tabPad || screen != (playing ? PAD : HOME)) return false;
+        tab(playing ? HOME : PAD);
+        return true;
+    }
 
     void opponent(int species) {
         opponent = species > 0 && species <= DexIndex.COUNT ? species : 0;
@@ -92,9 +103,10 @@ final class Pokedex {
         buttons.clear();
         actions.clear();
         float y = height - BAR + 4, h = BAR - 12;
-        int count = 1 + (has(PanelOptions.DEX) ? 2 : 0) + (tools != null ? 1 : 0);
-        float step = 786f / count, w = step - 14, x = 14;
+        int count = 1 + (has(PanelOptions.DEX) ? 2 : 0) + (tools != null ? 1 : 0) + (board.tabPad ? 1 : 0);
+        float step = 786f / count, w = step - (count > 4 ? 9 : 14), x = 14;
         button(c, x, y, w, h, home, screen == HOME, () -> tab(HOME));
+        if (board.tabPad) button(c, x += step, y, w, h, word(Words.PAD), screen == PAD, () -> tab(PAD));
         if (has(PanelOptions.DEX)) {
             boolean dex = screen == LIST || screen == ENTRY || screen == SEARCH || screen == COMPARE;
             button(c, x += step, y, w, h, "Pokédex", dex, () -> {
