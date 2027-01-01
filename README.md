@@ -22,13 +22,13 @@ Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/di
 
 Other dual-screen devices with Android 10 or newer may work too. Tried one? Please [open an issue](https://github.com/exusxt/diaulos-ds/issues/new/choose) with your device, whether the lower screen and touch work, and how it runs. If something goes wrong, attach the report from **Files & help → Export diagnostics**. Please don't upload any ROMs.
 
-## Download v0.1.5
+## Download v0.1.6
 
 | Download | Use |
 | --- | --- |
-| [Signed Android APK](https://github.com/exusxt/diaulos-ds/releases/download/v0.1.5/Diaulos-DS-v0.1.5_Diaulos-v0.0.1-438fe68.apk) | Install on Android 10 or newer (ARM64). |
+| [Signed Android APK](https://github.com/exusxt/diaulos-ds/releases/download/v0.1.6/Diaulos-DS-v0.1.6_Diaulos-v0.1.0-438fe68.apk) | Install on Android 10 or newer (ARM64). |
 
-[Release notes](https://github.com/exusxt/diaulos-ds/releases/tag/v0.1.5) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md) · [Android guide](docs/DIAULOS_DS.md)
+[Release notes](https://github.com/exusxt/diaulos-ds/releases/tag/v0.1.6) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md) · [Android guide](docs/DIAULOS_DS.md)
 
 1. Install the APK and open Diaulos DS.
 2. Import your own 64 MiB big-endian `.z64` ROM of the US or the European English release. The checksums are in the [upstream section](#upstream-diaulos). ROMs in other languages can be added for their texts, but one of these two is always required. No ROMs are included.
@@ -38,9 +38,14 @@ The separate application ID `io.github.exusxt.diaulosds` lets you keep upstream 
 
 **Updating Diaulos DS?** Install the signed APK over your existing copy to keep your saves and settings.
 
-## What’s new in v0.1.5
+## What’s new in v0.1.6
 
-This is the first release.
+- **Language ROMs from Recompa.** Your Spanish, Japanese, German, French and Italian ROMs add the official text, signs and announcer. Diaulos DS takes those you prepared in Recompa, and the launcher's **Language** page can ask for a missing one. This works once the Recompa catalog lists the files for Diaulos DS.
+- **Switch languages freely.** Loaded language ROMs stay in the list, and their announcers can be chosen under **Sound**.
+
+## Added in v0.1.5
+
+This was the first release.
 
 - **Touch battle controls.** Choose moves with one tap, send in another Pokémon with two, and pick the battle order. The controller keeps working at all times.
 - **Pokédex and type chart.** All 251 Pokémon with search, favorites, base stats, weaknesses, cries and a comparison.
@@ -107,8 +112,8 @@ On the launcher's **Diaulos DS** page, choose **Back up save** and store the fil
 
 ## Release details
 
-- **Versions.** Diaulos DS v0.1.5 (Android versionCode 6) is based on [Diaulos v0.1.0 plus 17 commits](https://github.com/team-hippodrome/diaulos/compare/v0.1.0...438fe68). The APK filename says v0.0.1 because that is the version number in the upstream source at this commit.
-- **Recompa.** When Recompa opens Diaulos DS with a prepared ROM, the launcher takes it if no working one is set. A ROM you chose is never replaced by itself. The APK includes the Recompa manifest; the separate `recompa.json` is for catalogs.
+- **Versions.** Diaulos DS v0.1.6 (Android versionCode 7) is based on [Diaulos v0.1.0 plus 17 commits](https://github.com/team-hippodrome/diaulos/compare/v0.1.0...438fe68). The APK filename includes the upstream version and commit.
+- **Recompa.** When Recompa opens Diaulos DS with a prepared ROM, the launcher takes it if no working one is set. A ROM you chose is never replaced by itself. The five language ROMs are optional files. The APK includes the Recompa manifest; the separate `recompa.json` is for catalogs.
 - **Building.** To build it yourself, see [Building](docs/DIAULOS_DS.md#building).
 
 ---
