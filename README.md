@@ -6,6 +6,8 @@
 
 Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/diaulos), a native port of the sequel to an N64 game, for dual-screen handhelds such as the AYN Thor. Use the lower screen for battle controls, the Pokédex and the type chart, or play on one screen with the panel disabled. Its sister project for the first game is [Stadion DS](https://github.com/exusxt/stadion-ds).
 
+⭐ **Giving us a star on GitHub?** Please give one to [Diaulos by Team Hippodrome](https://github.com/team-hippodrome/diaulos) too. Without it, Diaulos DS most likely wouldn't exist.
+
 > [!IMPORTANT]
 > **Playing on a single screen?** We recommend [the original Diaulos project](https://github.com/team-hippodrome/diaulos). Diaulos DS is designed for dual-screen handhelds such as the AYN Thor.
 
