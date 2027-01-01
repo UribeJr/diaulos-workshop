@@ -1,11 +1,15 @@
 # <img src="docs/assets/mark.svg" width="40" height="40" alt="" align="absmiddle"> Diaulos DS for Android
 
-[Project website](https://exusxt.github.io/diaulos-ds/)
+[Project website](https://exusxt.github.io/diaulos-ds/) · [Gameplay video](https://youtu.be/Xv6EqDzQoeU)
 
 Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/diaulos), a native port of the sequel to an N64 game, for dual-screen handhelds such as the AYN Thor. Use the lower screen for battle controls, the Pokédex and the type chart, or play on one screen with the panel disabled. Its sister project for the first game is [Stadion DS](https://github.com/exusxt/stadion-ds).
 
 > [!IMPORTANT]
 > **Playing on a single screen?** We recommend [the original Diaulos project](https://github.com/team-hippodrome/diaulos). Diaulos DS is designed for dual-screen handhelds such as the AYN Thor.
+
+[![Diaulos DS on the AYN Thor: the battle on the upper screen, the team and four moves on the lower one](docs/assets/thor/dual.png)](https://youtu.be/Xv6EqDzQoeU)
+
+*Recorded on the AYN Thor with a German language ROM. [Watch the gameplay video](https://youtu.be/Xv6EqDzQoeU).*
 
 ### Dual-screen devices
 
@@ -53,9 +57,11 @@ This was the first release.
 - **Team building and suggestions.** Pick your six by touch, or get a team for the cup, ball and round. Suggestions come from calculated battles with the real moves, stats and items of both sides.
 - **Created Pokémon.** Let Diaulos DS add much stronger Pokémon than the rentals, with good moves they can learn, the highest regular stats and an item each. The cup's rules still apply, and your Game Boy save is never changed.
 
-| Battle controls | Team helper |
-| --- | --- |
-| ![Preview of the lower screen in battle with the team and four moves](docs/assets/preview/battle.png) | ![Preview of the team helper with both teams and three suggested Pokémon](docs/assets/preview/team-helper.png) |
+| Battle controls | Team helper | Switch after KO |
+| --- | --- | --- |
+| ![The lower screen in battle with the team and four moves](docs/assets/thor/battle.png) | ![The team helper with both teams and three suggested Pokémon](docs/assets/thor/team-helper.png) | ![The next opponent, stay in or switch, and a suggestion](docs/assets/thor/switch.png) |
+
+*From the gameplay video on the AYN Thor.*
 
 | Pick your six | Get a suggested team | Or let Diaulos DS create them |
 | --- | --- | --- |

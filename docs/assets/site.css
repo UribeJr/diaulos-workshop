@@ -154,8 +154,3 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:600px){.thor-grid{grid-template-columns:1fr}}
 #preview .thor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:600px){#preview .thor-grid{grid-template-columns:1fr}}
-
-/* Upper screen: drawn, no screenshot yet */
-.title{display:grid;place-content:center;justify-items:center;gap:2cqw;background:radial-gradient(circle at 50% 120%,#2f5bd0,#141626 70%);color:white;font:900 9cqw/1 Arial;letter-spacing:-.06em}
-.title small{font:700 2.6cqw/1 'Courier New',monospace;letter-spacing:.08em;color:var(--lime)}
-.note{border-left:4px solid var(--lime);padding-left:16px}
