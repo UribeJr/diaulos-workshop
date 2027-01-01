@@ -1,6 +1,7 @@
 #include "services.h"
 
 #include <atomic>
+#include <deque>
 #include <mutex>
 #include <utility>
 
@@ -10,8 +11,8 @@
 namespace {
 std::mutex lock; // the strings and lists below: written on Android's threads, read on the launcher's
 std::string release;
-std::vector<Ds::RecompaRom> roms;
-std::atomic<bool> releaseReady{ false }, recompaInstalled{ false };
+std::deque<Ds::RecompaFile> files;
+std::atomic<bool> releaseReady{ false }, recompaInstalled{ false }, recompaListed{ false };
 bool checking = false, silent = false; // (the launcher's thread only)
 
 // Calls a method of the activity without a result
@@ -71,11 +72,23 @@ bool Ds::TakeRelease(std::string& result) {
 }
 
 bool Ds::RecompaInstalled() { return recompaInstalled; }
-void Ds::RequestRecompa() { CallActivity("requestRecompa", "()V"); }
+bool Ds::RecompaListed() { return recompaInstalled && recompaListed; }
+void Ds::OpenRecompa() { CallActivity("openRecompa", "()V"); }
 
-std::vector<Ds::RecompaRom> Ds::TakeRecompaRoms() {
+void Ds::RequestRecompa(const std::string& asset) {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    jstring id = env != nullptr ? env->NewStringUTF(asset.c_str()) : nullptr;
+    if (id == nullptr) return;
+    CallActivity("requestRecompa", "(Ljava/lang/String;)V", id);
+    env->DeleteLocalRef(id);
+}
+
+bool Ds::TakeRecompaFile(RecompaFile& file) {
     std::lock_guard<std::mutex> guard(lock);
-    return std::exchange(roms, {});
+    if (files.empty()) return false;
+    file = std::move(files.front());
+    files.pop_front();
+    return true;
 }
 
 extern "C" JNIEXPORT void JNICALL Java_io_github_exusxt_diaulosds_ReleaseCheck_completed(JNIEnv* env, jclass, jstring result) {
@@ -84,10 +97,14 @@ extern "C" JNIEXPORT void JNICALL Java_io_github_exusxt_diaulosds_ReleaseCheck_c
 
 #define DS_JNI(name) Java_io_github_exusxt_diaulosds_DiaulosDsActivity_##name
 
-extern "C" JNIEXPORT void JNICALL DS_JNI(recompaInstalled)(JNIEnv*, jclass, jboolean value) { recompaInstalled = value; }
+extern "C" JNIEXPORT void JNICALL DS_JNI(recompaState)(JNIEnv*, jclass, jboolean installed, jboolean listed) {
+    recompaInstalled = installed;
+    recompaListed = listed;
+}
 
-extern "C" JNIEXPORT void JNICALL DS_JNI(recompaRom)(JNIEnv* env, jclass, jstring uri, jboolean asked) {
-    Ds::RecompaRom rom{ Copy(env, uri), asked != JNI_FALSE };
+extern "C" JNIEXPORT void JNICALL DS_JNI(recompaFile)(JNIEnv* env, jclass, jstring asset, jstring uri, jstring error,
+                                                      jboolean asked) {
+    Ds::RecompaFile file{ Copy(env, asset), Copy(env, uri), Copy(env, error), asked != JNI_FALSE };
     std::lock_guard<std::mutex> guard(lock);
-    roms.push_back(std::move(rom));
+    files.push_back(std::move(file));
 }

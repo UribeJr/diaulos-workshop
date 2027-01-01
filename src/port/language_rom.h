@@ -30,6 +30,10 @@ std::string LoadTextTranslation(const char* lang);
 // order (es, jp, de, fr, it): told apart by their headers' game codes, not hashed (LoadLanguageRom checks the SHA-1).
 // The launcher offers them as language ROMs, as the Options' VOICE row offers them as announcers.
 std::vector<std::pair<std::string, std::string>> FindLanguageRomsBeside(const std::string& usRom);
+#if defined(__ANDROID__)
+// Diaulos DS: where the launcher keeps imported language ROMs; the two searches look there as well
+std::string LanguageRomFolder();
+#endif
 // The announcers a game started with these ROMs offers, as language codes: "en", then those of the European and Japanese
 // ROMs found as LoadAnnouncer finds them (`languageRom` "" for none). For the launcher's Sound panel.
 std::vector<std::string> AnnouncerLanguages(const std::string& usRom, const std::string& languageRom);

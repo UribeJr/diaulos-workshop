@@ -70,6 +70,12 @@ The Tools tab and the launcher's **Files & help** export the same report. Slowdo
 
 `recompa.json` describes the app and its ROM. It is also inside the APK. A ROM that Recompa sends when it opens Diaulos DS is taken only while no working ROM is set. **Pick with Recompa** replaces the current one.
 
+The five language ROMs are optional files there (`language-es`, `-jp`, `-de`, `-fr`, `-it`). Those Recompa sends are checked and added to the launcher's **Language** page; the chosen language stays. Only on the first start, before the language question, the one in the system's language is chosen. For a missing one the page has a **Recompa** button, which also chooses it.
+
+Language ROMs, also those picked with **Load language ROM**, are kept in `language-roms/` in the app's files, 64 MiB each, one of each language. The game finds their announcers there.
+
+Recompa only hands over files that its catalog lists for Diaulos DS, and only to an app with the signature it knows. **Open page** on the Diaulos DS page opens the app's page in Recompa. It appears once Recompa has opened the app.
+
 ## Rental Pokémon
 
 The game's rental tables were read from the USA ROM. The numbers are the Pokémon each table has.

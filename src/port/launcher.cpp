@@ -4445,6 +4445,9 @@ class LauncherWindow : public Ship::GuiWindow {
             ++i;
         }
         Fit(24, 284, 910, Tr("Regional Stadium 2 ROMs supply official text, signs and commentary."), gFonts.body, Theme::dim);
+#if defined(__ANDROID__)
+        DsLanguageRoms(s);
+#else
         i = 0;
         for (const auto& [c, path] : mRomsBeside) {
             const bool selected = s.languageRom == path;
@@ -4456,6 +4459,7 @@ class LauncherWindow : public Ship::GuiWindow {
             }
             ++i;
         }
+#endif
         Fit(24, 393, 200, Tr("Language of this launcher"), gFonts.body, Theme::dim);
         LauncherLanguageStepper(s, 240, 380, 380, 44);
         if (Button(Tr("Back"), 24, 444, 160, 48, gFonts.game)) GoToPage(kPageHome);

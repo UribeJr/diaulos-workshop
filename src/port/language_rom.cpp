@@ -1581,6 +1581,9 @@ std::vector<AnnouncerRom> FindAnnouncerRoms(const std::string& usRom, const std:
         }
     }
     if (!usRom.empty()) dirs.push_back(std::filesystem::u8path(usRom).parent_path());
+#if defined(__ANDROID__)
+    dirs.push_back(std::filesystem::u8path(Port::LanguageRomFolder()));
+#endif
     for (const auto& dir : dirs) {
         ScanFolder(dir, consider);
     }
@@ -1677,11 +1680,23 @@ std::string SwitchAnnouncer(const std::string& code) {
 
 } // namespace
 
+#if defined(__ANDROID__)
+std::string Port::LanguageRomFolder() {
+    return PathUtf8(std::filesystem::u8path(AppPath("language-roms")).lexically_normal());
+}
+#endif
+
 std::vector<std::pair<std::string, std::string>> Port::FindLanguageRomsBeside(const std::string& usRom) {
     std::vector<std::pair<std::string, std::string>> roms;
-    if (usRom.empty()) return roms;
     std::map<std::string, std::string> found;
-    ScanFolder(std::filesystem::u8path(usRom).parent_path(), [&](const std::filesystem::path& p) {
+#if defined(__ANDROID__)
+    ScanFolder(std::filesystem::u8path(LanguageRomFolder()), [&](const std::filesystem::path& p) {
+        if (const std::string code = HeaderLanguage(p); !code.empty()) found[code] = PathUtf8(p);
+    });
+#else
+    if (usRom.empty()) return roms;
+#endif
+    if (!usRom.empty()) ScanFolder(std::filesystem::u8path(usRom).parent_path(), [&](const std::filesystem::path& p) {
         const std::string code = HeaderLanguage(p);
         // (the first by name when a folder holds two dumps of one language)
         if (!code.empty() && (found.find(code) == found.end() || PathUtf8(p) < found[code])) found[code] = PathUtf8(p);

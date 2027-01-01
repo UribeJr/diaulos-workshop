@@ -9,6 +9,7 @@
     // ---- what Android hands over ----
 
     bool mDsStarted = false;
+    std::string mDsLanguageSeen; // the language ROM DsKeepPickedLanguage looked at
     std::string mRestore; // a save picked with "Restore save", imported as a file of its own
 
     static bool DsConfirm(const char* title, const std::string& message, const char* accept) {
@@ -39,7 +40,9 @@
             if (gPickTarget != nullptr || !gPickExportSource.empty()) return; // (a file picker is open)
         }
         if (!mRestore.empty()) DsRestore(s);
-        for (const Ds::RecompaRom& rom : Ds::TakeRecompaRoms()) DsImportRom(s, rom);
+        DsKeepPickedLanguage(s);
+        Ds::RecompaFile file;
+        if (Ds::TakeRecompaFile(file)) DsImport(s, file); // (one a frame, each is 64 MiB)
         std::string release;
         if (!Ds::TakeRelease(release)) return;
         const char* title = "Diaulos DS";
@@ -67,33 +70,107 @@
         }
     }
 
-    // A ROM that Recompa sends whenever it opens the app never replaces a working one, and is not copied for nothing.
-    void DsImportRom(State& s, const Ds::RecompaRom& rom) {
-        if (!rom.asked && CheckRom(s.rom).empty()) return;
+    // Recompa sends its ROMs whenever it opens the app. Those never replace a working one, and are not copied for nothing.
+    void DsImport(State& s, const Ds::RecompaFile& file) {
+        const std::string code = file.asset.rfind("language-", 0) == 0 ? file.asset.substr(9) : "";
+        if (!file.asked && (code.empty() ? CheckRom(s.rom).empty() : DsHasLanguage(s, code))) return;
         std::string error;
-        const std::string imported = rom.uri.empty() ? "" : ImportPicked(rom.uri, error);
+        const std::string imported = file.uri.empty() ? "" : ImportPicked(file.uri, error);
         if (!imported.empty()) {
-            error = CheckRom(imported);
+            if (code.empty()) {
+                error = CheckRom(imported);
+                if (error.empty()) s.rom = imported;
+            } else if (code != Port::IdentifyLanguageRom(imported)) {
+                error = Tr("Unknown language ROM. Select another file.");
+            } else if (const std::string kept = DsKeepLanguageRom(imported, code); kept.empty()) {
+                error = Tr("Could not copy the complete selected file into the app's files.");
+            } else if (file.asked || (!s.languagePrompted && s.languageRom.empty() && s.textLanguage.empty() &&
+                                      code == Port::SystemLanguage())) { // (or the first start, in the system's language)
+                s.languageRom = kept;
+            }
             if (error.empty()) {
-                s.rom = imported;
                 Store(s);
                 mCheckFresh = false;
+                DsLanguagesChanged(s);
                 return;
             }
             std::error_code ec;
             fs::remove(fs::u8path(imported), ec);
             fs::remove(fs::u8path(imported).parent_path(), ec); // (its own folder, removed only when empty)
         }
-        fprintf(stderr, "[recompa] ROM not taken: %s\n", error.c_str());
-        if (rom.asked) {
-            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Tr("Could not import selected file"),
-                                     error.empty() ? Tr("Recompa did not hand over a ROM. Load it yourself instead.") : error.c_str(),
-                                     MainWindow());
+        fprintf(stderr, "[recompa] %s not taken: %s %s\n", file.asset.c_str(), file.error.c_str(), error.c_str());
+        if (!file.asked) return;
+        if (error.empty()) {
+            error = file.error == "unknown_port" || file.error == "unknown_asset"
+                        ? Tr("Recompa does not list this file for Diaulos DS yet. Load it yourself instead.")
+                        : Tr("Recompa did not hand over a ROM. Load it yourself instead.");
+        }
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Tr("Could not import selected file"), error.c_str(), MainWindow());
+    }
+
+    // ---- language ROMs: every import is a copy in a folder of its own, where the search beside the US ROM does not find
+    // it. They are kept together in Port::LanguageRomFolder(), one of each language. ----
+
+    static bool DsHasLanguage(const State& s, const std::string& code) {
+        const auto roms = Port::FindLanguageRomsBeside(s.rom);
+        return std::any_of(roms.begin(), roms.end(), [&](const auto& rom) { return rom.first == code; });
+    }
+
+    // Moves the checked language ROM `path` there; its new path, "" when that failed
+    static std::string DsKeepLanguageRom(const std::string& path, const std::string& code) {
+        const fs::path from = fs::u8path(path), folder = fs::u8path(Port::LanguageRomFolder()), to = folder / (code + ".z64");
+        std::error_code ec;
+        fs::create_directories(folder, ec);
+        fs::rename(from, to, ec); // (one already there is the same dump)
+        if (ec) return "";
+        fs::remove(from.parent_path(), ec); // (only when empty)
+        return Port::PathUtf8(to);
+    }
+
+    // One picked with "Load language ROM" is kept there too, so it can be chosen again and brings its announcer
+    void DsKeepPickedLanguage(State& s) {
+        if (s.languageRom.empty() || s.languageRom == mDsLanguageSeen) return;
+        mDsLanguageSeen = s.languageRom;
+        const fs::path imports = fs::u8path(Ship::Context::GetPathRelativeToAppDirectory("imported")).lexically_normal();
+        if (fs::u8path(s.languageRom).parent_path().parent_path().lexically_normal() != imports) return;
+        const std::string code = LanguageRomCode(s.languageRom);
+        const std::string kept = code.empty() ? "" : DsKeepLanguageRom(s.languageRom, code);
+        if (kept.empty()) return;
+        s.languageRom = mDsLanguageSeen = kept;
+        Store(s);
+        DsLanguagesChanged(s);
+    }
+
+    void DsLanguagesChanged(const State& s) {
+        mRomsBeside = Port::FindLanguageRomsBeside(s.rom);
+        mAnnouncerFrame = -2; // (the Sound page looks again)
+    }
+
+    // The Language page's row: a button for each language ROM, which asks Recompa for one that is not there
+    void DsLanguageRoms(State& s) {
+        int i = 0;
+        for (const char* code : { "es", "jp", "de", "fr", "it" }) {
+            const auto rom = std::find_if(mRomsBeside.begin(), mRomsBeside.end(), [&](const auto& r) { return r.first == code; });
+            const bool here = rom != mRomsBeside.end();
+            if (!here && !Ds::RecompaInstalled()) continue;
+            const bool selected = here && s.languageRom == rom->second;
+            if (selected) mDefaultFocus = (int)mNavItems.size();
+            const std::string name = LanguageName(code, Port::LauncherLanguage());
+            if (ColorButton(((here ? name : "Recompa: " + name) + "##rom-" + code).c_str(), 24 + i * 184, 320, 172, 48,
+                            selected ? Theme::green : here ? Theme::button : Theme::card, Theme::buttonHover)) {
+                if (here) {
+                    s.languageRom = rom->second;
+                    mChanged = true;
+                } else {
+                    Ds::RequestRecompa(std::string("language-") + code);
+                }
+            }
+            ++i;
         }
     }
 
     void DsRecompaButton(float x, float y, float w, float h) {
-        if (Ds::RecompaInstalled() && Button(Tr("Pick with Recompa"), x, y, w, h)) Ds::RequestRecompa();
+        if (Ds::RecompaInstalled() && Button(Tr("Pick with Recompa"), x, y, w, h)) Ds::RequestRecompa("rom");
     }
 
     void DsPage() {
@@ -202,7 +279,10 @@
         ImGui::EndDisabled();
         ry += 52;
         if (Ds::RecompaInstalled()) {
-            if (action("ROM", Tr("Pick with Recompa"), Tr("Takes the ROM from the Recompa app."), cx)) Ds::RequestRecompa();
+            if (action("Recompa", Tr("Pick with Recompa"), Tr("Takes the ROM from the Recompa app."), cx)) {
+                Ds::RequestRecompa("rom");
+            }
+            if (Ds::RecompaListed() && action("", Tr("Open page"), "", cx + wide + 10)) Ds::OpenRecompa();
             ry += 52;
         }
         return ry;

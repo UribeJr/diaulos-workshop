@@ -8,7 +8,7 @@
   "type": "decomp",
   "upstream": "https://github.com/team-hippodrome/diaulos",
   "license": "MIT",
-  "description": "Pokémon Stadium 2 port with touch battle controls, a Pokédex and a type chart on the second screen of handhelds such as the AYN Thor. Needs your own Nintendo 64 ROM (USA or Europe).",
+  "description": "Pokémon Stadium 2 port with touch battle controls, a Pokédex and a type chart on the second screen of handhelds such as the AYN Thor. Needs your own Nintendo 64 ROM (USA or Europe). Your Spanish, Japanese, German, French or Italian ROM can add the official text and announcer.",
   "genres": [
     "strategy",
     "rpg"
@@ -39,6 +39,106 @@
         "mode": "in_app_picker"
       },
       "instructions_md": "Open Diaulos DS from Recompa and it loads this ROM by itself. You can also tap **Pick with Recompa** or **Load ROM** in its launcher. Only a 64 MiB **.z64** works."
+    },
+    {
+      "id": "language-es",
+      "label": "Optional: Spanish ROM for text and announcer",
+      "optional": true,
+      "accepted": [
+        {
+          "sha1": "ab1cdf753bed70487923ea3129278e45d6325773",
+          "label": "Spain",
+          "format": "z64"
+        }
+      ],
+      "convert_from": [
+        "v64",
+        "n64"
+      ],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "Only works next to the USA or European game ROM. Adds the official Spanish text, signs and announcer. Diaulos DS takes it when you open it from Recompa. Then choose it in the launcher under **Language**."
+    },
+    {
+      "id": "language-jp",
+      "label": "Optional: Japanese ROM for text and announcer",
+      "optional": true,
+      "accepted": [
+        {
+          "sha1": "05682e60b13479ca1c54656e5a5b1ee6d099c1a4",
+          "label": "Japan (ポケモンスタジアム金銀)",
+          "format": "z64"
+        }
+      ],
+      "convert_from": [
+        "v64",
+        "n64"
+      ],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "Only works next to the USA or European game ROM. Adds the official Japanese text, signs and announcer. It also brings the How to play photos and the My Room decorations that only this ROM has. Diaulos DS takes it when you open it from Recompa. Then choose it in the launcher under **Language**."
+    },
+    {
+      "id": "language-de",
+      "label": "Optional: German ROM for text and announcer",
+      "optional": true,
+      "accepted": [
+        {
+          "sha1": "6de05180d77e73dcf32d57af7c8c1529c7acda59",
+          "label": "Germany",
+          "format": "z64"
+        }
+      ],
+      "convert_from": [
+        "v64",
+        "n64"
+      ],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "Only works next to the USA or European game ROM. Adds the official German text, signs and announcer. Diaulos DS takes it when you open it from Recompa. Then choose it in the launcher under **Language**."
+    },
+    {
+      "id": "language-fr",
+      "label": "Optional: French ROM for text and announcer",
+      "optional": true,
+      "accepted": [
+        {
+          "sha1": "d7e13535b671024a92822db01507e87bd42f68ec",
+          "label": "France",
+          "format": "z64"
+        }
+      ],
+      "convert_from": [
+        "v64",
+        "n64"
+      ],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "Only works next to the USA or European game ROM. Adds the official French text, signs and announcer. Diaulos DS takes it when you open it from Recompa. Then choose it in the launcher under **Language**."
+    },
+    {
+      "id": "language-it",
+      "label": "Optional: Italian ROM for text and announcer",
+      "optional": true,
+      "accepted": [
+        {
+          "sha1": "4926db649c76521f61ae51c13e452a2c8001354c",
+          "label": "Italy",
+          "format": "z64"
+        }
+      ],
+      "convert_from": [
+        "v64",
+        "n64"
+      ],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "Only works next to the USA or European game ROM. Adds the official Italian text, signs and announcer. Diaulos DS takes it when you open it from Recompa. Then choose it in the launcher under **Language**."
     }
   ]
 }

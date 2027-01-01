@@ -1,5 +1,12 @@
 # Diaulos DS changelog
 
+## 0.1.6
+
+- Recompa: your Spanish, Japanese, German, French and Italian ROMs can come from Recompa too, for the official text, signs and announcer. Diaulos DS takes those you prepared there when Recompa opens it, and the launcher's **Language** page asks Recompa for a missing one. This works once the Recompa catalog lists the files for Diaulos DS.
+- Language ROMs stay in the list after you loaded them. Their announcers can be chosen under **Sound**, and you can switch between several without loading them again.
+- The launcher says when Recompa does not list a file yet, and opens the app's page in Recompa once it knows it.
+- The APK's name states the right Diaulos version: v0.1.0, as in 0.1.5.
+
 ## 0.1.5
 
 First release.

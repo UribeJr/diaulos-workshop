@@ -22,11 +22,12 @@ import java.util.Locale;
 // Diaulos DS page and the Tools tab need from Android (src/port/ds/services.cpp, tools.cpp).
 public class DiaulosDsActivity extends DiaulosActivity {
     private static final int SAVE_REPORT = 0x5D16, PICK_RECOMPA = 0x5D17; // (SDL counts its own requests up from 0)
-    private static final String ROM = "rom"; // the asset in recompa.json
+    // The assets in recompa.json; the game's ROM last, so that its language is there when the launcher sees it
+    private static final String[] ASSETS = { "language-es", "language-jp", "language-de", "language-fr", "language-it", "rom" };
 
     private static native void lifecycle(boolean resumed, float refreshHz);
-    private static native void recompaInstalled(boolean installed);
-    private static native void recompaRom(String uri, boolean asked);
+    private static native void recompaState(boolean installed, boolean listed);
+    private static native void recompaFile(String asset, String uri, String error, boolean asked);
 
     private final BattlePanel.Displays displays = new BattlePanel.Displays(this);
     private boolean exporting;
@@ -50,7 +51,7 @@ public class DiaulosDsActivity extends DiaulosActivity {
         recordDisplay(true);
         super.onResume();
         if (mBrokenLibraries) return;
-        recompaInstalled(RecompaSdk.isRecompaInstalled(this));
+        recompaState(RecompaSdk.isRecompaInstalled(this), recompaPage() != null);
         displays.start();
     }
 
@@ -74,13 +75,23 @@ public class DiaulosDsActivity extends DiaulosActivity {
         return power == null ? -1 : power.getCurrentThermalStatus();
     }
 
-    public void requestRecompa() {
+    public void requestRecompa(String asset) {
         runOnUiThread(() -> {
-            if (!RecompaSdk.requestAsset(this, ROM, PICK_RECOMPA)) recompaRom(null, true);
+            if (!RecompaSdk.requestAsset(this, asset, PICK_RECOMPA)) recompaFile(asset, null, null, true);
         });
     }
 
-    // ---- the ROM from the Recompa app; the launcher imports and checks it ----
+    public void openRecompa() {
+        runOnUiThread(() -> {
+            String page = recompaPage();
+            if (page != null) RecompaSdk.openInRecompa(this, page);
+        });
+    }
+
+    // ---- the ROMs from the Recompa app; the launcher imports and checks them ----
+
+    // Diaulos DS's id in Recompa's catalog, known once Recompa has opened the app
+    private String recompaPage() { return getPreferences(MODE_PRIVATE).getString("recompaPage", null); }
 
     private static boolean isContent(RecompaAsset asset) {
         return asset != null && "content".equals(asset.getUri().getScheme());
@@ -90,8 +101,13 @@ public class DiaulosDsActivity extends DiaulosActivity {
         if (mBrokenLibraries) return;
         try {
             RecompaLaunch launch = RecompaSdk.launch(intent);
-            RecompaAsset rom = launch == null ? null : launch.asset(ROM);
-            if (isContent(rom)) recompaRom(rom.getUri().toString(), false);
+            if (launch == null) return;
+            String page = launch.getPortId();
+            if (page != null && !page.isEmpty()) getPreferences(MODE_PRIVATE).edit().putString("recompaPage", page).apply();
+            for (String id : ASSETS) {
+                RecompaAsset rom = launch.asset(id);
+                if (isContent(rom)) recompaFile(id, rom.getUri().toString(), null, false);
+            }
         } catch (RuntimeException e) { // (extras another app made up)
             android.util.Log.w("diaulos", "Recompa launch ignored", e);
         }
@@ -99,8 +115,9 @@ public class DiaulosDsActivity extends DiaulosActivity {
 
     private void recompaPicked(int result, Intent data) {
         RecompaPick pick = RecompaSdk.pickResult(result, data);
-        if (isContent(pick.getAsset())) recompaRom(pick.getAsset().getUri().toString(), true);
-        else if (!RecompaProtocol.ERROR_CANCELLED.equals(pick.getError())) recompaRom(null, true);
+        RecompaAsset rom = pick.getAsset();
+        if (isContent(rom)) recompaFile(rom.getId(), rom.getUri().toString(), null, true);
+        else if (!RecompaProtocol.ERROR_CANCELLED.equals(pick.getError())) recompaFile(null, null, pick.getError(), true);
     }
 
     // ---- the diagnostics from the Tools tab ----
