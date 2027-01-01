@@ -38,6 +38,7 @@
 #include "DiaulosPort.h"
 #include "language_rom.h"       // Port_GameTextString
 #include "localized_textures.h" // Port_LocalizedTextures_CastleCupTitle
+#include "ds/prime_cup.h"
 
 #define ROW_SIZE 0x98
 #define CUP_FIGHTS 8
@@ -128,7 +129,10 @@ s32 Port_GlcCup_TableId(u16 code, s32 gym, s32 round2) {
 
 void* Port_GlcCup_LoadTable(void* archive, s32 file) {
     s32 cup, round2, i;
-    u8* table;
+    u8* table = DiaulosDsPrimeTable(file); // Diaulos DS: the Prime Cup's leagues
+    if (table != NULL) {
+        return table;
+    }
     if (file < CUP_FIRST_TABLE || file >= CUP_FIRST_TABLE + CUP_COUNT * 2) {
         return BinArchive_GetFile(archive, file);
     }

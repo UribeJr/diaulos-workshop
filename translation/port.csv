@@ -7190,3 +7190,319 @@ PORT_DECOR_PURIN_POSTER,PURIN POSTER,PÓSTER PURIN,PURINのポスター,PÔSTER 
 PORT_TYPE_FAIRY,FAIRY,HADA,フェアリー,FADA,FEE,페어리,FÉE,FOLLETTO,"The Fairy type, as the game writes the others (FIRE); only under battle rules that have it"
 PORT_DS_KO_CHOICE,A: Stay in   B: Switch,A: Seguir   B: Cambiar,A：続ける　B：交代,A: Continuar   B: Trocar,A: Weiterkämpfen   B: Wechseln,A: 계속   B: 교체,A : Continuer   B : Changer,A: Continua   B: Cambia,"Diaulos DS: the question after a KO, over the battle picture"
 PORT_DS_KO_NEXT,Next opponent:,Próximo rival:,相手の次は,Próximo rival:,Nächstes Pokémon:,상대의 다음 포켓몬:,Prochain rival :,Prossimo rivale:,Diaulos DS: before the name of the Pokémon the computer sends in
+PORT_PRIME_TIMO,"My Bugs are small,
+but there are so many of them!","¡Mis Bichos son pequeños,
+pero son muchísimos!","ぼくの むしは ちいさいけど
+かずが おおいんだ！","Meus Insetos são pequenos,
+mas são muitos!","Meine Käfer sind klein,
+aber sie sind viele!","내 벌레들은 작지만
+수가 아주 많다고!","Mes Insectes sont petits,
+mais ils sont nombreux !","I miei Coleotteri sono piccoli,
+ma sono tantissimi!","Diaulos DS: TIMO, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_TIMO,TIMO,TIMO,ティモ,TIMO,TIMO,티모,TIMO,TIMO,Diaulos DS: this trainer's name
+PORT_PRIME_PAULA,"Careful! There is Sleep Powder
+all over the place.","¡Cuidado! Aquí hay somnífero
+por todas partes.","きをつけて！ ここは
+ねむりごなで いっぱいよ。","Cuidado! Aqui tem pó do sono
+por toda parte.","Vorsicht, hier ist alles
+voller Schlafpuder.","조심해! 여긴 온통
+수면가루투성이야.","Attention ! Il y a de la
+Poudre Dodo partout.","Attento! Qui è tutto pieno
+di sonnifero.","Diaulos DS: PAULA, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_PAULA,PAULA,PAULA,パウラ,PAULA,PAULA,파울라,PAULA,PAULA,Diaulos DS: this trainer's name
+PORT_PRIME_MORITZ,"I caught every one of them
+in the forest myself!","¡Los atrapé a todos yo mismo
+en el bosque!","みんな じぶんで
+もりで つかまえたんだ！","Peguei todos eles sozinho
+na floresta!","Ich hab sie alle selbst
+im Wald gefangen!","전부 내가 직접
+숲에서 잡았어!","Je les ai tous attrapés
+moi-même dans la forêt !","Li ho catturati tutti io
+nel bosco!","Diaulos DS: MORITZ, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_MORITZ,MORITZ,MORITZ,モーリッツ,MORITZ,MORITZ,모리츠,MORITZ,MORITZ,Diaulos DS: this trainer's name
+PORT_PRIME_ROLF,"Don't laugh. The pink ones
+are the worst.","No te rías. Los rosas
+son los peores.","わらうなよ。 ピンクのやつが
+いちばん こわいんだ。","Não ria. Os cor-de-rosa
+são os piores.","Nicht lachen. Die Rosanen
+sind die Schlimmsten.","웃지 마. 분홍색 녀석들이
+제일 무서워.","Ne ris pas. Les pires,
+ce sont les petits roses.","Non ridere. Quelli rosa
+sono i peggiori.","Diaulos DS: ROLF, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_ROLF,ROLF,ROLF,ロルフ,ROLF,ROLF,롤프,ROLF,ROLF,Diaulos DS: this trainer's name
+PORT_PRIME_FERDI,"And now for the trick
+with the big bang!","¡Y ahora, un truco
+que es la bomba!","さあ つぎは おどろきの
+だいばくはつ マジック！","E agora, um truque
+de explodir a cabeça!","Und jetzt: der Trick
+mit dem großen Knall!","자, 이번 마술은
+반응이 폭발적일걸!","Et maintenant, un tour
+qui fait boum !","E adesso un trucco
+che è una bomba!","Diaulos DS: FERDI, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_FERDI,FERDI,FERDI,フェルディ,FERDI,FERDI,페르디,FERDI,FERDI,Diaulos DS: this trainer's name
+PORT_PRIME_NELE,"Come on in,
+the water is lovely.","Anda, entra,
+el agua está buenísima.","えんりょなく はいって。
+みずが きもちいいよ。","Pode entrar,
+a água está uma delícia.","Komm ruhig rein,
+das Wasser ist herrlich.","어서 들어와,
+물이 정말 좋아.","Viens donc,
+l'eau est délicieuse.","Vieni pure,
+l'acqua è splendida.","Diaulos DS: NELE, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_NELE,NELE,NELE,ネレ,NELE,NELE,넬레,NELE,NELE,Diaulos DS: this trainer's name
+PORT_PRIME_HOLGER,"From up there your team
+looks really tiny.","Desde arriba tu equipo
+se ve muy pequeño.","そらから みると きみの チームは
+とても ちいさいな。","Lá de cima o seu time
+parece bem pequeno.","Von oben sieht dein Team
+ganz klein aus.","위에서 보면 네 팀은
+아주 작아 보여.","Vue d'en haut, ton équipe
+a l'air minuscule.","Dall'alto la tua squadra
+sembra piccolissima.","Diaulos DS: HOLGER, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_HOLGER,HOLGER,HOLGER,ホルガー,HOLGER,HOLGER,홀거,HOLGER,HOLGER,Diaulos DS: this trainer's name
+PORT_PRIME_JULIA,"You will have to get
+your first trophy from me.","El primer trofeo tendrás
+que quitármelo a mí.","さいしょの トロフィーは
+わたしから うばってね。","O primeiro troféu você vai
+ter que tirar de mim.","Den ersten Pokal musst du dir
+bei mir abholen.","첫 번째 트로피는
+나한테서 가져가야 해.","Ton premier trophée,
+il faudra me le prendre.","Il primo trofeo dovrai
+prenderlo da me.","Diaulos DS: JULIA, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_JULIA,JULIA,JULIA,ユリア,JULIA,JULIA,율리아,JULIA,JULIA,Diaulos DS: this trainer's name
+PORT_PRIME_GEORG,"Rocks are patient.
+So am I.","Las rocas tienen paciencia.
+Yo también.","いわは がまんづよい。
+おれもだ。","As rochas têm paciência.
+Eu também.","Steine haben Geduld.
+Ich auch.","바위는 참을성이 있지.
+나도 그래.","Les pierres sont patientes.
+Moi aussi.","Le rocce hanno pazienza.
+Anch'io.","Diaulos DS: GEORG, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_GEORG,GEORG,GEORG,ゲオルク,GEORG,GEORG,게오르크,GEORG,GEORG,Diaulos DS: this trainer's name
+PORT_PRIME_INGO,"Watch out,
+hot stuff coming through!","¡Paso, que quemo!","あついの とおりまーす！
+やけどに ちゅうい！","Licença!
+Olha a panela quente!","Achtung,
+heiß und fettig!","뜨거운 거 지나갑니다!
+데지 않게 조심하세요!","Attention, chaud devant !","Permesso!
+Piatto bollente in arrivo!","Diaulos DS: INGO, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_INGO,INGO,INGO,インゴ,INGO,INGO,잉고,INGO,INGO,Diaulos DS: this trainer's name
+PORT_PRIME_LENI,"Wrap up warm,
+it gets slippery here.","Abrígate bien,
+que aquí resbala.","あたたかくしてね。
+ここは すべるよ。","Agasalhe-se bem,
+aqui escorrega.","Zieh dich warm an,
+hier wird es glatt.","따뜻하게 입어,
+여긴 미끄러워.","Couvre-toi bien,
+ici ça glisse.","Copriti bene,
+qui si scivola.","Diaulos DS: LENI, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_LENI,LENI,LENI,レニ,LENI,LENI,레니,LENI,LENI,Diaulos DS: this trainer's name
+PORT_PRIME_HINNERK,"They're biting today.
+Mostly you.","Hoy pican que da gusto.
+Sobre todo a ti.","きょうは よく くいつくぞ。
+おもに おまえに。","Hoje eles estão mordendo.
+Principalmente você.","Heute beißen sie.
+Und zwar dich.","오늘은 입질이 좋아.
+주로 네가 물릴 거야.","Ça mord bien aujourd'hui.
+Surtout les mollets.","Oggi mordono tutti.
+Soprattutto te.","Diaulos DS: HINNERK, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_HINNERK,HINNERK,HINNERK,ヒネルク,HINNERK,HINNERK,히네르크,HINNERK,HINNERK,Diaulos DS: this trainer's name
+PORT_PRIME_RONNY,"Move over,
+or things get toxic.","Aparta, que esto
+se pone tóxico.","さっさと どきな。
+どかないと どくだぜ！","Sai da frente, ou o clima
+vai ficar tóxico.","Mach Platz,
+sonst wird die Luft dick.","비켜. 안 그러면
+분위기가 독해진다.","Dégage, ou l'ambiance
+va devenir toxique.","Spostati, o l'aria
+diventa tossica.","Diaulos DS: RONNY, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_RONNY,RONNY,RONNY,ロニー,RONNY,RONNY,로니,RONNY,RONNY,Diaulos DS: this trainer's name
+PORT_PRIME_KORBINIAN,"I knew yesterday
+what you would pick today.","Ayer ya sabía
+lo que elegirías hoy.","きみが きょう なにを えらぶか
+きのう しっていたよ。","Ontem eu já sabia
+o que você escolheria hoje.","Ich wusste schon gestern,
+was du heute wählst.","네가 오늘 뭘 고를지
+어제 이미 알았어.","Hier, je savais déjà
+ce que tu choisirais aujourd'hui.","Sapevo già ieri
+cosa avresti scelto oggi.","Diaulos DS: KORBINIAN, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_KORBINIAN,KORBINIAN,KORBINIAN,コルビニアン,KORBINIAN,KORBINIAN,코르비니안,KORBINIAN,KORBINIAN,Diaulos DS: this trainer's name
+PORT_PRIME_YUKI,"Six faces, one origin.
+Which one do you fear?","Seis rostros, un origen.
+¿A cuál temes?","むっつの かお、 ひとつの みなもと。
+どれが こわい？","Seis rostos, uma origem.
+Qual deles você teme?","Sechs Gesichter, ein Ursprung.
+Welches fürchtest du?","여섯 얼굴, 하나의 근원.
+어느 쪽이 두렵니?","Six visages, une origine.
+Lequel crains-tu ?","Sei volti, un'origine.
+Quale temi?","Diaulos DS: YUKI, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_YUKI,YUKI,YUKI,ユキ,YUKI,YUKI,유키,YUKI,YUKI,Diaulos DS: this trainer's name
+PORT_PRIME_ALBERT,"One loses with dignity.
+After you, please.","Hay que saber perder.
+Usted primero, por favor.","まけるときは ひんよく。
+どうぞ おさきに。","É preciso saber perder.
+Você primeiro, por favor.","Man verliert mit Haltung.
+Ich lasse dir gern den Vortritt.","패배에도 품격이 있지요.
+먼저 하시지요.","Il faut savoir perdre.
+Après vous, je vous en prie.","Bisogna saper perdere.
+Prego, dopo di Lei.","Diaulos DS: ALBERT, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_ALBERT,ALBERT,ALBERT,アルベルト,ALBERT,ALBERT,알베르트,ALBERT,ALBERT,Diaulos DS: this trainer's name
+PORT_PRIME_BOLKO,"No tricks.
+Just fists and feet.","Sin trucos.
+Solo puños y pies.","こざいくは なし。
+こぶしと あしだけだ。","Sem truques.
+Só punhos e pés.","Keine Tricks.
+Nur Fäuste und Füße.","잔꾀는 없다.
+주먹과 발뿐이다.","Pas de ruses. Juste
+des poings et des pieds.","Niente trucchi.
+Solo pugni e calci.","Diaulos DS: BOLKO, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_BOLKO,BOLKO,BOLKO,ボルコ,BOLKO,BOLKO,볼코,BOLKO,BOLKO,Diaulos DS: this trainer's name
+PORT_PRIME_EMIL,"Hypothesis: You lose.
+Let us begin the experiment.","Hipótesis: pierdes.
+Empecemos el experimento.","かせつ：きみは まける。
+じっけんを はじめよう。","Hipótese: você perde.
+Vamos ao experimento.","Hypothese: Du verlierst.
+Beginnen wir den Versuch.","가설: 너는 진다.
+실험을 시작하지.","Hypothèse : tu perds.
+Commençons l'expérience.","Ipotesi: tu perdi.
+Cominciamo l'esperimento.","Diaulos DS: EMIL, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_EMIL,EMIL,EMIL,エミール,EMIL,EMIL,에밀,EMIL,EMIL,Diaulos DS: this trainer's name
+PORT_PRIME_ANSELM,"Those who hurry
+have already lost.","Quien tiene prisa
+ya ha perdido.","いそぐ ものは
+もう まけておる。","Quem tem pressa
+já perdeu.","Wer es eilig hat,
+hat schon verloren.","서두르는 자는
+이미 진 것이다.","Qui se presse
+a déjà perdu.","Chi ha fretta
+ha già perso.","Diaulos DS: ANSELM, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_ANSELM,ANSELM,ANSELM,アンゼルム,ANSELM,ANSELM,안젤름,ANSELM,ANSELM,Diaulos DS: this trainer's name
+PORT_PRIME_WALBURGA,"Sleep well. My friends
+are waiting in your dream.","Dulces sueños. Mis amigos
+te esperan en ellos.","おやすみ。 ともだちが
+ゆめで まっているわ。","Durma bem. Meus amigos
+esperam no seu sonho.","Schlaf schön. Meine Freunde
+warten im Traum.","잘 자렴. 내 친구들이
+꿈속에서 기다린단다.","Dors bien. Mes amis
+t'attendent dans ton rêve.","Dormi bene. I miei amici
+ti aspettano nel sogno.","Diaulos DS: WALBURGA, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_WALBURGA,WALBURGA,WALBURGA,ワルブルガ,WALBURGA,WALBURGA,발부르가,WALBURGA,WALBURGA,Diaulos DS: this trainer's name
+PORT_PRIME_KUNO,"Big, bigger, my team!","¡Grande, más grande,
+mi equipo!","でかい、 もっと でかい、
+おれの チーム！","Grande, maior,
+o meu time!","Groß, größer, mein Team!","크다, 더 크다,
+그게 내 팀이다!","Grand, plus grand,
+mon équipe !","Grande, più grande,
+la mia squadra!","Diaulos DS: KUNO, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_KUNO,KUNO,KUNO,クーノ,KUNO,KUNO,쿠노,KUNO,KUNO,Diaulos DS: this trainer's name
+PORT_PRIME_LENNY,"Crank it up, everyone!
+Let's shake this hall!","¡A todo volumen!
+¡Que tiemble el estadio!","ボリューム ぜんかいだ！
+かいじょうを ゆらすぞ！","Aumenta o som, galera!
+Vamos sacudir o estádio!","Voll aufdrehen, Leute!
+Die Halle soll beben!","볼륨을 올려, 모두들!
+경기장을 흔들어 보자!","Montez le son !
+Faisons trembler la salle !","Alzate il volume!
+Facciamo tremare l'arena!","Diaulos DS: LENNY, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_LENNY,LENNY,LENNY,レニー,LENNY,LENNY,레니,LENNY,LENNY,Diaulos DS: this trainer's name
+PORT_PRIME_FIETE,"A storm is coming.
+Hold on tight!","Se acerca una tormenta.
+¡Agárrate fuerte!","あらしが くるぞ。
+しっかり つかまれ！","Vem tempestade aí.
+Segure-se firme!","Sturm zieht auf.
+Halt dich gut fest!","폭풍이 몰려온다.
+꽉 잡아라!","La tempête arrive.
+Accroche-toi bien !","Arriva la tempesta.
+Tieniti forte!","Diaulos DS: FIETE, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_FIETE,FIETE,FIETE,フィーテ,FIETE,FIETE,피테,FIETE,FIETE,Diaulos DS: this trainer's name
+PORT_PRIME_VIKTOR,"I have watched
+every one of your battles.","He visto todos
+y cada uno de tus combates.","きみの しょうぶは
+ぜんぶ みてきた。","Eu assisti
+a todas as suas batalhas.","Ich habe jeden
+deiner Kämpfe gesehen.","네 시합은
+전부 지켜봤다.","J'ai vu
+tous tes combats.","Ho visto
+tutte le tue lotte.","Diaulos DS: VIKTOR, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_VIKTOR,VIKTOR,VIKTOR,ヴィクトル,VIKTOR,VIKTOR,빅토르,VIKTOR,VIKTOR,Diaulos DS: this trainer's name
+PORT_PRIME_SILAS,"I have already packed
+your trophy.","¿Tu trofeo?
+Ya lo tengo en el bote.","おまえの トロフィーは
+もう いただいたぜ。","O seu troféu?
+Já está no papo.","Deinen Pokal habe ich
+schon eingepackt.","네 트로피는
+벌써 챙겨 뒀지.","Ton trophée ?
+C'est déjà dans le sac.","Il tuo trofeo?
+Ce l'ho già nel sacco.","Diaulos DS: SILAS, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_SILAS,SILAS,SILAS,サイラス,SILAS,SILAS,질라스,SILAS,SILAS,Diaulos DS: this trainer's name
+PORT_PRIME_HELENE,"Sit down. Today
+we are having a test.","Siéntate. Hoy
+tenemos examen.","すわりなさい。
+きょうは テストです。","Sente-se. Hoje
+temos prova.","Setz dich. Heute
+schreiben wir einen Test.","앉으세요. 오늘은
+시험을 보겠어요.","Assieds-toi. Aujourd'hui,
+c'est contrôle.","Siediti. Oggi
+c'è una verifica.","Diaulos DS: HELENE, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_HELENE,HELENE,HELENE,ヘレーネ,HELENE,HELENE,헬레네,HELENE,HELENE,Diaulos DS: this trainer's name
+PORT_PRIME_VERA,"TEAM ROCKET is history.
+I am still here.","El TEAM ROCKET es historia.
+Yo sigo aquí.","ロケットだんは もう ない。
+でも わたしは ここに いる。","A EQUIPE ROCKET já era.
+Eu ainda estou aqui.","TEAM ROCKET ist Geschichte.
+Ich bin noch hier.","로켓단은 사라졌어.
+하지만 난 아직 여기 있지.","La TEAM ROCKET, c'est fini.
+Moi, je suis encore là.","Il TEAM ROCKET è storia.
+Io sono ancora qui.","Diaulos DS: VERA, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_VERA,VERA,VERA,ヴェーラ,VERA,VERA,베라,VERA,VERA,Diaulos DS: this trainer's name
+PORT_PRIME_MIA,"Two are better than one!
+One is worse than two!","¡Dos mejor que una!
+¡Una peor que dos!","ふたりなら つよい！
+つよいから ふたり！","Duas cabeças pensam melhor!
+Melhor pensam duas cabeças!","Doppelt hält besser!
+Besser hält doppelt!","둘이면 더 강해!
+더 강하니까 둘이지!","Jamais l'une sans l'autre !
+Jamais l'autre sans l'une !","Mai l'una senza l'altra!
+Mai l'altra senza l'una!","Diaulos DS: MIA&LEA, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_MIA,MIA&LEA,MIA&LEA,ミアとレア,MIA&LEA,MIA&LEA,미아와 레아,MIA&LEA,MIA&LEA,Diaulos DS: this trainer's name
+PORT_PRIME_LARS,"First comes the rain.
+Then comes me.","Primero, la lluvia.
+Y luego, yo.","まず あめが ふる。
+つぎに おれが あばれる！","Primeiro, a chuva.
+Depois, eu.","Erst kommt der Regen,
+dann komme ich.","먼저 비가 내린다.
+그다음은 내 차례다.","D'abord, la pluie.
+Ensuite, moi.","Prima la pioggia.
+Poi tocca a me.","Diaulos DS: LARS, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_LARS,LARS,LARS,ラース,LARS,LARS,라르스,LARS,LARS,Diaulos DS: this trainer's name
+PORT_PRIME_DRAKA,"Dragons kneel to no one.
+But you soon will.","Un dragón no se inclina
+ante nadie. Tú, enseguida.","ドラゴンは だれにも ひれふさぬ。
+おまえは もうすぐ ひれふす。","Dragões não se curvam.
+Você, daqui a pouco, sim.","Drachen knien vor niemandem.
+Du gleich schon.","드래곤은 고개 숙이지 않아.
+넌 곧 숙이게 될걸.","Un dragon ne s'incline jamais.
+Toi, dans une minute.","Un drago non si inchina mai.
+Tu sì, tra un minuto.","Diaulos DS: DRAKA, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_DRAKA,DRAKA,DRAKA,ドラカ,DRAKA,DRAKA,드라카,DRAKA,DRAKA,Diaulos DS: this trainer's name
+PORT_PRIME_ROXANA,"Beautiful and strong.
+Yes, you can be both.","Bella y fuerte.
+Sí, se puede tener todo.","うつくしくて つよい。
+ええ、 りょうほうよ。","Bonita e forte.
+Sim, dá para ser as duas coisas.","Schön und stark.
+Ja, beides geht.","아름답고 강하지.
+그래, 둘 다 가능해.","Belle et forte.
+Oui, c'est possible.","Bella e forte.
+Sì, si può.","Diaulos DS: ROXANA, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_ROXANA,ROXANA,ROXANA,ロクサーナ,ROXANA,ROXANA,록사나,ROXANA,ROXANA,Diaulos DS: this trainer's name
+PORT_PRIME_EXUS,"You have come a long way.
+The only way on is past me.","Has llegado lejos.
+Para seguir, tendrás que vencerme.","よく ここまで きたな。
+このさきは おれを たおしてからだ。","Você chegou longe.
+Para seguir, só passando por mim.","Du bist weit gekommen.
+Weiter geht es nur an mir vorbei.","여기까지 잘 왔다.
+더 가려면 나를 넘어야 한다.","Tu es arrivé loin.
+Pour continuer, il faut me battre.","Sei arrivato lontano.
+Per proseguire devi battermi.","Diaulos DS: EXUS, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
+PORT_PRIME_NAME_EXUS,EXUS,EXUS,エクサス,EXUS,EXUS,엑서스,EXUS,EXUS,Diaulos DS: this trainer's name

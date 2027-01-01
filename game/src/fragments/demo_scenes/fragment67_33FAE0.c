@@ -10,6 +10,7 @@
 #include "audio_cue_dispatch.h"
 #include "port_endian.h"
 #include "DiaulosPort.h"
+#include "ds/prime_cup.h" // PORT: Diaulos DS: the Prime Cup with four leagues
 
 // PORT: the champion scene's state block (D_82918990 in the decomp) as a host struct; see F67ChampionScene.
 F67ChampionScene gF67Champion;
@@ -899,6 +900,12 @@ void func_829051AC(void) {
     StageFade_StartFromOpaque(0x10);
     if (ChampionScene_IsCastleParade()) {
         // PORT: the Cup format keeps its progress beside the save (glc_cups.c) and never writes the cups' records
+        Audio_PlayMusic(0x46);
+        return;
+    }
+    if (DiaulosDsPrimeLeague(*(u16 *)D_82919C14, D_82919C14->unk_02) != 0) {
+        // PORT: Diaulos DS: the Prime Cup's leagues are kept beside the save too, never in it
+        DiaulosDsPrimeWon(D_82919C14->unk_02, D_82919C14->unk_06 != 0);
         Audio_PlayMusic(0x46);
         return;
     }

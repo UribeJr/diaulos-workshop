@@ -967,6 +967,7 @@ final class Duel implements BattleAdvice.Battle {
     @Override public double attack(int option) {
         if (option < 0) return 0; // Struggle
         int[] m = at.own[at.active].f.moves[option];
+        if (at.own[at.active].status == FROZEN && m[EFFECT] != FLAME_WHEEL && m[EFFECT] != SACRED_FIRE) return Double.NaN;
         if (!attacks(m) && !(m[EFFECT] == SLEEP_TALK && at.own[at.active].status == ASLEEP)) return Double.NaN;
         prepare(0);
         return worth(sides[0][out[0]], sides[1][out[1]], m);

@@ -18,6 +18,7 @@ final class BattleAdvice {
         int[] options;
         double[] values;                   // about how often each one wins
         int best, move;                    // places in options: the advice, and the best one below `firstSwitch`; -1 none
+        boolean idle;                      // no move makes a difference, and the best one does nothing either
     }
 
     private static final int[] GAMES = { 100, 500, 2000 };    // of each option, in rounds
@@ -84,6 +85,17 @@ final class BattleAdvice {
                 r.move = i;
             }
         }
+        // All moves the same: mostly a battle that is won or lost whatever is chosen. An attack that does it is still the
+        // advice then, unless there is none (frozen, or only moves that do no damage).
+        int moves = 0;
+        boolean same = true;
+        for (int i = 0, first = -1; i < n; i++) {
+            if (options[i] >= firstSwitch) continue;
+            if (first < 0) first = i;
+            same &= r.values[i] == r.values[first];
+            moves++;
+        }
+        r.idle = moves > 1 && same && attack < 0;
         r.best = r.move < 0 || change >= 0 && r.values[change] > r.values[r.move] + SWITCH_BY ? change : r.move;
         return r;
     }

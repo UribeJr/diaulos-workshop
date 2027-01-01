@@ -241,7 +241,8 @@ static void BuildList(void) {
     for (i = 1; i <= 4; i++) {
         AddTable(archive, MODE_POKE_CUP, i, BattleSetup_GetTrainerSetForRoom(MODE_POKE_CUP, i, sRound2));
     }
-    AddTable(archive, MODE_PRIME_CUP, 1, BattleSetup_GetTrainerSetForRoom(MODE_PRIME_CUP, 1, sRound2));
+    // (room 0 as the game has it: 1-4 are Diaulos DS's leagues)
+    AddTable(archive, MODE_PRIME_CUP, 0, BattleSetup_GetTrainerSetForRoom(MODE_PRIME_CUP, 0, sRound2));
     for (i = 1; i <= 4; i++) {
         AddTable(archive, MODE_CHALLENGE_CUP, i, BattleSetup_GetTrainerSetForRoom(MODE_CHALLENGE_CUP, i, sRound2));
     }

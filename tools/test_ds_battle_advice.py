@@ -136,6 +136,14 @@ final class BattleAdviceTest {
         b = mon(2, PSYCHIC, 33, COUNTER, COAT);
         is("the stronger attack when it hardly matters", at(team(a, mon(3, NORMAL, 100, SLAM)), b), 1);
 
+        // Every move wins just as surely: one of them, not silence (Mewtwo against Yanma in the Prime Cup)
+        b = mon(2, FIRE, 50, WEAK); b.hp = 1;
+        is("all the same", at(team(mon(1, WATER, 120, SLAM, SURF)), b), 0, 1);
+        check("all the same is advice too", advice.values[0] == advice.values[1] && !advice.idle);
+        a = mon(1, NORMAL, 100, SLAM, SURF); a.status = Duel.FROZEN;
+        find(at(team(a), mon(2, NORMAL, 90, SLAM)));
+        check("frozen: no move makes a difference", advice.idle);
+
         b = mon(2, NORMAL, 90, HYPER); b.recharging = true;
         is("a free turn", at(team(mon(1, NORMAL, 100, SLAM, SPORE)), b), 0, 1);
 

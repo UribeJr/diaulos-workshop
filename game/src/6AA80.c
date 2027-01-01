@@ -8,6 +8,7 @@
 #include "517E0.h"
 #include "3E40.h"
 #include "4CC20.h"
+#include "ds/prime_cup.h" // PORT: Diaulos DS: the Prime Cup with four leagues
 
 
 // PORT: main_pool_push_state is declared in main_pool.h
@@ -388,6 +389,7 @@ s32 BattleSetup_GetRulesForRoom(u16 code, s32 arg1, s32 arg2) {
 s32 BattleSetup_GetTrainerSetForRoom(u16 arg0, s32 arg1, s32 arg2) {
  u16 high; s32 value; s32 low; s32 result; u16 *home=&arg0;
  { s32 cup = Port_GlcCup_TableId(arg0, arg1, arg2); if (cup >= 0) return cup; } // PORT: the castle's Cup format (glc_cups.c)
+ { s32 league = DiaulosDsPrimeTableId(arg0, arg1, arg2); if (league >= 0) return league; } // PORT: Diaulos DS
  /* arg0's address is taken only to reproduce the 0(sp) store IDO emits in the prologue;
     no statement reads through home. Same declaration shape as BattleSetup_GetModeNameTextId. */
  high=arg0;

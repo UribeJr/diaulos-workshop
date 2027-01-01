@@ -1,6 +1,7 @@
 #include "global.h"
 #include "fragment19.h"
 #include "enhancements/enhancements.h"
+#include "ds/prime_cup.h" // PORT: Diaulos DS: the Prime Cup with four leagues
 
 // Prototypes of functions defined in other files (from their definitions; tools/add_prototypes.py)
 u8 StageContext_GetFadeMode(void);
@@ -1016,6 +1017,12 @@ s32 CupSelect_DescWindowFrameNodeCallback(s32 arg0, UiNode *arg1) {
     return 0;
 }
 
+#define PRIME_ROW 2
+// PORT: Diaulos DS: with its four leagues the Prime Cup opens the ball classes like the Poke Cup, with its own progress
+static s32 CupSelect_MaxDivisions(s32 cup) {
+    return cup == PRIME_ROW && DiaulosDsPrimeCupOn() ? 4 : sCupEntries[cup].maxDivisions;
+}
+
 /* Computes the number of unlocked divisions (1..max) per cup from sStadiumSaveRecord clear bitmasks. */
 void CupSelect_CalcUnlockedDivisions(CupSelectState *arg0) {
     s32 i;
@@ -1032,7 +1039,7 @@ void CupSelect_CalcUnlockedDivisions(CupSelectState *arg0) {
                 flags = sStadiumSaveRecord.unk_07;
                 break;
             case 2:
-                flags = sStadiumSaveRecord.unk_09;
+                flags = DiaulosDsPrimeCupOn() ? DiaulosDsPrimeCleared(*(s16 *)sCupSelectParams) : sStadiumSaveRecord.unk_09; // PORT
                 break;
             case 3:
                 flags = sStadiumSaveRecord.unk_08;
@@ -1042,8 +1049,8 @@ void CupSelect_CalcUnlockedDivisions(CupSelectState *arg0) {
         for (j = 0; j < 4; j++) {
             if (flags & (1 << j)) {
                 arg0->unlockedDivisions[i] = j + 2;
-                if (sCupEntries[i].maxDivisions < arg0->unlockedDivisions[i]) {
-                    arg0->unlockedDivisions[i] = sCupEntries[i].maxDivisions;
+                if (CupSelect_MaxDivisions(i) < arg0->unlockedDivisions[i]) { // PORT
+                    arg0->unlockedDivisions[i] = CupSelect_MaxDivisions(i);
                 }
             }
         }
@@ -1066,6 +1073,9 @@ void CupSelect_LoadClearedCupMasks(CupSelectState *arg0) {
                 break;
             case 2:
                 value = sStadiumSaveRecord.unk_09;
+                if (DiaulosDsPrimeCupOn()) { // PORT: one badge: all four leagues won
+                    value = DiaulosDsPrimeCleared(*(s16 *)sCupSelectParams) == 0xF;
+                }
                 break;
             case 3:
                 value = sStadiumSaveRecord.unk_08;
@@ -1591,12 +1601,13 @@ s32 CupSelect_StepStateMachine(s32 arg0, s32 arg1) {
             timer->confirmedDivision = -1;
             if (timer->confirmedCup >= 0) {
                 entry = &sCupEntries[timer->confirmedCup];
-                if (entry->maxDivisions >= 2) {
+                if (CupSelect_MaxDivisions(timer->confirmedCup) >= 2) { // PORT
                     timer->cursorDivision = timer->unlockedDivisions[timer->confirmedCup] - 1;
                     func_81700B8C(2, (const char *)Text_GetString(timer->nameArchive[timer->confirmedCup], timer->nameEntry[timer->confirmedCup]));
                     func_81700C0C(2);
                     result = 3;
-                    CupSelect_ConfigureBanners(entry->cupId, timer->unlockedDivisions[timer->confirmedCup]);
+                    // PORT: the Prime Cup's leagues have the Poke Cup's banners
+                    CupSelect_ConfigureBanners(timer->confirmedCup == PRIME_ROW ? 1 : entry->cupId, timer->unlockedDivisions[timer->confirmedCup]);
                     CupSelect_StartBannersSlideIn();
                     CupSelect_StartCupLabelSlideOut();
                     timer->flags &= 0xFFFE;

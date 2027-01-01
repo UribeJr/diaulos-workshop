@@ -18,6 +18,7 @@ Launcher home screen, **Diaulos DS**.
 | Battle advice | `gDS.BattleAdvice` | off |
 | Pokédex and type chart | `gDS.Dex` | on |
 | All rental Pokémon | upstream's `gEnhancements.UberRentals` | off |
+| Prime Cup with four leagues | `gDS.PrimeCup` | off |
 | Switch after KO | `gDS.KoSwitch` | off |
 | Next opponent | `gDS.KoNext` | off |
 | Team helper | `gDS.Team` | off |
@@ -80,6 +81,14 @@ Measured with the real trainers of the Little, Poké and Prime Cup and the castl
 
 In battles of one player against the computer. The question is the game's own command bar: A stays in, B opens the party, L returns. The match timers wait. The computer's Pokémon comes in first, then yours. The advice needs **Next opponent** and **Team helper** and is only a hint. Recorded battles hold the switch, but upstream's builds cannot replay such a recording correctly. The code is in `src/port/ds/ko.c` and `ko_notice.cpp`.
 
+## Prime Cup with four leagues
+
+With the switch on, the Prime Cup opens the ball classes like the Poké Cup: Poké, Great, Ultra and Master Ball, each with eight trainers of this app at level 100. The rules stay the Prime Cup's. Winning a league opens the next one, separately for both rounds. In round 2 the teams return with higher stats, and the last trainer brings three other legendary Pokémon.
+
+The trainers use the game's classes, pictures and battle lines; their names and greetings are in `translation/port.csv`. Every move is one the Pokémon can learn in the game. Team suggestion, team helper and battle advice read the new teams like the game's.
+
+The leagues won are kept in `<save>.primecup` beside the save, which is never touched. So they do not count as the game's own Prime Cup, which the Rival asks for: that one is there with the switch off. With the switch on, the badge on the cup list stands for all four leagues. A cup that was suspended goes on as it was begun, whatever the switch says.
+
 ## Diagnostics
 
 The Tools tab and the launcher's **Files & help** export the same report. Slowdowns, sound faults and crashes are kept in `ds-events.log` in the app's files, two files of at most 32 KiB. `adb logcat -s diaulos` shows the game's messages.
@@ -111,11 +120,11 @@ The game's rental tables were read from the USA ROM. The numbers are the Pokémo
 
 Our code is kept in its own files, so upstream merges stay small:
 
-- `src/port/ds/`: `battle.c` (the game's state, commands), `catalog.c` (Pokédex data), `team_entry.c` and `team_link.cpp` (Team building), `rated.h` (a Pokémon for the battle calculation), `panel.cpp` (settings, JNI), `services.cpp` (release check, Recompa), `tools.cpp` (Tools tab, event log), `launcher_page.inl` (launcher page)
+- `src/port/ds/`: `battle.c` (the game's state, commands), `catalog.c` (Pokédex data), `team_entry.c` and `team_link.cpp` (Team building), `prime_cup.c` (Prime Cup with four leagues), `rated.h` (a Pokémon for the battle calculation), `panel.cpp` (settings, JNI), `services.cpp` (release check, Recompa), `tools.cpp` (Tools tab, event log), `launcher_page.inl` (launcher page)
 - `android/app/src/main/java/io/github/exusxt/diaulosds/`: the lower screen
 - `cmake/DiaulosDS.cmake` (also changes copies of two Fast3D files in the build tree: texture memory and timing), `recompa.json`, `build.sh`, `.github/workflows/diaulos-ds-release.yml`
 
-The hooks in upstream files are found with `grep -rn "DiaulosDs\|ds/panel.h\|DiaulosDS" src game CMakeLists.txt`.
+The hooks in upstream files are found with `grep -rn "DiaulosDs\|ds/panel.h\|ds/prime_cup.h\|DiaulosDS" src game CMakeLists.txt`.
 
 After an upstream merge, update `diaulosBaseVersion` and `diaulosBaseCommit` in `android/gradle.properties`.
 

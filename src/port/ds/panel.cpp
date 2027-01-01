@@ -18,6 +18,7 @@
 #include <nlohmann/json.hpp>
 
 #include "rated.h"
+#include "ds/prime_cup.h"
 
 extern "C" int32_t RomTable_GetArchiveAddress(int32_t archive);
 
@@ -29,7 +30,7 @@ std::atomic<bool> attached{ false }; // the presentation is on the second displa
 std::atomic<int> panelOn{ -1 };      // gDS.Panel, -1 before the settings were read
 std::atomic<bool> oled{ false };
 std::atomic<int> options{ 0 };
-std::atomic<bool> koSwitch{ false }, koNext{ false };
+std::atomic<bool> koSwitch{ false }, koNext{ false }, primeCup{ false };
 std::atomic<int> cry{ 0 };             // the species to hear
 std::atomic<int64_t> cryUntil{ 0 };
 
@@ -112,6 +113,7 @@ void DiaulosDsReadSettings(void) {
         options = options | DS_ADVICE | (CVarGetInteger("gDS.Create", 0) ? DS_CREATE : 0);
     }
     koSwitch = CVarGetInteger("gDS.KoSwitch", 0) != 0;
+    primeCup = CVarGetInteger("gDS.PrimeCup", 0) != 0;
     koNext = CVarGetInteger("gDS.KoNext", 0) != 0;
     panelOn = CVarGetInteger("gDS.Panel", 1) != 0;
 }
@@ -122,6 +124,7 @@ int DiaulosDsTeamOn(void) { return (options & DS_BUILD) != 0; }
 int DiaulosDsBattleAdviceOn(void) { return (options & DS_BATTLE) != 0; }
 int DiaulosDsAdviceOn(void) { return (options & DS_ADVICE) != 0; }
 int DiaulosDsCreateOn(void) { return (options & DS_CREATE) != 0; }
+int DiaulosDsPrimeCupOn(void) { return primeCup; }
 int DiaulosDsKoSwitchOn(void) { return koSwitch; }
 int DiaulosDsKoNextOn(void) { return koSwitch && koNext; }
 

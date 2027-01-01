@@ -28,6 +28,7 @@
 #include <hippodrome/speed_estimate.h>
 #include <hippodrome/trainer_memory.h>
 #include <hippodrome/window_anim.h>
+#include "ds/prime_cup.h"
 
 #define MS_BTN_A 0x8000
 #define MS_BTN_B 0x4000
@@ -55,7 +56,8 @@
 // records from +4, in the order they are met (D_8009DF70 unk_12). A record's byte 3 is its text group: text table
 // 0x4C + group holds its lines, the first of them its picture (as the castle's trainer list reads it, fragment21).
 // Each set is read once.
-#define TRAINER_SETS (72 + 10) // the archive's 72, then the castle Cup format's 5 cups x 2 rounds (glc_cups.c)
+// the archive's 72, the castle Cup format's 5 cups x 2 rounds (glc_cups.c), then the Prime Cup's leagues (prime_cup.c)
+#define TRAINER_SETS (DS_PRIME_FIRST_TABLE + DS_PRIME_TABLES)
 #define TRAINER_RECORD 0x98
 #define TRAINER_TEXT_GROUP 3
 #define TEXT_TRAINER_LINES 0x4C

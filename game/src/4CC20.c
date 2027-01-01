@@ -10,6 +10,7 @@
 #include "port_endian.h" // PORT: Port_Swap16
 #include "enhancements/enhancements.h" // PORT: extra Gym Leader Castle trainers
 #include "enhancements/gags.h" // PORT: the gags (joke enhancements, off by default)
+#include "ds/prime_cup.h" // PORT: Diaulos DS: the Prime Cup with four leagues
 
 // Prototypes of functions defined in other files (from their definitions; tools/add_prototypes.py)
 u16 Color_AdjustRGB5551(); // parameters of a type this file does not declare
@@ -349,6 +350,9 @@ void* Text_LookupString(void* destination, s32 capacity, s32 archiveId, s32 entr
     u8 *table;
     u8* text;
     const char* extra = Port_GlcExtra_Text(archiveId, entryId); // PORT: extra Gym Leader Castle trainers (glc_extra_trainers.c)
+    if (extra == NULL) {
+        extra = DiaulosDsPrimeText(archiveId, entryId); // PORT: Diaulos DS
+    }
     if (extra != NULL) {
         if (destination == NULL) {
             return (void*)extra;

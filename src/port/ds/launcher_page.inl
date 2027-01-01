@@ -228,6 +228,9 @@
             Tr("Mewtwo, Mew, Lugia, Ho-Oh and Celebi can be rented wherever the rules allow them. The game already rents "
                "out all others. The same switch as Uber rentals."));
         if (c >= 0) Port_Enh_SetUberRentalsEnabled(c == 0);
+        row(Tr("Prime Cup with four leagues"), "gDS.PrimeCup", false,
+            Tr("The Prime Cup gets the Poké, Great, Ultra and Master Ball, each with eight new trainers. Its progress is kept "
+               "apart from the save; the Rival still asks for the game's own Prime Cup, which is there with this off."));
         row(Tr("Switch after KO"), "gDS.KoSwitch", false,
             Tr("When the computer has to replace a fainted Pokémon, you may switch first: BATTLE stays in, POKéMON opens "
                "your team. The match timers wait."));

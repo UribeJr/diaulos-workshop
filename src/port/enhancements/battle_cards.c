@@ -39,6 +39,7 @@
 #include <hippodrome/speed_estimate.h>
 #include <hippodrome/summary_card.h>
 #include <hippodrome/trainer_memory.h>
+#include "ds/prime_cup.h"
 
 // Team block (sBattleTeams[side]) bytes
 #define TEAM_PARTY_COUNT 7
@@ -157,7 +158,7 @@ s32 PortEnh_TmKey(hu_tm_key* key, s32 trainer) {
     switch (family) {
         case MODE_FAMILY_CUP:
             if (variant > 3 || variant == CUP_CHALLENGE) return 0;
-            division = (variant == CUP_POKE) ? ctx->unk_02 : 0;
+            division = (variant == CUP_POKE) ? ctx->unk_02 : DiaulosDsPrimeLeague(ctx->unk_00, ctx->unk_02);
             break;
         case MODE_FAMILY_CASTLE:
             division = ctx->unk_02;

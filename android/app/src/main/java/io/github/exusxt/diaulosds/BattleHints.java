@@ -149,18 +149,8 @@ final class BattleHints {
         return k < moves ? k : -1;
     }
 
-    // The place of the best move, -1 for none or when it makes no difference (frozen)
-    int move() {
-        if (advice == null || advice.move < 0) return -1;
-        double low = 1, high = 0;
-        int moves = 0;
-        for (int i = 0; i < advice.options.length && advice.options[i] < Duel.SWITCH; i++) {
-            low = Math.min(low, advice.values[i]);
-            high = Math.max(high, advice.values[i]);
-            moves++;
-        }
-        return moves > 1 && low == high ? -1 : advice.options[advice.move];
-    }
+    // The place of the best move, -1 for none or when no move makes a difference (frozen)
+    int move() { return advice == null || advice.move < 0 || advice.idle ? -1 : advice.options[advice.move]; }
 
     // The team row to send in, -1 when staying is better
     int change() { return advice == null || advice.best < 0 || advice.options[advice.best] < Duel.SWITCH ? -1 : advice.options[advice.best] - Duel.SWITCH; }

@@ -27,6 +27,7 @@
 #include "enhancements/rental_table.h"
 #include "hippodrome/rental_nav.h"
 #include "rules/port_rules.h"
+#include "ds/prime_cup.h"
 
 extern s32 func_81304444(Fragment14PartyPanel* party, PartyPanelEntry* entry, s32 item);
 extern s32 func_8130456C(Fragment14PartyPanel* party, PartyPanelEntry* entry);
@@ -193,7 +194,7 @@ static void LoadTitle(const unk_D_8009DF70_24* data) {
     const s32 family = data->unk_950 & 0xFF00;
     s32 id = -1;
     Text(sPool.title, rules->unk_3E >= 0 ? (const char*)Text_GetString(TEXT_RULES, rules->unk_3E) : rules->name);
-    if (family == FAMILY_CUP ? (data->unk_950 & 0xFF) == CUP_POKE
+    if (family == FAMILY_CUP ? (data->unk_950 & 0xFF) == CUP_POKE || DiaulosDsPrimeLeague(data->unk_950, data->unk_952) != 0
                              : family == FAMILY_CASTLE && Port_GlcCup_TableId(data->unk_950, data->unk_952, 0) < 0) {
         id = BattleSetup_GetRoomNameTextId(data->unk_952);
     }
