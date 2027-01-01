@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstring>
 #include <mutex>
 #include <string>
 
@@ -142,7 +143,7 @@ extern "C" JNIEXPORT void JNICALL TEAM_JNI(send)(JNIEnv* env, jclass, jint from,
 int DiaulosDsTakeWorkshop(int values[WS_SLOTS][WS_FIELDS]) {
     std::lock_guard<std::mutex> guard(lock);
     if (!workshopPending) return 0;
-    std::copy(workshop.begin(), workshop.end(), &values[0][0]);
+    std::memcpy(values, workshop.data(), sizeof(int)*WS_SLOTS*WS_FIELDS);
     workshopPending = false;
     return 1;
 }

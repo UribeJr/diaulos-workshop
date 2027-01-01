@@ -1,8 +1,6 @@
 name: Workshop Android
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -23,11 +21,30 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;3.31.6'
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
-      - name: Build standalone test APK
+      - name: Build standalone APK
         working-directory: android
-        run: ./gradlew --no-daemon -PlocalDebugSigning assembleRelease
+        run: ./gradlew --no-daemon --max-workers=4 assembleRelease
+      - name: Sign and verify Workshop APK
+        env:
+          KEYSTORE: ${{ secrets.WORKSHOP_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.WORKSHOP_KEYSTORE_PASSWORD }}
+          CERT: ${{ secrets.WORKSHOP_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/workshop.p12"
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p apk
+          "$tools/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias diaulos-workshop --ks-pass env:PASSWORD --v4-signing-enabled false --out apk/Diaulos-Workshop.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --verbose --print-certs apk/Diaulos-Workshop.apk | tee "$RUNNER_TEMP/verify.txt"
+          grep -Fi "Signer #1 certificate SHA-256 digest: $CERT" "$RUNNER_TEMP/verify.txt"
+          "$tools/zipalign" -c -P 16 4 apk/Diaulos-Workshop.apk
+          "$tools/aapt" dump badging apk/Diaulos-Workshop.apk | grep "package: name='io.github.uribejr.diaulosworkshop'"
+          rm -f "$key"
       - uses: actions/upload-artifact@v4
         with:
-          name: Diaulos-Workshop-test-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          name: Diaulos-Workshop-APK
+          path: apk/Diaulos-Workshop.apk
           if-no-files-found: error
