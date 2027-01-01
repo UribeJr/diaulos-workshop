@@ -1,5 +1,7 @@
 # <img src="docs/assets/mark.svg" width="40" height="40" alt="" align="absmiddle"> Diaulos DS for Android
 
+<a href="https://recompa.app/port/diaulos-ds/"><img src="https://recompa.app/badge-en.svg" alt="Diaulos DS on Recompa" width="116" height="36"></a>
+
 [Project website](https://exusxt.github.io/diaulos-ds/) · [Gameplay video](https://youtu.be/Xv6EqDzQoeU)
 
 Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/diaulos), a native port of the sequel to an N64 game, for dual-screen handhelds such as the AYN Thor. Use the lower screen for battle controls, the Pokédex and the type chart, or play on one screen with the panel disabled. Its sister project for the first game is [Stadion DS](https://github.com/exusxt/stadion-ds).
@@ -27,6 +29,8 @@ Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/di
 Other dual-screen devices with Android 10 or newer may work too. Tried one? Please [open an issue](https://github.com/exusxt/diaulos-ds/issues/new/choose) with your device, whether the lower screen and touch work, and how it runs. If something goes wrong, attach the report from **Files & help → Export diagnostics**. Please don't upload any ROMs.
 
 ## Download v0.1.6
+
+Get Diaulos DS through [Recompa](https://recompa.app/port/diaulos-ds/), or use the signed APK below.
 
 | Download | Use |
 | --- | --- |
