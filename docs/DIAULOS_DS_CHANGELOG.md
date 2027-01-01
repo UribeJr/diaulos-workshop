@@ -10,6 +10,10 @@
 - Prime Cup with four leagues: Poké, Great, Ultra and Master Ball, each with eight new trainers and two rounds, in all eight languages. Team suggestion, team helper and battle advice know the new teams. Progress is kept apart from the save, and the game's own Prime Cup stays as it is. A switch on the **Diaulos DS** page, off by default.
 - Battle advice: the ★ no longer stays away when every move wins just as surely, for example with a very strong Pokémon against a weak one. It marks an attack that does it then.
 
+### Known issue
+
+- In the Gym Leader Castle, the floor pattern can end at a straight edge when the camera is low. This only affects the picture, not the battle. The same happens in the unmodified Diaulos. We are looking for a fix.
+
 ## 0.1.7
 
 - Battle advice: while you choose in a battle against the computer, ★ on the lower screen marks the move that helps most right now, or the Pokémon to switch to when that is clearly better, also after one of yours fainted. It plays the rest of the battle many times from the current HP, status, PP, stat changes, weather and field. A switch on the **Diaulos DS** page, off by default.
