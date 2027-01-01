@@ -1,60 +1,115 @@
 # <img src="docs/assets/mark.svg" width="40" height="40" alt="" align="absmiddle"> Diaulos DS for Android
 
-Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/diaulos) for dual-screen handhelds such as the AYN Thor. Use the lower screen for battle controls, the Pokédex and the type chart, or play on one screen with the panel disabled.
+[Project website](https://exusxt.github.io/diaulos-ds/)
 
-**[Download the latest APK](https://github.com/exusxt/diaulos-ds/releases/latest)** for Android 10 or newer (ARM64). You need your own ROM. Its sister project for the first game is [Stadion DS](https://github.com/exusxt/stadion-ds).
+Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/diaulos), a native port of the sequel to an N64 game, for dual-screen handhelds such as the AYN Thor. Use the lower screen for battle controls, the Pokédex and the type chart, or play on one screen with the panel disabled. Its sister project for the first game is [Stadion DS](https://github.com/exusxt/stadion-ds).
 
-> [!NOTE]
-> **Playing on a single screen?** We recommend [the original Diaulos project](https://github.com/team-hippodrome/diaulos). Diaulos DS is designed for dual-screen handhelds.
+> [!IMPORTANT]
+> **Playing on a single screen?** We recommend [the original Diaulos project](https://github.com/team-hippodrome/diaulos). Diaulos DS is designed for dual-screen handhelds such as the AYN Thor.
 
-[Android guide](docs/DIAULOS_DS.md) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md)
+### Dual-screen devices
+
+| Device | Android | Status |
+| --- | --- | --- |
+| AYN Thor | 13 | Tested |
+| Retroid Pocket Duo | 16 | Not tested yet |
+| Retroid Pocket Duo Lite Plus | 16 | Not tested yet |
+| Retroid Pocket Duo Lite | 15 | Not tested yet |
+| AYANEO Pocket DS | 13 | Not tested yet |
+| Anbernic RG DDS | 16 | Not tested yet |
+| Anbernic RG DS | 14 | Not tested yet |
+| ONEXSUGAR Sugar 1 | n/a | Not tested yet |
+
+Other dual-screen devices with Android 10 or newer may work too. Tried one? Please [open an issue](https://github.com/exusxt/diaulos-ds/issues/new/choose) with your device, whether the lower screen and touch work, and how it runs. If something goes wrong, attach the report from **Files & help → Export diagnostics**. Please don't upload any ROMs.
+
+## Download v0.1.5
+
+| Download | Use |
+| --- | --- |
+| [Signed Android APK](https://github.com/exusxt/diaulos-ds/releases/download/v0.1.5/Diaulos-DS-v0.1.5_Diaulos-v0.0.1-438fe68.apk) | Install on Android 10 or newer (ARM64). |
+
+[Release notes](https://github.com/exusxt/diaulos-ds/releases/tag/v0.1.5) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md) · [Android guide](docs/DIAULOS_DS.md)
+
+1. Install the APK and open Diaulos DS.
+2. Import your own 64 MiB big-endian `.z64` ROM of the US or the European English release. The checksums are in the [upstream section](#upstream-diaulos). ROMs in other languages can be added for their texts, but one of these two is always required. No ROMs are included.
+3. Open the launcher's **Diaulos DS** page to choose what the lower screen shows, then start the game.
+
+The separate application ID `io.github.exusxt.diaulosds` lets you keep upstream Diaulos installed. The two apps have separate saves, settings and imported files.
+
+**Updating Diaulos DS?** Install the signed APK over your existing copy to keep your saves and settings.
+
+## What’s new in v0.1.5
+
+This is the first release.
+
+- **Touch battle controls.** Choose moves with one tap, send in another Pokémon with two, and pick the battle order. The controller keeps working at all times.
+- **Pokédex and type chart.** All 251 Pokémon with search, favorites, base stats, weaknesses, cries and a comparison.
+- **Team helper.** Before a battle against the computer, see whom each of your Pokémon is strong or weak against. ★ suggests three, and **★1** marks the one to begin with.
+- **Team building and suggestions.** Pick your six by touch, or get a team for the cup, ball and round. Suggestions come from calculated battles with the real moves, stats and items of both sides.
+- **Created Pokémon.** Let Diaulos DS add much stronger Pokémon than the rentals, with good moves they can learn, the highest regular stats and an item each. The cup's rules still apply, and your Game Boy save is never changed.
 
 | Battle controls | Team helper |
 | --- | --- |
 | ![Preview of the lower screen in battle with the team and four moves](docs/assets/preview/battle.png) | ![Preview of the team helper with both teams and three suggested Pokémon](docs/assets/preview/team-helper.png) |
 
-| Team suggestion | Team building |
-| --- | --- |
-| ![Preview of a suggested team for the Poké Cup, Master Ball](docs/assets/preview/team-suggestion.png) | ![Preview of picking six Pokémon by touch](docs/assets/preview/team-building.png) |
+| Pick your six | Get a suggested team | Or let Diaulos DS create them |
+| --- | --- | --- |
+| ![Preview of picking six Pokémon by touch](docs/assets/preview/team-building.png) | ![Preview of a suggested team for the Poké Cup, Master Ball](docs/assets/preview/team-suggestion.png) | ![Preview of a suggested team of created Pokémon for the Prime Cup, Round 2](docs/assets/preview/created-pokemon.png) |
+
+*Previews with sample data, with the panel in German or English.*
+
+[See the lower screen on the project website](https://exusxt.github.io/diaulos-ds/#preview). See the [team building guide](docs/DIAULOS_DS.md#team-building) for how teams are rated. A suggestion is a hint, no promise.
+
+## Lower screen options
+
+Open **Diaulos DS** on the launcher's home screen. Every option has its own switch. [Explore the options on the project website](https://exusxt.github.io/diaulos-ds/#plus).
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| **Lower screen** | On | Shows your team, its moves and the opponent on the second screen and takes touches there. |
+| **OLED black** | Off | A black background for the lower screen, with outlined cards. |
+| **Opponent info** | On | The opponent's name, level, types, HP bar and status. |
+| **Animated HP bars** | On | HP bars run to their new value instead of jumping. |
+| **Move details** | On | Hold a move to read its type, power, accuracy and description. Letting go closes the page without using the move. |
+| **Effectiveness** | Off | Shows how well each damaging move works against the opponent under the current battle rules. |
+| **Stat changes** | On | Shows raised and lowered stats of both sides, as they are when you choose. |
+| **Pokédex and type chart** | On | Adds both tabs to the lower screen. |
+| **All rental Pokémon** | Off | Adds Mewtwo, Mew, Lugia, Ho-Oh and Celebi to the rentals wherever the rules allow them. The same switch as upstream's Uber rentals. |
+| **Switch after KO** | Off | When the computer has to replace a fainted Pokémon, you may switch first. Press **A** to stay in or **B** to open your team. The match timers wait. |
+| **Next opponent** | Off | Names the computer's next Pokémon before you choose. Needs **Switch after KO**. With **Team helper** on, the lower screen also suggests whether to switch. |
+| **Team helper** | Off | Compares both teams on the battle order screen and suggests three. Tap an opponent for its weaknesses. |
+| **Team building** | Off | Pick your six by touch while you enter or register a team, from the rentals and your own Pokémon. |
+| **Team suggestion** | Off | Suggests six for the Little, Poké and Prime Cup, the Gym Leader Castle and the Rival. Needs **Team building**. |
+| **Created Pokémon** | Off | Adds created Pokémon to the list and the suggestion. Needs **Team suggestion**. |
+| **Tools tab** | Off | Volumes, sound delay, frame rate, memory and the diagnostics report on the lower screen. |
+| **Automatic update check** | Off | Asks GitHub for a newer release when the launcher opens, at most once a day. Nothing is installed by itself. |
+
+The panel follows the game's text language, in eight languages.
+
+## Pokédex and type chart
+
+Once the game has started, both tabs appear on the lower screen. **The game and battle timers keep running while you browse.**
 
 | Pokédex | Type chart |
 | --- | --- |
 | ![Preview of a Pokédex entry with base stats and weaknesses](docs/assets/preview/pokedex.png) | ![Preview of the type chart](docs/assets/preview/types.png) |
 
-| Created Pokémon |
-| --- |
-| ![Preview of a suggested team of created Pokémon for the Prime Cup, Round 2](docs/assets/preview/created-pokemon.png) |
+- **Search.** Tap the search field, enter part of a name or a number, then tap **Results**. Tap **×** to clear the search.
+- **Favorites.** Tap **☆** on an entry to save it. Tap the star beside the search field to show only favorites, and tap it again to see all.
+- **Cries.** Tap **♪** to hear the cry once. **Auto** plays it for every entry you open.
+- **Compare.** Tap **Compare** on an entry and pick a second Pokémon to see their base stats side by side.
+- **Follow VS.** During a battle, keeps the entry on the active opponent. Tap it again to stop following.
+- **Type chart.** Pick a type, then **Attack** to see how it fares against each defender or **Defense** to check incoming attacks. It has 17 types, 18 when a battle rule adds Fairy.
 
-*Previews with sample data, with the panel in German or English.*
+## Back up and restore your save
 
-## What this fork adds
+On the launcher's **Diaulos DS** page, choose **Back up save** and store the file outside the app. To restore it, choose **Restore save**, pick the file and confirm. The previous file is kept. Game Boy saves are separate.
 
-The settings are on the launcher's **Diaulos DS** page.
+## Release details
 
-- **Touch battle controls.** Choose moves with one tap, send in another Pokémon with two, and pick the battle order. The panel shows HP, status, PP, the opponent and stat changes. The controller keeps working at all times.
-- **Move details.** Hold a move to read its type, power, accuracy and description.
-- **Pokédex and type chart.** All 251 Pokémon with search, favorites, base stats, weaknesses, cries and a comparison.
-- **Team helper** (off by default). Shows whom each of your Pokémon is strong or weak against, suggests three and marks the one to begin with.
-- **Team building** (off by default). Pick your six by touch while you enter or register a team.
-- **Team suggestion** (off by default, needs Team building). Suggests a team for the cup, ball and round, calculated with the real moves, stats and items of both sides.
-- **Created Pokémon** (off by default, needs Team suggestion). Adds much stronger Pokémon than the rentals: good moves they can learn, the highest regular stats and an item each.
-- **Switch after KO** (off by default). When the computer has to replace a fainted Pokémon, you may switch first. It can also name the next opponent and suggest whether to switch.
-- **All rental Pokémon** (off by default). Adds the ones missing from the rental lists wherever the cup's rules allow them.
-- **Extras.** Move effectiveness, OLED black and a Tools tab with volumes, frame rate and diagnostics, all off by default.
-- **Launcher.** Back up and restore the save, check GitHub for updates and take a ROM prepared by Recompa.
-
-See the [Android guide](docs/DIAULOS_DS.md) for every setting.
-
-## Requirements
-
-- Android 10 or newer on ARM64. Only the AYN Thor has been tested.
-- Your own big-endian `.z64` ROM (64 MiB) of the US or the European English release. The checksums are in the [upstream section](#upstream-diaulos). ROMs in other languages can be added for their texts. No ROMs are included.
-
-Diaulos DS installs as `io.github.exusxt.diaulosds` beside the original Diaulos. The two apps have separate saves, settings and imported files.
-
-To update, install the new APK over the old one: saves and settings stay. Back up your save on the launcher's Diaulos DS page first.
-
-To build it yourself, see [Building](docs/DIAULOS_DS.md#building).
+- **Versions.** Diaulos DS v0.1.5 (Android versionCode 6) is based on [Diaulos v0.1.0 plus 17 commits](https://github.com/team-hippodrome/diaulos/compare/v0.1.0...438fe68). The APK filename says v0.0.1 because that is the version number in the upstream source at this commit.
+- **Recompa.** When Recompa opens Diaulos DS with a prepared ROM, the launcher takes it if no working one is set. A ROM you chose is never replaced by itself. The APK includes the Recompa manifest; the separate `recompa.json` is for catalogs.
+- **Building.** To build it yourself, see [Building](docs/DIAULOS_DS.md#building).
 
 ---
 
