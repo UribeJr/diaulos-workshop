@@ -63,15 +63,16 @@ The calculation is in `Duel.java`, the search for a team in `TeamBuilder.java`. 
 
 ## Battle advice
 
-With **Battle advice** on, a gold frame and ★ mark the best choice while you give your order in a battle against the computer: a move, or the Pokémon to switch to. If a switch is better, the best move still has a pale ☆. After one of yours fainted, ★ shows who should follow. It is only a hint. The question after a KO of the opponent stays with the team helper.
+With **Battle advice** on, a gold frame and ★ mark the best choice while you give your order in a battle against the computer: a move, or the Pokémon to switch to. If a switch is better, the best move still has a pale ☆. After one of yours fainted, ★ shows who should follow. If both fainted at once, nobody knows yet whom the opponent sends in, so any it may still have counts. It is only a hint. The question after a KO of the opponent stays with the team helper.
 
-- Every usable move and every possible switch is played to the end up to 2000 times from the battle as it stands. The one that wins most is the advice. Only when two are close, what is left of both teams decides.
+- Every usable move and every possible switch is played to the end up to 2000 times from the battle as it stands. The one that wins most is the advice. Only when two are close, what is left of both teams decides, and how long it takes. Of attacks that are as good as equal, the one that looks strongest by itself is taken.
+- A move that does no damage has to be clearly better than the best attack. Moves that can do nothing now, such as a status move on an opponent that has a status already, and healing above five sixths of the HP are left out while there is another choice.
 - HP, status, PP, stat changes, items, weather, Substitute, screens, Spikes, Perish Song, Future Sight, Encore, Disable and holds count. A switch gives the opponent a free turn, which counts too, and it has to be clearly better, so the advice does not go back and forth.
 - As for the team suggestion, the opponent's moves and stats go into the calculation but are never shown. Which Pokémon it has brought, what it chooses this turn and how long sleep, confusion, Disable or Encore last are not used.
 - The calculation is simplified. The opponent does not switch by itself. Metronome, Mirror Move, Mimic, Sketch, Conversion, Spite, Foresight, Mean Look, Bide, Beat Up and Mist count as doing nothing, so they are hardly ever recommended. Changed battle rules count only where they change the types or a hold.
 - There is no advice while your Pokémon is locked into a move, in Metronome Mode and between two players.
 
-Measured with the real trainers of the Little, Poké and Prime Cup and the castle against random rental teams, three against three, in the same simplified model, so as a comparison and not as a promise for the game: always the strongest move won 40 % of 1384 battles, the move that looks best in itself 41 %, the advice 55 %. It switched in about one of 20 turns. Against an opponent that always uses its strongest move it was 43, 47 and 57 %, against one that also switches 39, 41 and 55 %.
+Measured with the real trainers of the Little, Poké and Prime Cup and the castle against random rental teams, three against three, in the same simplified model, so as a comparison and not as a promise for the game: always the strongest move won 40 % of 692 battles, the move that looks best in itself 42 %, the advice 55 %. It switched in about one of 19 turns. Against an opponent that always uses its strongest move it was 44, 48 and 57 %, against one that also switches 40, 41 and 55 %.
 
 `BattleAdvice.java` compares the options and knows nothing about the game's rules. Those are in `Duel.java`. `BattleHints.java` reads what `Fight()` in `src/port/ds/battle.c` fills. Tested by `tools/test_ds_battle_advice.py`.
 

@@ -23,7 +23,9 @@ final class BattleAdviceTest {
         QUICK = move(98, NORMAL, 40, 255, 0x67), SPORE = move(147, GRASS, 0, 255, 0x01), BOOM = move(153, NORMAL, 250, 255, 0x07),
         DREAM = move(138, PSYCHIC, 100, 255, 0x08), RECOVER = move(105, NORMAL, 0, 255, 0x20), EDGE = move(38, NORMAL, 120, 255, 0x30),
         WEAK = move(33, NORMAL, 35, 242, 0), WAVE = move(86, ELECTRIC, 0, 255, 0x43), DIG = move(91, GROUND, 60, 255, 0x9B),
-        TALK = move(214, NORMAL, 0, 255, 0x61), SUBSTITUTE = move(164, NORMAL, 0, 255, 0x4F);
+        TALK = move(214, NORMAL, 0, 255, 0x61), SUBSTITUTE = move(164, NORMAL, 0, 255, 0x4F),
+        DANCE = move(14, NORMAL, 0, 255, 0x32), MIND = move(94, PSYCHIC, 90, 255, 0), ICE = move(58, WATER, 95, 255, 0),
+        COUNTER = move(68, NORMAL, 1, 255, 0x59), COAT = move(243, PSYCHIC, 1, 255, 0x90);
 
     static Duel.Now mon(int species, int type, int speed, int[]... moves) {
         Duel.Now n = new Duel.Now();
@@ -69,7 +71,7 @@ final class BattleAdviceTest {
         for (int[] row : dex.chart) Arrays.fill(row, 10);
         int[][] rows = { { FIRE, WATER, 5 }, { WATER, FIRE, 20 }, { FIRE, GRASS, 20 }, { GRASS, WATER, 20 }, { WATER, GRASS, 5 }, { GRASS, FIRE, 5 },
             { ELECTRIC, WATER, 20 }, { ELECTRIC, GROUND, 0 }, { ELECTRIC, GRASS, 5 }, { GROUND, ELECTRIC, 20 }, { GROUND, FIRE, 20 }, { NORMAL, GHOST, 0 },
-            { FIRE, FIRE, 5 }, { WATER, WATER, 5 }, { GRASS, GRASS, 5 }, { ELECTRIC, ELECTRIC, 5 }, { WATER, GROUND, 20 }, { GRASS, GROUND, 20 } };
+            { FIRE, FIRE, 5 }, { WATER, WATER, 5 }, { GRASS, GRASS, 5 }, { ELECTRIC, ELECTRIC, 5 }, { WATER, GROUND, 20 }, { GRASS, GROUND, 20 }, { PSYCHIC, PSYCHIC, 5 } };
         for (int[] r : rows) dex.chart[r[0]][r[1]] = r[2];
         Duel.Position p;
         Duel.Now a, b, c;
@@ -119,6 +121,21 @@ final class BattleAdviceTest {
         b = mon(2, NORMAL, 90, SLAM); b.hp = 30;
         is("no explosion without need", at(team(mon(1, NORMAL, 100, BOOM, SLAM)), b), 1);
 
+        // As good as won: nothing that only saves a little health or does nothing
+        b = mon(2, NORMAL, 50, WEAK);
+        for (int hp : new int[] { 160, 150, 140, 120 }) {
+            a = mon(1, NORMAL, 120, SLAM, RECOVER); a.hp = hp;
+            is("no healing with " + hp + " of 160 HP", at(team(a, mon(3, NORMAL, 100, SLAM)), b), 0);
+        }
+        b = mon(2, NORMAL, 50, WEAK); b.status = Duel.BURNED;
+        is("no status move on one that has a status", at(team(mon(1, NORMAL, 120, SPORE, WAVE, SLAM)), b), 2);
+        check("not even offered", !offered(0) && !offered(1));
+        a = mon(1, NORMAL, 120, DANCE, SLAM); a.stages[1] = 6;
+        is("no raising beyond the limit", at(team(a), b), 1);
+        a = mon(1, PSYCHIC, 130, MIND, ICE, RECOVER); a.hp = 150;
+        b = mon(2, PSYCHIC, 33, COUNTER, COAT);
+        is("the stronger attack when it hardly matters", at(team(a, mon(3, NORMAL, 100, SLAM)), b), 1);
+
         b = mon(2, NORMAL, 90, HYPER); b.recharging = true;
         is("a free turn", at(team(mon(1, NORMAL, 100, SLAM, SPORE)), b), 0, 1);
 
@@ -143,6 +160,16 @@ final class BattleAdviceTest {
         p = at(team(a, mon(3, FIRE, 90, FLAME), mon(4, ELECTRIC, 120, BOLT)), mon(2, WATER, 110, SURF));
         p.replacing = true;
         is("who follows a fainted one", p, S + 2);
+        // Both fell at once: judged by those the opponent may still have
+        b = mon(2, NORMAL, 100, SLAM); b.hp = 0;
+        p = at(team(a, mon(3, FIRE, 90, FLAME), mon(4, ELECTRIC, 120, BOLT)), b, mon(5, WATER, 110, SURF));
+        p.replacing = true;
+        is("both fell, a known one is left", p, S + 2);
+        p = at(team(a, mon(3, FIRE, 90, FLAME), mon(4, ELECTRIC, 120, BOLT)), b);
+        p.replacing = true;
+        p.hidden = new Duel.Fighter[] { mon(5, WATER, 110, SURF).f, mon(6, WATER, 90, SURF).f };
+        p.hiddenCount = 1;
+        is("both fell, only hidden ones are left", p, S + 2);
         a = mon(1, NORMAL, 100, SLAM); a.perish = 1;
         is("away from Perish Song", at(team(a, mon(3, NORMAL, 100, SLAM)), mon(2, NORMAL, 90, SLAM), mon(6, NORMAL, 90, SLAM)), S + 1);
 

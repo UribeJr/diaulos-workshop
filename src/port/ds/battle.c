@@ -191,7 +191,7 @@ static void Fight(s32 me) {
     s32 n, row, out = 0;
     if (!DiaulosDsBattleAdviceOn() || (kind != KIND_COMMAND && kind != KIND_SWITCH) ||
         sSideSelectionStates[me].menuPhase >= PHASE_CHOSEN || DiaulosDsKoState() != DS_KO_NONE || Port_Gags_MetronomeMode() ||
-        sBattleActivePartyMons[!me]->hp == 0) {
+        (kind == KIND_COMMAND && sBattleActivePartyMons[!me]->hp == 0)) { // (both can fall at once)
         return;
     }
     if (kind == KIND_COMMAND && sSeen[me].lock != DS_LOCK_NONE && sSeen[me].lock != DS_LOCK_NO_MOVES) return;

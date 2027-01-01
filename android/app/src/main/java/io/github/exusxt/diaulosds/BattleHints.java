@@ -92,7 +92,7 @@ final class BattleHints {
             p.future[s] = side.optInt(4);
             p.futureDamage[s] = side.optInt(5);
         }
-        return p.active >= 0 && p.foeActive >= 0 && p.foe[p.foeActive].hp > 0 ? p : null;
+        return p.active >= 0 && p.foeActive >= 0 && (p.replacing || p.foe[p.foeActive].hp > 0) ? p : null;
     }
 
     private static int flags(JSONArray a) { return a.optInt(17); }
