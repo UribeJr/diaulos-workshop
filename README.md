@@ -1,5 +1,66 @@
+# <img src="docs/assets/mark.svg" width="40" height="40" alt="" align="absmiddle"> Diaulos DS for Android
 
-# diaulos
+Diaulos DS is an Android fork of [Diaulos](https://github.com/team-hippodrome/diaulos) for dual-screen handhelds such as the AYN Thor. Use the lower screen for battle controls, the Pokédex and the type chart, or play on one screen with the panel disabled.
+
+**[Download the latest APK](https://github.com/exusxt/diaulos-ds/releases/latest)** for Android 10 or newer (ARM64). You need your own ROM. Its sister project for the first game is [Stadion DS](https://github.com/exusxt/stadion-ds).
+
+> [!NOTE]
+> **Playing on a single screen?** We recommend [the original Diaulos project](https://github.com/team-hippodrome/diaulos). Diaulos DS is designed for dual-screen handhelds.
+
+[Android guide](docs/DIAULOS_DS.md) · [Changelog](docs/DIAULOS_DS_CHANGELOG.md)
+
+| Battle controls | Team helper |
+| --- | --- |
+| ![Preview of the lower screen in battle with the team and four moves](docs/assets/preview/battle.png) | ![Preview of the team helper with both teams and three suggested Pokémon](docs/assets/preview/team-helper.png) |
+
+| Team suggestion | Team building |
+| --- | --- |
+| ![Preview of a suggested team for the Poké Cup, Master Ball](docs/assets/preview/team-suggestion.png) | ![Preview of picking six Pokémon by touch](docs/assets/preview/team-building.png) |
+
+| Pokédex | Type chart |
+| --- | --- |
+| ![Preview of a Pokédex entry with base stats and weaknesses](docs/assets/preview/pokedex.png) | ![Preview of the type chart](docs/assets/preview/types.png) |
+
+| Created Pokémon |
+| --- |
+| ![Preview of a suggested team of created Pokémon for the Prime Cup, Round 2](docs/assets/preview/created-pokemon.png) |
+
+*Previews with sample data, with the panel in German or English.*
+
+## What this fork adds
+
+The settings are on the launcher's **Diaulos DS** page.
+
+- **Touch battle controls.** Choose moves with one tap, send in another Pokémon with two, and pick the battle order. The panel shows HP, status, PP, the opponent and stat changes. The controller keeps working at all times.
+- **Move details.** Hold a move to read its type, power, accuracy and description.
+- **Pokédex and type chart.** All 251 Pokémon with search, favorites, base stats, weaknesses, cries and a comparison.
+- **Team helper** (off by default). Shows whom each of your Pokémon is strong or weak against, suggests three and marks the one to begin with.
+- **Team building** (off by default). Pick your six by touch while you enter or register a team.
+- **Team suggestion** (off by default, needs Team building). Suggests a team for the cup, ball and round, calculated with the real moves, stats and items of both sides.
+- **Created Pokémon** (off by default, needs Team suggestion). Adds much stronger Pokémon than the rentals: good moves they can learn, the highest regular stats and an item each.
+- **Switch after KO** (off by default). When the computer has to replace a fainted Pokémon, you may switch first. It can also name the next opponent and suggest whether to switch.
+- **All rental Pokémon** (off by default). Adds the ones missing from the rental lists wherever the cup's rules allow them.
+- **Extras.** Move effectiveness, OLED black and a Tools tab with volumes, frame rate and diagnostics, all off by default.
+- **Launcher.** Back up and restore the save, check GitHub for updates and take a ROM prepared by Recompa.
+
+See the [Android guide](docs/DIAULOS_DS.md) for every setting.
+
+## Requirements
+
+- Android 10 or newer on ARM64. Only the AYN Thor has been tested.
+- Your own big-endian `.z64` ROM (64 MiB) of the US or the European English release. The checksums are in the [upstream section](#upstream-diaulos). ROMs in other languages can be added for their texts. No ROMs are included.
+
+Diaulos DS installs as `io.github.exusxt.diaulosds` beside the original Diaulos. The two apps have separate saves, settings and imported files.
+
+To update, install the new APK over the old one: saves and settings stay. Back up your save on the launcher's Diaulos DS page first.
+
+To build it yourself, see [Building](docs/DIAULOS_DS.md#building).
+
+---
+
+# Upstream Diaulos
+
+The following platform list, downloads and credits refer to the original project.
 
 > diaulos (Δίαυλος, meaning "double pipe") - a **double-[stadion](https://github.com/team-hippodrome/stadion)** footrace of approximately 400 meters (1,300 feet) in the ancient Olympic Games.
 
@@ -59,13 +120,3 @@ To download the game, please see the [latest release](https://github.com/team-hi
 ---
 
 Part of the [R.A.I.D. (Retro AI Development) Community](https://discord.gg/tCpZzcFwv8)
-
-## Verify a release download
-
-For a release with [Minisign](https://jedisct1.github.io/minisign/) signatures, download the package and its matching `.minisig` file into the same directory. Replace `PACKAGE` with the package filename and run the following command.
-
-```sh
-minisign -Vm PACKAGE -P RWRr+rK0dKvxwhsCRkosXJqlMER9uDB+5PtCH8ZYp/sZpaWb7y9DpPmi
-```
-
-The [Team Hippodrome public key](team-hippodrome.pub) verifies release packages for Stadion, Plethron, and Diaulos. Check that the filename in the verified comment matches the package and version you intended to download.

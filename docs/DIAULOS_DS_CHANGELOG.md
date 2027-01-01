@@ -10,7 +10,7 @@ First release.
 - Launcher page with every setting, save backup and restore, update check and Recompa.
 - The lower screen follows the game's text language, in eight languages.
 
-### Since the last test state
+### Team features in detail
 
 - Team suggestion: calculated with the opponents' real moves, stats and held items instead of averages. In the PC comparison over all twelve cup rounds, rentals won 66 % of the calculated battles, 54 % before.
 - Team suggestion is a switch of its own below Team building, off by default. Without it, team building is the plain pick by touch.
