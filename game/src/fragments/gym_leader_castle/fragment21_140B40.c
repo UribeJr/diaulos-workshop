@@ -2,6 +2,7 @@
 #include "ds/orange.h"
 #ifdef __ANDROID__
 #include "ds/orange_map.h"
+#include "ds/orange_entrance.h"
 #include "44E70.h"
 #include "47580.h"
 #endif
@@ -11,6 +12,12 @@
 #include <string.h>
 
 // PORT: the fragment's .bss state, C-owned and host-typed (see fragment21.h).
+#ifdef __ANDROID__
+static OrangeView sOrangeView;
+static int sOrangeCelebration;
+static int sOrangeEntrancePortraitReady[5][3];
+#endif
+
 Fragment21SelectionState gCastleScreen; // D_82508D00
 CastleSlot gCastleSlots[10];            // D_82508D10
 CastleState gCastle;                    // D_82508F68
@@ -1088,6 +1095,17 @@ void func_82502EBC(s32 arg0, s32 arg1) {
     void *pool;
     InitCAE0 *args = D_82508680;
 
+#ifdef __ANDROID__
+    sOrangeView=ORANGE_VIEW_MAP;
+    sOrangeCelebration=0;
+    memset(sOrangeEntrancePortraitReady,0,sizeof(sOrangeEntrancePortraitReady));
+#if defined(DS_ORANGE_BADGE_SIZE) && __has_include("orange_trophy_view.inc")
+    if(DiaulosDsOrangeActive()&&DiaulosDsOrangeTakeTrophyCelebration()) {
+        sOrangeView=ORANGE_VIEW_TROPHY;
+        sOrangeCelebration=1;
+    }
+#endif
+#endif
     gCastle.menuKind = arg0;
     gCastle.bgColorNode = NULL;
     gCastle.unk_16 = 0;
@@ -1478,10 +1496,142 @@ static void OrangeMapDraw(int selected) {
     Font_Printf(109,445,"%s",kOrangeMapNodes[selected].badge);
     Font_SetEnvColor(255,240,204,255);
     Font_Printf(401,397,"%d / 5 cleared",progress);
-    Font_Printf(401,423,"D-PAD  Select island");
-    Font_Printf(401,448,"A  Challenge   B  Exit");
+    Font_Printf(401,423,"D-PAD Select   L Trophy");
+    Font_Printf(401,448,"A  Enter   B  Exit");
     Font_EndDraw();
 }
+// Separate island entrance view, using the original archipelago's actual
+// selected island crop and the runtime Castle slot's real ROM trainer images.
+static u8 sOrangeEntranceCrops[5][320*240*2];
+static u8 sOrangeEntrancePortraits[5][3][64*64*2];
+static int sOrangeEntranceCropReady[5];
+#ifdef DS_ORANGE_BADGE_SIZE
+static u8 sOrangeEntranceBadges[5][64*64*2];
+static int sOrangeEntranceBadgeReady[5];
+#endif
+static void OrangeEntranceDrawTiles(u8* tiles,int x,int y,int size,int tileCount) {
+    for(int ty=0;ty<tileCount;ty++)for(int tx=0;tx<tileCount;tx++){
+        int x1=x+size*tx/tileCount,y1=y+size*ty/tileCount;
+        int x2=x+size*(tx+1)/tileCount,y2=y+size*(ty+1)/tileCount;
+        u8* tile=tiles+512*(ty*tileCount+tx);
+        gDPLoadTextureBlock(D_800D0510++,tile,G_IM_FMT_RGBA,G_IM_SIZ_16b,16,16,0,
+            G_TX_CLAMP,G_TX_CLAMP,G_TX_NOMASK,G_TX_NOMASK,G_TX_NOLOD,G_TX_NOLOD);
+        gSPTextureRectangle(D_800D0510++,x1<<2,y1<<2,x2<<2,y2<<2,
+            G_TX_RENDERTILE,0,0,1024*16/(x2-x1),1024*16/(y2-y1));
+    }
+}
+static void OrangeEntrancePrepare(int stage,const CastleSlot* slot,int count) {
+    if(!sOrangeEntranceCropReady[stage]){
+        for(int y=0;y<240;y++)for(int x=0;x<320;x++){
+            u16 v=kOrangeMapTiles[OrangeEntranceCropIndex(stage,x,y)];
+            OrangeMapStoreTilePixel(sOrangeEntranceCrops[stage],(y/16)*20+x/16,x%16,y%16,v);
+        }
+        sOrangeEntranceCropReady[stage]=1;
+    }
+    for(int row=0;row<count;row++){
+        if(sOrangeEntrancePortraitReady[stage][row])continue;
+        const u8* pic=(const u8*)slot->images[row];
+        u16 w=0,h=0;
+        if(pic){memcpy(&w,pic,2);memcpy(&h,pic+2,2);}
+        if(w!=64||h!=64)pic=NULL;
+        for(int y=0;y<64;y++)for(int x=0;x<64;x++){
+            u16 v=OrangeEntranceReadPortraitPixel(pic,x,y);
+            // If a ROM lacks this expression, leave a clearly empty portrait
+            // rather than silently substitute an unrelated trainer.
+            if(!(v&1))v=0x190D;
+            OrangeMapStoreTilePixel(sOrangeEntrancePortraits[stage][row],(y/16)*4+x/16,x%16,y%16,v);
+        }
+        sOrangeEntrancePortraitReady[stage][row]=pic?1:-1;
+    }
+#ifdef DS_ORANGE_BADGE_SIZE
+    if(!sOrangeEntranceBadgeReady[stage]){
+        for(int y=0;y<64;y++)for(int x=0;x<64;x++){
+            const int padding=(64-DS_ORANGE_BADGE_SIZE)/2;
+            u32 rgba=DiaulosDsOrangeBadgePixel(stage,x-padding,y-padding);
+            u16 v=(rgba&0xff)>=128?((rgba>>16)&0xF800)|((rgba>>13)&0x07C0)|((rgba>>10)&0x003E)|1:0x190D;
+            OrangeMapStoreTilePixel(sOrangeEntranceBadges[stage],(y/16)*4+x/16,x%16,y%16,v);
+        }
+        sOrangeEntranceBadgeReady[stage]=1;
+    }
+#endif
+}
+static void OrangeEntranceDraw(int stage,const CastleSlot* slot){
+    if(stage<0||stage>=5||slot==NULL||slot->trainerData==NULL||
+        (slot->trainerData[0]!=3&&slot->trainerData[0]!=1)){
+        OrangeMapDraw(stage);return;
+    }
+    int count=slot->trainerData[0],cleared=stage<DiaulosDsOrangeProgress();
+    OrangeEntrancePrepare(stage,slot,count);
+    OrangeMapTextureMode();
+    Gfx_DrawTiledBackground(sOrangeEntranceCrops[stage]);
+    gSPDisplayList(D_800D0510++,D_80094D90);
+    OrangeMapRect(0,0,640,59,0x102638);
+    OrangeMapRect(0,57,640,2,0xE6BE73);
+    OrangeMapRect(16,82,268,137,0x102638);
+    OrangeMapRect(16,82,268,2,0xE6BE73);
+    OrangeMapRect(512,76,112,146,0x102638);
+    OrangeMapRect(512,76,112,2,0xE6BE73);
+    OrangeMapRect(0,242,640,211,0x102638);
+    OrangeMapRect(0,242,640,2,0xE6BE73);
+    OrangeMapRect(0,453,640,27,0x142F42);
+    for(int row=0;row<count;row++){
+        const int x=OrangeEntranceCardX(count,row),boss=row==count-1;
+        OrangeMapRect(x,269,196,176,boss?0xE6BE73:0x476579);
+        OrangeMapRect(x+2,271,192,172,0x183649);
+        OrangeMapRect(x+44,279,108,108,0x102638);
+    }
+    OrangeMapTextureMode();
+    for(int row=0;row<count;row++){
+        int x=OrangeEntranceCardX(count,row)+46;
+        OrangeEntranceDrawTiles(sOrangeEntrancePortraits[stage][row],x,281,104,4);
+    }
+#ifdef DS_ORANGE_BADGE_SIZE
+    OrangeEntranceDrawTiles(sOrangeEntranceBadges[stage],528,85,80,4);
+#endif
+    Font_ResetDrawState();
+    Font_SetActive(16,0);
+    Font_SetEnvColor(255,240,204,255);
+    Font_Printf(17,8,"%s",DiaulosDsOrangeIsland(stage));
+    Font_SetActive(8,0);
+    Font_SetEnvColor(177,211,226,255);
+    Font_Printf(18,35,"ORANGE LEAGUE  /  ISLAND %d OF 5",stage+1);
+    Font_Printf(28,94,count==1?"THE ORANGE LEAGUE FINAL":"GYM CHALLENGE");
+    Font_SetActive(16,0);
+    Font_SetEnvColor(255,240,204,255);
+    Font_Printf(28,122,"%s",DiaulosDsOrangeTrainer(stage));
+    Font_SetActive(8,0);
+    Font_SetEnvColor(177,211,226,255);
+    Font_Printf(28,154,"%s",kOrangeMapNodes[stage].challenge);
+    Font_Printf(28,178,count==1?"1 BATTLE  /  PICK 3":"3 BATTLES  /  PICK 3");
+    Font_Printf(28,200,"%s",kOrangeMapNodes[stage].badge);
+    Font_SetEnvColor(cleared?109:249,cleared?226:204,cleared?192:96,255);
+    Font_PrintfAligned(568,170,1,cleared?"EARNED":"REWARD");
+    Font_PrintfAligned(568,193,1,count==1?"TROPHY":"GYM BADGE");
+    Font_SetEnvColor(255,240,204,255);
+    Font_Printf(18,248,count==1?"CHAMPIONSHIP OPPONENT":"BATTLE ORDER");
+    for(int row=0;row<count;row++){
+        int x=OrangeEntranceCardX(count,row)+98,boss=row==count-1;
+        uint8_t* record=slot->trainerData+4+row*0x98;
+        const char* name=DiaulosDsOrangeText(42,record[1]-1);
+        Font_SetEnvColor(boss?249:177,boss?204:211,boss?96:226,255);
+        if(count==1)Font_PrintfAligned(x,389,1,"01  CHAMPION");
+        else Font_PrintfAligned(x,389,1,boss?"%02d  GYM LEADER":"%02d  TRAINER",row+1);
+        Font_SetActive(16,0);Font_SetEnvColor(255,240,204,255);
+        Font_PrintfAligned(x,411,1,"%s",name?name:"TRAINER");
+        Font_SetActive(8,0);
+        if(sOrangeEntrancePortraitReady[stage][row]<0)
+            Font_PrintfAligned(x,326,1,"PORTRAIT UNAVAILABLE");
+    }
+    Font_SetEnvColor(255,240,204,255);
+    Font_Printf(316,458,cleared?"A  Replay challenge   B  Back":"A  Begin challenge    B  Back");
+    Font_EndDraw();
+}
+#if __has_include("orange_trophy_view.inc")
+#include "orange_trophy_view.inc"
+#define ORANGE_TROPHY_AVAILABLE 1
+#else
+#define ORANGE_TROPHY_AVAILABLE 0
+#endif
 #endif
 
 void func_82503840(void) {
@@ -1489,7 +1639,12 @@ void func_82503840(void) {
     if (func_8250865C() == 0) {
 #ifdef __ANDROID__
         if (DiaulosDsOrangeActive()) {
-            OrangeMapDraw(gCastle.config->entries[gCastle.cursor].trainerId-DS_ORANGE_FIRST_ROOM);
+            int stage=gCastle.config->entries[gCastle.cursor].trainerId-DS_ORANGE_FIRST_ROOM;
+            if(sOrangeView==ORANGE_VIEW_ENTRANCE)OrangeEntranceDraw(stage,&gCastleSlots[gCastle.cursor]);
+#if ORANGE_TROPHY_AVAILABLE
+            else if(sOrangeView==ORANGE_VIEW_TROPHY)OrangeTrophyDraw(DiaulosDsOrangeProgress(),sOrangeCelebration);
+#endif
+            else OrangeMapDraw(stage);
         } else
 #endif
         {
@@ -1551,6 +1706,33 @@ s32 func_82503988(void) {
     } else if (func_82507B58() == 0) {
         return 0;
     }
+#ifdef __ANDROID__
+    if(DiaulosDsOrangeActive()){
+        const uint8_t* table=gCastleSlots[gCastle.cursor].trainerData;
+        const int unlocked=DiaulosDsOrangeVisible(1,rec->trainerId)&&table!=NULL&&
+            table[0]==DiaulosDsOrangeBattleCount(rec->trainerId);
+        OrangeEntranceAction action=OrangeEntranceInput(sOrangeView,unlocked,ORANGE_TROPHY_AVAILABLE,
+                                                         D_80087200->buttonsPressed);
+        switch(action){
+        case ORANGE_ACTION_ENTER_ISLAND:
+            sOrangeView=ORANGE_VIEW_ENTRANCE; Audio_PlayCue(1); return 0;
+        case ORANGE_ACTION_CHALLENGE:
+            return gCastle.cursor+1; // existing native selection and battle transition
+        case ORANGE_ACTION_BACK_MAP:
+            sOrangeView=ORANGE_VIEW_MAP; sOrangeCelebration=0; Audio_PlayCue(3); return 0;
+        case ORANGE_ACTION_TROPHY:
+            sOrangeView=ORANGE_VIEW_TROPHY; sOrangeCelebration=0; Audio_PlayCue(1); return 0;
+        case ORANGE_ACTION_EXIT:
+            Audio_PlayCue(3); return -1;
+        default:
+            if(sOrangeView!=ORANGE_VIEW_MAP)return 0;
+            // Remain on the map; the original native directional handling below
+            // hands off through OrangeMapTarget. A on a locked entry is ignored.
+            if(D_80087200->buttonsPressed&0x8000)return 0;
+            break;
+        }
+    }
+#endif
     b = D_80087200->buttonsRepeat;
     if (b & 0x800) {
         r = func_82503954(rec->next[0]);
