@@ -802,7 +802,7 @@ void func_82502528(void) {
 extern s32 func_8006AB68(s32, s32, s32);
 extern void func_8004C4B0();
 // PORT: Text_GetString is declared in port_types.h
-extern void Text_GetFaceTagArgs(s32 *, s32 *, void *);
+extern void Text_GetFaceTagArgs(s32 *, s32 *, u8 *);
 extern u8* ResourceManager_LoadTrainerImage(u8* destination, s32 id, s32 index);// PORT: as defined in game/src/4CC20.c
 // PORT: main_pool_push_state is declared in main_pool.h
 // PORT: main_pool_pop_state is declared in main_pool.h
@@ -1283,7 +1283,7 @@ void func_82503748(void) {
 }
 
 extern Gfx *D_800D0510;
-extern void Gfx_DrawTiledBackground();
+extern void Gfx_DrawTiledBackground(u8 *);
 void func_82503750(void) {
     Color_RGBA8 prim;
     Color_RGBA8 env;
