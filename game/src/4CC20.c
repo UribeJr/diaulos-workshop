@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ds/orange.h"
 #include "enhancements/hue_choice.h" // PORT: hue choice / LZ shiny (an enhancement)
 #include "language_rom.h" // PORT
 #include "localized_textures.h" // PORT: the Mobile Stadium banners per language
@@ -242,7 +243,7 @@ s32 func_8004C4B0(s32 value) {
     if (ptr != NULL && ptr->archives[RM_TEXT] != NULL && ResourceManager_LoadFile(ptr->archives[RM_TEXT], value, 1) != NULL) {
         result = 1;
     }
-    if (Port_GlcExtra_TextCount(value) != 0) { // PORT: a text file of the extra castle trainers (glc_extra_trainers.c)
+    if (DiaulosDsOrangeTextCount(value) != 0 || Port_GlcExtra_TextCount(value) != 0) { // PORT: a text file of the extra castle trainers (glc_extra_trainers.c)
         result = 1;
     }
     return result;
@@ -255,6 +256,7 @@ s32 func_8004C504(s32 value) {
     if (ptr != NULL && ptr->archives[RM_TEXT] != NULL) {
         result = ResourceManager_FreeFile(ptr->archives[RM_TEXT], value);
     }
+    if (DiaulosDsOrangeTextCount(value) != 0) return DiaulosDsOrangeTextCount(value);
     if (Port_GlcExtra_TextCount(value) != 0) { // PORT: extra Gym Leader Castle trainers (glc_extra_trainers.c)
         result = Port_GlcExtra_TextCount(value);
     }
@@ -349,7 +351,8 @@ void* Text_LookupString(void* destination, s32 capacity, s32 archiveId, s32 entr
     void* result = NULL;
     u8 *table;
     u8* text;
-    const char* extra = Port_GlcExtra_Text(archiveId, entryId); // PORT: extra Gym Leader Castle trainers (glc_extra_trainers.c)
+    const char* extra = DiaulosDsOrangeText(archiveId, entryId);
+    if (extra == NULL) extra = Port_GlcExtra_Text(archiveId, entryId); // PORT: extra Gym Leader Castle trainers (glc_extra_trainers.c)
     if (extra == NULL) {
         extra = DiaulosDsPrimeText(archiveId, entryId); // PORT: Diaulos DS
     }
@@ -1256,7 +1259,9 @@ u8* ResourceManager_LoadTrainerImage(u8* destination, s32 id, s32 index) {
     u32 *header;
     {
         s32 handled; // PORT: a picture of the extra castle trainers (glc_extra_trainers.c)
-        u8* extra = Port_GlcExtra_Picture(destination, id, index, &handled);
+        u8* extra = DiaulosDsOrangePicture(destination, id, index, &handled);
+        if (handled) return extra;
+        extra = Port_GlcExtra_Picture(destination, id, index, &handled);
         if (handled) {
             return extra;
         }

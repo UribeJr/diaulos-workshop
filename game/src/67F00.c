@@ -1,5 +1,6 @@
 #include "global.h"
 #include "67F00.h"
+#include "ds/orange.h"
 #include "enhancements/enhancements.h" // PORT: Continues in the Gym Leader Castle, extra castle trainers
 
 // Prototypes of functions defined in other files (from their definitions; tools/add_prototypes.py)
@@ -385,7 +386,20 @@ void Game_State09_GymLeaderCastle(void) {
     var_s6 = -1;
     var_s3 = 0;
     main_pool_push_state(0x62747063);
-    context = func_8006A160(1, sp288, sp78);
+    const int orange = DiaulosDsOrangeEnter();
+    if (DiaulosDsOrangeRequested() && !orange) {
+        main_pool_pop_state(0x62747063);
+        Game_SetState(3);
+        return;
+    }
+    context = orange ? func_8006A160(1, NULL, NULL) : func_8006A160(1, sp288, sp78);
+    if (orange) func_8006A328(4);
+    if (context == NULL) {
+        DiaulosDsOrangeLeave();
+        main_pool_pop_state(0x62747063);
+        Game_SetState(3);
+        return;
+    }
     BattleSetup_SetRules(6);
     func_8006AC28(0);
     func_8006ABD8(&config);
@@ -510,6 +524,10 @@ void Game_State09_GymLeaderCastle(void) {
         case 8:
             Audio_SetModeBlocking(0xA, 0, 0);
             if (func_8006C644() != 0) {
+                // The native engine's result byte is the source of truth, not the menu choice.
+                u8* battleResult = (u8*)context->unk_2C;
+                int orangeWin = orange && (battleResult[7] == 0 || battleResult[7] == 4);
+                if (orangeWin) DiaulosDsOrangeWin(BattleSetup_GetRoom());
                 s32 result = Fragment_LoadAndCall((((u32)D_82600000 & 0x0FF00000) >> 20) - 0x10, fragment20_ROM_START, fragment21_ROM_START, 2, context->unk_2C);
                 if (Port_Enh_GlcContinuesMode() != 0) {
                     // PORT: Continues in the Gym Leader Castle: keep the count fragment20 changed (earned or spent),
@@ -627,6 +645,7 @@ void Game_State09_GymLeaderCastle(void) {
         }
         main_pool_pop_state(0x62746C70);
     } while (state != 0);
+    DiaulosDsOrangeLeave();
     func_8006A2EC();
     main_pool_pop_state(0x62747063);
     if (sp74 != 0) {

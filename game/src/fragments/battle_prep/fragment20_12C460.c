@@ -1,4 +1,5 @@
 #include "ds/tower.h"
+#include "ds/orange.h"
 #include "global.h"
 #include "fragment20.h"
 #include "controller.h"
@@ -5636,7 +5637,7 @@ void func_82612E1C(u8 *arg0) {
                 *(s16 *)(arg0 + 6) = 0;
                 D_8261A490.context->result = func_82604390(elem->unk_06);
                 if (D_8261A490.context->result == 7) {
-                    if (!DiaulosDsTowerActive() && Save_SuspendHeaderIsValid(D_8261A490.context->unk_900) == 0) {
+                    if (!DiaulosDsTowerActive() && !DiaulosDsOrangeActive() && Save_SuspendHeaderIsValid(D_8261A490.context->unk_900) == 0) {
                         if (elem->unk_02 != 0) {
                             if (*(s16 *)(player + 0x8C) > 0) {
                                 (*(s16 *)(player + 0x8C))--;
@@ -5696,7 +5697,7 @@ void func_826131A4(u8 *arg0) {
     }
     if ((*(s16 *)(arg0 + 6) >= D_826157B0) && (done != 0)) {
         if (D_8261A490.context->result == 7) {
-            if (!DiaulosDsTowerActive() && Save_SuspendHeaderIsValid(D_8261A490.context->unk_900) != 0) {
+            if (!DiaulosDsTowerActive() && !DiaulosDsOrangeActive() && Save_SuspendHeaderIsValid(D_8261A490.context->unk_900) != 0) {
                 ready = 1;
             } else {
                 ready = 0;

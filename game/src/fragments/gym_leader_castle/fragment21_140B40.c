@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ds/orange.h"
 #include "enhancements/enhancements.h" // PORT: extra Gym Leader Castle trainers, the castle's Cup format
 #include "fragment21.h"
 #include "4F800.h" // PORT: UiTextNode_Draw / UiImageNode_Draw for the Cup format's labels
@@ -276,6 +277,7 @@ void func_825012B4(void) {
 //           D_82508FCE are set and 0 if one is clear.
 //
 s32 func_82501490(s32 mode, s32 kind, CastleMenuEntry *config, u8 flags, s32 counter) {
+    if (DiaulosDsOrangeActive()) return 0;
     s32 result = 0;
     u16 *maskBits;
     s32 index;
@@ -431,6 +433,7 @@ void func_82501754(Fragment21Fade *fade) {
             break;
     }
 
+    if (DiaulosDsOrangeActive()) return;
     if (mask != 0) {
         CASTLE_SAVE_FLAGS_SET(&gCastle, mask);
         enabled = (D_82508680->flag != 0) ? 1 : 0;
@@ -706,6 +709,10 @@ void func_82502120(u8 *p0, u8 *p1, s32 arg2, s32 arg3, s32 arg4)
 }
 
 s32 func_82502404(s16 *arg0, s16 *arg1, s32 arg2, u16 arg3, u8 arg4, s32 arg5, s32 arg6) {
+    if (DiaulosDsOrangeActive()) {
+        *arg0 = *arg1 = DiaulosDsOrangeVisible(arg2, arg6);
+        return *arg0;
+    }
     s32 result;
     s32 enabled;
     s32 i;
@@ -812,6 +819,7 @@ void func_82502634(s32 arg0, u16 arg1, u8 arg2, UiNode *arg3, CastleMenuEntry *a
     for (i = 0; i < arg5; i++) {
         p0 = &gCastleSlots[i];
         rp = &arg4[i];
+        DiaulosDsOrangeMapTextId(rp->trainerId, rp->unk_22);
         func_82502404(&p0->visible, &p0->enabled, arg0, arg1, arg2, i, rp->trainerId);
         p0->lcNode = UiTree_FindNode(arg3, rp->nodeLC);
         p0->wiNode = UiTree_FindNode(arg3, rp->nodeWI);
@@ -858,7 +866,12 @@ void func_82502854(s32 arg0) {
     gCastle.nextMenu = -1;
     enabled = (D_82508680->flag != 0) ? 1 : 0;
     Save_GetRoundProgress(&gCastle.save, enabled);
-    if (Port_GlcCup_Active()) {
+    if (DiaulosDsOrangeActive()) {
+        gCastle.save.unk_00 = (1u << DiaulosDsOrangeProgress()) - 1u;
+        gCastle.save.unk_02 = 0;
+        CASTLE_SAVE_MENU2_FLAGS(&gCastle) = 0;
+        CASTLE_SAVE_FLAGS(&gCastle) = 0xE; // skip ordinary Johto/Kanto/Elite Four cutscenes
+    } else if (Port_GlcCup_Active()) {
         // PORT: the castle's Cup format (glc_cups.c): the map shows the cup progress, not the castle's own
         u16 menu2;
         u8 demo;
@@ -1149,6 +1162,9 @@ void func_82502EBC(s32 arg0, s32 arg1) {
             idx = func_82502E20(cfg->entries, cfg->count, args->value4);
             if (arg1 == 0) {
                 s32 nextCup = Port_GlcCup_NextEntryGym(args->value4);
+                if (DiaulosDsOrangeActive()) {
+                    nextCup = args->value4 >= 5 && args->value4 < 9 ? args->value4 + 1 : -1;
+                }
                 if (nextCup >= 0) {
                     // PORT: the castle's Cup format (glc_cups.c): as the game moves the cursor to the node a gym win
                     // opens, a cleared cup moves it to the next cup's first node, so the Rocket takeover plays at once
@@ -1503,7 +1519,7 @@ s32 func_82503988(void) {
             Audio_PlayCue(0x10E);
         } else if (b & 0x8000) {
             ret = gCastle.cursor + 1;
-        } else if (rec->unk_2E != 0 && (b & 0x4000)) {
+        } else if ((rec->unk_2E != 0 || DiaulosDsOrangeActive()) && (b & 0x4000)) {
             if (menu->unk_0A == 1) {
                 ret = -3;
                 gCastle.nextMenu = menu->unk_26;

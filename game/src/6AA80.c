@@ -9,6 +9,7 @@
 #include "3E40.h"
 #include "4CC20.h"
 #include "ds/tower.h"
+#include "ds/orange.h"
 #include "ds/prime_cup.h" // PORT: Diaulos DS: the Prime Cup with four leagues
 
 
@@ -388,6 +389,7 @@ s32 BattleSetup_GetRulesForRoom(u16 code, s32 arg1, s32 arg2) {
  * round arg2: 5/6 Free Battle, 7-12 cups, 13-32 Gym Leader Castle rooms, 33 Rival, 34-60 their round 2
  * sets, 61-68 Challenge Cup, 69-71 Academy classes. Called by BattleSetup_SetTrainerSet and func_8006AB68. */
 s32 BattleSetup_GetTrainerSetForRoom(u16 arg0, s32 arg1, s32 arg2) {
+ { s32 orange = DiaulosDsOrangeTableId(arg0, arg1); if (orange >= 0) return orange; }
  u16 high; s32 value; s32 low; s32 result; u16 *home=&arg0;
  { s32 cup = Port_GlcCup_TableId(arg0, arg1, arg2); if (cup >= 0) return cup; } // PORT: the castle's Cup format (glc_cups.c)
  { s32 league = DiaulosDsPrimeTableId(arg0, arg1, arg2); if (league >= 0) return league; } // PORT: Diaulos DS
@@ -1373,7 +1375,7 @@ extern void Save_CommitTypedRecord(s32, s32);
  * Pokemon. `arg0` counts the current battle as won. Called from the battle-prep Suspend prompt; read back
  * by BattleSetup_RestoreSuspendData. */
 s32 BattleSetup_SaveSuspendData(s32 arg0, s32 arg1) {
-    if (DiaulosDsTowerActive()) return 0;
+    if (DiaulosDsTowerActive() || DiaulosDsOrangeActive()) return 0;
     s32 result;
     u8 pad[8];
     PacketCC18B packet;

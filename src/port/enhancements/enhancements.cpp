@@ -1,3 +1,4 @@
+#include "ds/orange.h"
 // Settings and side files of the hippodrome-utils enhancements (enhancements.h). Stadion's enhancements.cpp, cut to
 // what Diaulos has so far.
 #include "enhancements.h"
@@ -339,6 +340,7 @@ extern "C" void Port_Enh_SetStatExpBounds(int side, const hu_se_bounds* bounds) 
 // Continues in the Gym Leader Castle (CONTINUES_IN_GLC): gEnhancements.GlcContinues 0 Off, 1 On (the default), 2 Cup;
 // PORT_GLC_CONTINUES=0/1/2 overrides it.
 extern "C" int Port_Enh_GlcContinuesMode(void) {
+    if (DiaulosDsOrangeActive()) return 0;
     const char* v = getenv("PORT_GLC_CONTINUES");
     int mode = (v != nullptr && *v != '\0') ? atoi(v) : CVarGetInteger("gEnhancements.GlcContinues", 1);
     return mode < 0 || mode > 2 ? 1 : mode;

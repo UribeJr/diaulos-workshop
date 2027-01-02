@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ds/orange.h"
 #include "fragment20.h"
 #include "enhancements/enhancements.h" // PORT: Continues in the Gym Leader Castle
 #include "DiaulosPort.h" // PORT: Battle Debug
@@ -1446,7 +1447,7 @@ void RecordSelection_RunPhaseLoop(void) {
         case 0x300:
             // PORT: the castle's Cup format records cups itself (glc_cups.c, 67F00.c); the debug menu's Battle Debug
             // leaves the save's castle progress alone (debug_battle.c)
-            if (!Port_GlcCup_Active() && !Port_BattleDebug_Active()) {
+            if (!DiaulosDsOrangeActive() && !Port_GlcCup_Active() && !Port_BattleDebug_Active()) {
                 func_826036DC(state);
             }
             break;
