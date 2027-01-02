@@ -1,6 +1,7 @@
 #include "global.h"
 #include "67F00.h"
 #include "ds/orange.h"
+#include "ds/orange_music.h"
 #include "enhancements/enhancements.h" // PORT: Continues in the Gym Leader Castle, extra castle trainers
 
 // Prototypes of functions defined in other files (from their definitions; tools/add_prototypes.py)
@@ -503,8 +504,11 @@ void Game_State09_GymLeaderCastle(void) {
             var_s6 = -1;
             Audio_SelectStageAudioConfig(BattleSetup_GetStage());
             state = 8;
-            { s32 bank, track; // PORT: the castle's Cup format (glc_cups.c): each battle's own trainer's music
-            if (Port_GlcCup_Music(BattleSetup_GetRoom(), BattleSetup_GetBattleIndex(), &bank, &track)) {
+            { s32 bank, track, musicNode, musicRow; // PORT: keep native music selection; Orange chooses ROM cues only.
+            if (orange && OrangeMusicSelection(BattleSetup_GetRoom(), BattleSetup_GetBattleIndex(), &musicNode, &musicRow)) {
+                func_80067930(musicNode, &bank, &track);
+                Audio_SetModeBlocking(8, bank, track != -1 ? track + musicRow : musicRow + 1);
+            } else if (Port_GlcCup_Music(BattleSetup_GetRoom(), BattleSetup_GetBattleIndex(), &bank, &track)) {
                 Audio_SetModeBlocking(8, bank, track);
             } else if (sp2C0 != -1) {
                 Audio_SetModeBlocking(8, sp2C4, BattleSetup_GetBattleIndex() + sp2C0);
