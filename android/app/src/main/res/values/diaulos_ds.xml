@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="ds_name">Diaulos Workshop</string>
-    <color name="ds_background">#222133</color>
+    <color name="ds_background">#101823</color>
 </resources>

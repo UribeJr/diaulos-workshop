@@ -43,7 +43,7 @@ final class Workshop {
     }
     private ArrayList<Team> teams=new ArrayList<>();
     Workshop(Context context,DexIndex dex,String[] moves,String[] items,int[][] defaults,int low,int high,Loader loader){
-        this.context=context;this.dex=dex;this.moves=moves;this.defaults=defaults;
+        this.context=new android.view.ContextThemeWrapper(context,com.teamhippodrome.diaulos.R.style.WorkshopDialogTheme);this.dex=dex;this.moves=moves;this.defaults=defaults;
         this.low=low;this.high=high;this.loader=loader;
         ArrayList<Integer> ids=new ArrayList<>();ArrayList<String> labels=new ArrayList<>();
         ids.add(0);labels.add("None");
@@ -93,10 +93,18 @@ final class Workshop {
             }else edit(teams.get(w-1));
         }).setNegativeButton("Close",null).show();
     }
-    private LinearLayout column(){LinearLayout l=new LinearLayout(context);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(24,8,24,8);return l;}
+    private int dp(int n){return Math.round(n*context.getResources().getDisplayMetrics().density);}
+    private LinearLayout column(){LinearLayout l=new LinearLayout(context);l.setOrientation(LinearLayout.VERTICAL);l.setPadding(dp(18),dp(8),dp(18),dp(12));return l;}
+    private void section(LinearLayout l,String text){
+        TextView t=new TextView(context);
+        t.setText(text);t.setTextColor(0xfff9c565);t.setTextSize(18);
+        t.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
+        t.setPadding(0,dp(16),0,dp(6));l.addView(t);
+    }
     private ScrollView scroll(LinearLayout l){ScrollView v=new ScrollView(context);v.addView(l);return v;}
-    private void label(LinearLayout l,String text){TextView t=new TextView(context);t.setText(text);t.setPadding(0,12,0,4);l.addView(t);}
-    private Button button(LinearLayout l,String text,Runnable action){Button b=new Button(context);b.setText(text);b.setOnClickListener(v->action.run());l.addView(b);return b;}
+    private void label(LinearLayout l,String text){TextView t=new TextView(context);t.setText(text);t.setTextSize(14);t.setTextColor(0xffd5deea);t.setPadding(0,dp(10),0,dp(4));l.addView(t);}
+    private Button button(LinearLayout l,String text,Runnable action){Button b=new Button(context);b.setText(text);b.setAllCaps(false);b.setTextSize(15);b.setMinHeight(dp(44));
+        b.setOnClickListener(v->action.run());l.addView(b);return b;}
     private EditText input(LinearLayout l,String name,String value,boolean number,int max){
         label(l,name);EditText e=new EditText(context);e.setSingleLine();e.setInputType(number?InputType.TYPE_CLASS_NUMBER:InputType.TYPE_CLASS_TEXT);e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(max)});e.setText(value);l.addView(e);return e;
     }
@@ -195,15 +203,18 @@ final class Workshop {
             if(defaults[species]!=null){for(int i=0;i<4;i++)v[3+i]=defaults[species][i];}
         }
         LinearLayout l=column();
+        section(l,"Pokémon");
         label(l,"Current cup level range: "+low+"–"+high+". The game checks species, move and item eligibility when loaded.");
         StringBuilder nick=new StringBuilder();for(int i=14;i<FIELDS&&v[i]!=0;i++)nick.append((char)v[i]);
         EditText nickname=input(l,"Nickname (optional, English uppercase)",nick.toString(),false,10);
         EditText level=input(l,"Level (1–100)",""+v[1],true,3);
+        section(l,"Moves");
         int[] selectedMoves=Arrays.copyOfRange(v,3,7);
         for(int i=0;i<4;i++)movePicker(l,i,selectedMoves);
         int item=0;for(int i=0;i<itemIds.length;i++)if(itemIds[i]==v[2])item=i;
         if(v[2]!=0&&item==0)label(l,"This saved item is unavailable in the current cup; select a replacement.");
         Spinner held=spinner(l,"Held item",itemNames,item);
+        section(l,"Training & stats");
         label(l,"New builds start with ordinary DVs and no bonus Stat Exp. Set the level to match your adventure team; species and level determine the base stats.");
         Button natural=button(l,"Natural training (default)",()->{});
         Button perfect=button(l,"Perfect training (optional)",()->{});

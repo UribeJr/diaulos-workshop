@@ -511,8 +511,8 @@ final class BattlePanel extends Presentation {
             c.drawRoundRect(42, 104, 124, 135, 9, 9, p);
             p.setStyle(Paint.Style.FILL);
             p.setTypeface(Typeface.create("sans-serif-black", Typeface.ITALIC));
-            float width = label(c, "DIAULOS", 146, 89, 300, 60, TEXT);
-            label(c, "DS", 146 + width + 16, 89, 90, 60, GOLD);
+            float width = label(c, "DIAULOS", 146, 70, 400, 44, TEXT);
+            label(c, "WORKSHOP", 146, 112, 450, 34, GOLD);
             p.setTypeface(medium);
             String clock = android.text.format.DateFormat.getTimeFormat(getContext()).format(new java.util.Date());
             p.setColor(0xff303a46);

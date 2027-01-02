@@ -927,8 +927,13 @@ ImVec4 HexV(uint32_t rgb) {
     return ImGui::ColorConvertU32ToFloat4(Hex(rgb));
 }
 namespace Theme {
+#if defined(__ANDROID__)
+constexpr uint32_t window = 0x101823, card = 0x202C3B, cardBorder = 0x35465A, text = 0xF3F6FB, dim = 0xBDC8D8,
+                   green = 0x35996A, red = 0xF27975, button = 0x344254, buttonHover = 0x485F77;
+#else
 constexpr uint32_t window = 0x12161D, card = 0x1A1F27, cardBorder = 0x2A313C, text = 0xE6E9EE, dim = 0x8B95A3,
                    green = 0x2EA043, red = 0xE5484D, button = 0x2A313C, buttonHover = 0x353D4A;
+#endif
 constexpr uint32_t players[4] = { 0xF0B429, 0xE5484D, 0x3B82F6, 0x8E7FD3 };
 } // namespace Theme
 
@@ -2174,10 +2179,10 @@ class LauncherWindow : public Ship::GuiWindow {
     }
 
     // a button in the given color
-    bool ColorButton(const char* label, float x, float y, float w, float h, uint32_t color, uint32_t hover) {
+    bool ColorButton(const char* label, float x, float y, float w, float h, uint32_t color, uint32_t hover, ImFont* font = nullptr) {
         ImGui::PushStyleColor(ImGuiCol_Button, HexV(color));
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, HexV(hover));
-        bool clicked = Button(label, x, y, w, h);
+        bool clicked = Button(label, x, y, w, h, font);
         ImGui::PopStyleColor(2);
         return clicked;
     }
@@ -4396,7 +4401,9 @@ class LauncherWindow : public Ship::GuiWindow {
         }
         ImDrawList* dl = ImGui::GetWindowDrawList();
 #if defined(__ANDROID__)
-        Text(24, 14, "Diaulos DS", gFonts.title);
+        dl->AddRectFilled(P(17,11),P(38,34),Hex(0xF9C565),5*mScale);
+        Text(21,13,"W",gFonts.game,Theme::window);
+        Text(48,14,"Diaulos Workshop",gFonts.title);
         DiaulosDsInfo(0, "", Port::LauncherLanguage(), LanguageRomCode(mState->languageRom).c_str());
         DsFrame(*mState);
 #else
@@ -4409,7 +4416,7 @@ class LauncherWindow : public Ship::GuiWindow {
                                : mPage == kPageLanguage ? Tr("Language")
                                : mPage == kPageGbSaveEditor ? Tr("Game Boy save")
                                : mPage == kPageTools ? Tr("Files & help") : "";
-        Text(220, 17, pageName, gFonts.body, Theme::dim);
+        Text(300, 17, pageName, gFonts.body, Theme::dim);
         dl->AddRectFilled(P(0, 50), P(DesignW(), 51), Hex(Theme::cardBorder));
 
 #if defined(__ANDROID__)
@@ -4519,14 +4526,20 @@ class LauncherWindow : public Ship::GuiWindow {
                 mAutoPlayDeadline = 0;
                 RequestPlay(s);
             } else {
-                Fit(216, 16, 310, TrF("Play in {0}s  ·  Tap to cancel", (int)std::ceil(remaining)),
+                Fit(295, 16, 232, TrF("Play in {0}s  ·  Tap to cancel", (int)std::ceil(remaining)),
                      gFonts.body, Theme::green);
             }
         }
         const float cx = 24, cy = 66, cw = 440, ch = 426;
         dl->AddRectFilled(P(cx, cy), P(cx + cw, cy + ch), Hex(Theme::card), 10 * mScale);
         dl->AddRect(P(cx, cy), P(cx + cw, cy + ch), Hex(Theme::cardBorder), 10 * mScale);
+#if defined(__ANDROID__)
+        Text(cx+24,cy+19,"YOUR GAME",gFonts.game,0xF9C565);
+        dl->AddRectFilled(P(cx+16,cy+51),P(cx+cw-16,cy+209),Hex(Theme::window),12*mScale);
+        Image("n64",cx+(cw-186)/2,cy+60,186,138);
+#else
         Image("n64", cx + (cw - 190) / 2, cy + 50, 190, 134);
+#endif
         std::string romError = CheckRom(s.rom);
         Fit(cx + 24, cy + 228, cw - 48, romError.empty() ? RomLabel(s.rom) : (s.rom.empty() ? Tr("No Stadium 2 ROM") : FileName(s.rom)),
              gFonts.title);
@@ -4549,15 +4562,24 @@ class LauncherWindow : public Ship::GuiWindow {
         // PLAY (the default focus: A starts the game right away)
         const float rx = 488, rw = DesignW() - 24 - rx;
         ImGui::BeginDisabled(!romError.empty());
-        ImGui::PushStyleColor(ImGuiCol_Button, HexV(Theme::green));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::ColorConvertU32ToFloat4(Hex(0x37B24D)));
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::ColorConvertU32ToFloat4(Hex(0x268A39)));
-        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
-        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 10 * mScale);
+#if defined(__ANDROID__)
+        ImGui::PushStyleColor(ImGuiCol_Button,HexV(0xF9C565));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered,HexV(0xFFD78C));
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,HexV(0xD5A64F));
+        ImGui::PushStyleColor(ImGuiCol_Text,HexV(0x182333));
+        const float playHeight=112;
+#else
+        ImGui::PushStyleColor(ImGuiCol_Button,HexV(Theme::green));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered,HexV(0x37B24D));
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive,HexV(0x268A39));
+        ImGui::PushStyleColor(ImGuiCol_Text,ImVec4(1,1,1,1));
+        const float playHeight=150;
+#endif
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 12 * mScale);
         ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 2 * mScale);
         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1, 1, 1, 0.85f));
         mDefaultFocus = (int)mNavItems.size();
-        if (Button(Tr("PLAY"), rx, cy, rw, 150, gFonts.play) && romError.empty()) {
+        if (Button(Tr("PLAY"), rx, cy, rw, playHeight, gFonts.play) && romError.empty()) {
             RequestPlay(s);
         }
         ImGui::PopStyleColor(5);
@@ -4569,12 +4591,16 @@ class LauncherWindow : public Ship::GuiWindow {
 
         // options, two per row
 #if defined(__ANDROID__)
-        const float bw = (rw - 14) / 2, bh = 46; // (room for the Diaulos DS button)
-        DsHomeButton(rx, cy + 170 + 3 * (bh + 14), rw, bh);
+        const float bw = (rw - 14) / 2, bh = 46;
+        DsHomeButton(rx, cy + 124, rw, 48);
 #else
         const float bw = (rw - 14) / 2, bh = 60;
 #endif
-        float y = cy + 170;
+#if defined(__ANDROID__)
+        float y=cy+184;
+#else
+        float y=cy+170;
+#endif
         int on = 0;
         for (const GbSlot& g : s.gb) on += g.enabled && !g.rom.empty();
         const std::string pak = on == 0 ? Tr("Transfer Pak · off") : TrF("Transfer Pak · {0} on", on);
@@ -4600,9 +4626,6 @@ class LauncherWindow : public Ship::GuiWindow {
             GoToPage(kPageLanguage);
         }
         y += bh + 14;
-#if defined(__ANDROID__)
-        y += bh; // (the Diaulos DS button)
-#endif
         // what Graphics is set to, at a glance
         const Port::ResolutionSetting r = Port::GetResolutionSetting();
         const int cur = ResIndex(r);

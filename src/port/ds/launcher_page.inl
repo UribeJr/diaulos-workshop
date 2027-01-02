@@ -1,9 +1,10 @@
     // Diaulos DS: the launcher's page for the lower screen, part of the class LauncherWindow (launcher.cpp, Android only)
     static constexpr int kPageDS = 20;
+    int mDsCategory = 0;
 
     // The home page's button; the row above it leaves the room
     void DsHomeButton(float x, float y, float w, float h) {
-        if (Button("Diaulos DS", x, y, w, h, gFonts.game)) GoToPage(kPageDS);
+        if (ColorButton("Workshop settings", x, y, w, h, 0x344A61, 0x435D78, gFonts.game)) { mDsCategory=0; GoToPage(kPageDS); }
     }
 
     // ---- what Android hands over ----
@@ -47,12 +48,12 @@
         if (Ds::TakeRecompaFile(file)) DsImport(s, file); // (one a frame, each is 64 MiB)
         std::string release;
         if (!Ds::TakeRelease(release)) return;
-        const char* title = "Diaulos DS";
+        const char* title = "Diaulos Workshop";
         if (release == "=") {
             DsMessage(title, Tr("No newer release available."));
         } else if (release == "-") {
             DsMessage(title, Tr("Could not check GitHub. Try again later."));
-        } else if (DsConfirm(title, TrF("Diaulos DS {0} is available.", release), Tr("Open page"))) {
+        } else if (DsConfirm(title, TrF("Diaulos Workshop {0} is available.", release), Tr("Open page"))) {
             SDL_OpenURL(("https://github.com/UribeJr/diaulos-workshop/releases/tag/" + release).c_str());
         }
     }
@@ -89,14 +90,14 @@
         }
         if (readable) {
             if (!DsConfirm(title, TrF("Backup from {0} with {1} saves. Replace all settings and use its saves? Your current "
-                                      "saves are kept as files. Diaulos DS closes afterwards.", pack.created, pack.SaveCount()),
+                                      "saves are kept as files. Diaulos Workshop closes afterwards.", pack.created, pack.SaveCount()),
                            title)) {
                 return;
             }
             Store(s); // (the copy of the earlier config is complete)
             if (DsBackup::Restore(pack, directory, error)) {
                 if (pack.hasFavorites) DexFavorites(&pack.favorites);
-                DsMessage(title, Tr("Everything is restored. Diaulos DS closes now. ROMs are not in the backup: after a new "
+                DsMessage(title, Tr("Everything is restored. Diaulos Workshop closes now. ROMs are not in the backup: after a new "
                                     "install, load them again."));
                 fflush(nullptr);
                 _exit(0);
@@ -209,100 +210,99 @@
     }
 
     void DsPage() {
-        const float x = 16, y = 62, w = DesignW() - 32, h = 366;
-        ImDrawList* dl = ImGui::GetWindowDrawList();
-        dl->AddRectFilled(P(x, y), P(x + w, y + h), Hex(Theme::card), 8 * mScale);
-        dl->AddRect(P(x, y), P(x + w, y + h), Hex(Theme::cardBorder), 8 * mScale);
-        PanelTitle(x, y, x + w - 108, "DIAULOS DS", Tr("The second screen below the game."));
-        if (Button(Tr("Done"), x + w - 108, y + 9, 94, 26)) GoToPage(kPageHome);
-        dl->AddRectFilled(P(x, y + 44), P(x + w, y + 45), Hex(Theme::cardBorder));
-        BeginScroll("diaulos-ds", x, y + 46, w, h - 50);
-        EndScroll(DsRows(x + 14, y + 60, x + 190, x + 370, x + w - 20) + 4);
-        mDefaultFocus = 2; // the first setting (0: the header's Files & help, 1: Done)
-        if (Button(Tr("Back"), 16, 444, 160, 48, gFonts.game)) GoToPage(kPageHome);
+        const float x=16,y=62,w=DesignW()-32,h=426;
+        ImDrawList* dl=ImGui::GetWindowDrawList();
+        dl->AddRectFilled(P(x,y),P(x+w,y+h),Hex(Theme::card),12*mScale);
+        dl->AddRect(P(x,y),P(x+w,y+h),Hex(Theme::cardBorder),12*mScale);
+        Text(x+16,y+12,"WORKSHOP SETTINGS",gFonts.game,Theme::text);
+        Fit(x+290,y+15,w-430,"Choose how you play. Your game rules remain intact.",gFonts.body,Theme::dim);
+        if (Button(Tr("Back"),x+w-112,y+8,96,34,gFonts.game)) { GoToPage(kPageHome); return; }
+        const char* tabs[]={"Display","Team builder","Battle guide","Game rules","Files & updates"};
+        float tw=(w-32-4*8)/5;
+        for(int i=0;i<5;i++) {
+            bool selected=mDsCategory==i;
+            if(ColorButton(tabs[i],x+16+i*(tw+8),y+52,tw,42,selected?0x3D5873:Theme::button,
+                           selected?0x526F8B:Theme::buttonHover,gFonts.game)) {
+                mDsCategory=i;
+                mFocusReset=true;
+            }
+        }
+        float scrollY=y+106;
+        BeginScroll("workshop-settings-"+std::to_string(mDsCategory),x,scrollY,w,h-114);
+        EndScroll(DsRows(x+16,scrollY+6,x+w-230,x+w-20)+8);
+        mDefaultFocus=2+mDsCategory;
     }
 
-    // The settings; returns the design y under the last one
-    float DsRows(float lx, float ry, float cx, float tx, float right) {
-        const auto choose = [&](const char* name, const char* id, bool on, const char* hint) {
-            const float nameH = Hint(lx, ry + 5, cx - lx - 8, 40, name, Theme::text, gFonts.body);
-            const float hintH = Hint(tx, ry + 1, right - tx, 88, hint);
-            const int c = Choice(id, { Tr("On"), Tr("Off") }, on ? 0 : 1, cx, ry);
-            ry += std::max({ 52.0f, nameH + 14, hintH + 14 });
-            return c;
+    // Separate categories, large touch targets, concise descriptions, and one state button per setting.
+    float DsRows(float lx,float ry,float cx,float right) {
+        ImDrawList* dl=ImGui::GetWindowDrawList();
+        const auto choose=[&](const char* name,const char* id,bool on,const char* hint) {
+            const float labelW=cx-lx-24;
+            const std::string lines=Wrap(gFonts.body,labelW,hint);
+            const float height=std::max(68.0f,40.0f+FontUnits(gFonts.body)*(1+std::count(lines.begin(),lines.end(),'\n')));
+            dl->AddRectFilled(P(lx-4,ry),P(right,ry+height-6),Hex(Theme::window),9*mScale);
+            Fit(lx+10,ry+10,labelW,name,gFonts.game,Theme::text);
+            Hint(lx+10,ry+32,labelW,height-34,hint,Theme::dim,gFonts.body);
+            ImGui::PushID(id);
+            bool pressed=ColorButton(on?Tr("On"):Tr("Off"),cx+30,ry+(height-42)/2,150,36,
+                                      on?0x23674C:0x343D4C,on?0x2C815F:Theme::buttonHover,gFonts.game);
+            ImGui::PopID();
+            ry+=height;
+            return pressed?(on?1:0):-1;
         };
-        const auto row = [&](const char* name, const char* cvar, bool standard, const char* hint) {
-            const int c = choose(name, cvar, CVarGetInteger(cvar, standard) != 0, hint);
-            if (c < 0) return;
-            CVarSetInteger(cvar, c == 0);
-            CVarSave();
-            DiaulosDsReadSettings();
+        const auto row=[&](const char* name,const char* cvar,bool standard,const char* hint) {
+            const int c=choose(name,cvar,CVarGetInteger(cvar,standard)!=0,hint);
+            if(c<0)return;
+            CVarSetInteger(cvar,c==0);CVarSave();DiaulosDsReadSettings();
         };
-        row(Tr("Lower screen"), "gDS.Panel", true,
-            Tr("Shows your team, its moves and the opponent on the second screen and takes touches there. Sending in "
-               "another Pokémon needs a second tap."));
-        row(Tr("Touch controller"), "gDS.Touch", false,
-            Tr("Enable virtual buttons. On one screen this restores the split game and controller layout."));
-        row(Tr("One screen"), "gDS.Split", true,
-            Tr("Full-screen game with an optional panel and Workshop shortcut. Enable Touch controller for the old split layout."));
-        row(Tr("OLED black"), "gDS.Oled", false, Tr("A black background for the lower screen, with outlined cards."));
-        row(Tr("Opponent info"), "gDS.Foe", true,
-            Tr("The opposing Pokémon's name, level, types, HP bar and status above your team."));
-        row(Tr("Animated HP bars"), "gDS.Animate", true, Tr("HP bars run to their new value instead of jumping."));
-        row(Tr("Move details"), "gDS.Details", true,
-            Tr("Hold a move on the lower screen to read its type, power, accuracy and description."));
-        row(Tr("Effectiveness"), "gDS.Matchup", false,
-            Tr("Each move shows how well its type works against the opponent, by the battle rules you chose."));
-        row(Tr("Stat changes"), "gDS.Stages", true,
-            Tr("Raised and lowered stats of both Pokémon, as they are when you choose."));
-        row(Tr("Battle advice"), "gDS.BattleAdvice", false,
-            Tr("While you choose in a battle against the computer: a star marks the move that helps most right now, or "
-               "the Pokémon to switch to when that is clearly better. A hint, no promise."));
-        row(Tr("Pokédex and type chart"), "gDS.Dex", true,
-            Tr("Two tabs on the lower screen: all 251 Pokémon with base stats and weaknesses, and the type chart. Both "
-               "follow the battle rules."));
-        // Upstream's Uber rentals (Enhancements > Gameplay), the same setting: the five are all that the game's rental
-        // tables leave out. The Poke Cup's rules ban them, and the Little Cup already rents all it allows.
-        const int c = choose(Tr("All rental Pokémon"), "ds-rentals", Port_Enh_UberRentalsEnabled() != 0,
-            Tr("Mewtwo, Mew, Lugia, Ho-Oh and Celebi can be rented wherever the rules allow them. The game already rents "
-               "out all others. The same switch as Uber rentals."));
-        if (c >= 0) Port_Enh_SetUberRentalsEnabled(c == 0);
-        row(Tr("Prime Cup with four leagues"), "gDS.PrimeCup", false,
-            Tr("The Prime Cup gets the Poké, Great, Ultra and Master Ball, each with eight new trainers. Its progress is kept "
-               "apart from the save; the Rival still asks for the game's own Prime Cup, which is there with this off."));
-        row(Tr("Switch after KO"), "gDS.KoSwitch", false,
-            Tr("When the computer has to replace a fainted Pokémon, you may switch first: BATTLE stays in, POKéMON opens "
-               "your team. The match timers wait."));
-        if (CVarGetInteger("gDS.KoSwitch", 0)) {
-            row(Tr("Next opponent"), "gDS.KoNext", false,
-                Tr("Names the computer's next Pokémon before you choose. With the team helper on, the lower screen also "
-                   "suggests whether to switch."));
+        if(mDsCategory==0) {
+            row("One screen","gDS.Split",true,"Full-size gameplay and a dismissible panel. Restart the game to apply.");
+            row("Virtual controller","gDS.Touch",false,"On-screen buttons and split layout. Leave off on a Retroid with physical controls.");
+            row("Second screen","gDS.Panel",true,"Show the companion on a separate display when One screen is off.");
+            row("OLED black","gDS.Oled",false,"Pure black companion backdrop with high-contrast outlines.");
+            row("Animated HP bars","gDS.Animate",true,"Smooth health changes in the companion panel.");
+            return ry;
         }
-        row(Tr("Team helper"), "gDS.Team", false,
-            Tr("On the battle order screen: who is strong or weak against whom. Tap an opponent for its weaknesses and your "
-               "best moves. A star marks the suggested three, 1 the one to begin with."));
-        row(Tr("Team building"), "gDS.Pick", true,
-            Tr("While you enter or register a team: pick your six by touch, from the rentals and your own Pokémon."));
-        if (CVarGetInteger("gDS.Pick", 1)) {
-            row(Tr("Team suggestion"), "gDS.Advice", false,
-                Tr("Suggests six for the cup, ball and round, for the Gym Leader Castle and the Rival. Calculated from the "
-                   "opponents' real moves, stats and items."));
-            if (CVarGetInteger("gDS.Advice", 0)) {
-                row(Tr("Created Pokémon"), "gDS.Create", false,
-                    Tr("Adds Pokémon the app creates to the list and the suggestion: the cup's rentals with good moves they "
-                       "can learn, the highest regular stats and an item each. Far stronger than the rentals."));
+        if(mDsCategory==1) {
+            row("Team building & Workshop","gDS.Pick",true,"Build and save your own team from the team selection screen.");
+            if(CVarGetInteger("gDS.Pick",1)) {
+                row("Team suggestion","gDS.Advice",false,"Suggest a team for the current cup and opponents.");
+                if(CVarGetInteger("gDS.Advice",0))
+                    row("Created Pokémon","gDS.Create",false,"Upstream optimized rentals with max training and items. Not needed for natural Workshop builds.");
             }
+            const int c=choose("All rental Pokémon","ds-rentals",Port_Enh_UberRentalsEnabled()!=0,
+                "Add missing legendary rentals in cups where their species are allowed.");
+            if(c>=0)Port_Enh_SetUberRentalsEnabled(c==0);
+            return ry;
         }
-        row(Tr("Tools tab"), "gDS.Tools", false,
-            Tr("A tab on the lower screen with volumes, sound delay, frame rate, memory and the diagnostics report."));
+        if(mDsCategory==2) {
+            row("Opponent info","gDS.Foe",true,"Show name, level, typing, HP and status.");
+            row("Move details","gDS.Details",true,"Hold a move to view power, accuracy and description.");
+            row("Effectiveness","gDS.Matchup",false,"Show each move's type matchup against the opponent.");
+            row("Stat changes","gDS.Stages",true,"Show stat increases and decreases for both Pokémon.");
+            row("Battle advice","gDS.BattleAdvice",false,"Suggest the best move or switch against the computer.");
+            row("Pokédex & type chart","gDS.Dex",true,"View species, stats, weaknesses and type charts.");
+            row("Team helper","gDS.Team",false,"On the battle order screen, compare your team against opponents.");
+            row("Tools tab","gDS.Tools",false,"View performance, audio settings and diagnostics.");
+            return ry;
+        }
+        if(mDsCategory==3) {
+            row("Prime Cup with four leagues","gDS.PrimeCup",false,"Add four leagues with new trainers. Progress remains separate from the original Cup.");
+            row("Switch after KO","gDS.KoSwitch",false,"Choose whether to switch when the opponent must replace a fainted Pokémon.");
+            if(CVarGetInteger("gDS.KoSwitch",0))
+                row("Next opponent","gDS.KoNext",false,"Reveal the next opposing Pokémon before you decide whether to switch.");
+            return ry;
+        }
 
-        const float wide = 172;
-        const auto action = [&](const char* name, const char* button, const char* hint, float left) {
-            if (left == cx) {
-                Hint(lx, ry + 5, cx - lx - 8, 40, name, Theme::text, gFonts.body);
-                Hint(cx + 2 * (wide + 10), ry + 1, right - cx - 2 * (wide + 10), 88, hint);
+        // Backup and update actions retain the original save and confirmation paths.
+        const float wide=174;
+        cx=lx+225;
+        const auto action=[&](const char* name,const char* button,const char* hint,float left) {
+            if(left==cx) {
+                Fit(lx+8,ry+5,cx-lx-12,name,gFonts.game,Theme::text);
+                Hint(lx+8,ry+38,right-lx-16,36,hint,Theme::dim,gFonts.body);
             }
-            return Button(button, left, ry, wide, 34);
+            return Button(button,left,ry,wide,34,gFonts.body);
         };
         State& s = *mState;
         if (action(Tr("Save file"), Tr("Back up save"), Tr("Restoring asks first and keeps the previous file."), cx)) {
@@ -314,9 +314,9 @@
             }
         }
         if (action("", Tr("Restore save"), "", cx + wide + 10)) Pick(&mRestore, false, kSaveFilter, 2, "", true);
-        ry += 60;
+        ry += 79;
         if (action(Tr("Everything"), Tr("Back up everything"),
-                   Tr("All settings, saves, records and Pokédex favorites in one file, for a new install. ROMs are not included."),
+                   "Settings, Stadium and handheld saves, records and Pokédex favorites. Workshop presets not included.",
                    cx)) {
             std::string path, error;
             Store(s);
@@ -327,21 +327,23 @@
             }
         }
         if (action("", Tr("Restore everything"), "", cx + wide + 10)) Pick(&mPack, false, kBackupFilter, 2);
-        ry += 72;
+        ry += 84;
+        cx=right-210;
         row(Tr("Automatic update check"), "gDS.AutoUpdate", false,
             Tr("Asks GitHub for a newer release when the launcher opens, at most once a day. Nothing is installed by itself."));
+        cx=lx+225;
         ImGui::BeginDisabled(Ds::CheckingRelease());
         if (action(Tr("Updates"), Ds::CheckingRelease() ? Tr("Checking GitHub...") : Tr("Check for updates"), "", cx)) {
             Ds::CheckRelease(false);
         }
         ImGui::EndDisabled();
-        ry += 52;
+        ry += 72;
         if (Ds::RecompaInstalled()) {
             if (action("Recompa", Tr("Pick with Recompa"), Tr("Takes the ROM from the Recompa app."), cx)) {
                 Ds::RequestRecompa("rom");
             }
             if (Ds::RecompaListed() && action("", Tr("Open page"), "", cx + wide + 10)) Ds::OpenRecompa();
-            ry += 52;
+            ry += 72;
         }
         return ry;
     }
