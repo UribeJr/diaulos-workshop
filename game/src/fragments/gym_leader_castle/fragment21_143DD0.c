@@ -1,4 +1,5 @@
 #include "global.h"
+#include "ds/orange.h"
 #include "fragment21.h"
 // Prototypes of functions defined in other files (from their definitions; tools/add_prototypes.py)
 void Audio_FadeOutMusic(s32);
@@ -124,7 +125,7 @@ s32 func_82503F28(s32 arg0, s32 arg1) {
                         rec = &a2->entries[arg1 - 1];
                         gCastleScreen.result_index = rec->id - 1;
                         a1 = &gCastleSlots[arg1 - 1];
-                        if (a2->unk_08 == 0 && a1->trainerData[0] == 1) {
+                        if (DiaulosDsOrangeActive() || (a2->unk_08 == 0 && a1->trainerData[0] == 1)) {
                             state = 7;
                             func_82507BFC();
                             Audio_PlayCue(0x8D);

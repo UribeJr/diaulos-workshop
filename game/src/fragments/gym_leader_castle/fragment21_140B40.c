@@ -1,5 +1,10 @@
 #include "global.h"
 #include "ds/orange.h"
+#ifdef __ANDROID__
+#include "ds/orange_map.h"
+#include "44E70.h"
+#include "47580.h"
+#endif
 #include "enhancements/enhancements.h" // PORT: extra Gym Leader Castle trainers, the castle's Cup format
 #include "fragment21.h"
 #include "4F800.h" // PORT: UiTextNode_Draw / UiImageNode_Draw for the Cup format's labels
@@ -1360,14 +1365,150 @@ static void Castle_DrawCupLabels(void) {
     }
 }
 
+#ifdef __ANDROID__
+// The native Castle state machine still owns trainer confirmation/launch/result.
+// Orange League supplies a separate fullscreen scene and never draws the stock
+// map tree, original map labels, or the stock trainer preview window.
+#if __has_include("ds/orange_map_art.inc")
+#include "ds/orange_map_art.inc"
+#define ORANGE_HAS_MAP 1
+#else
+#define ORANGE_HAS_MAP 0
+#endif
+static u8 sOrangeMapPixels[320*240*2];
+static u8 sOrangePortraitTiles[5][64*64*2];
+static s32 sOrangeMapReady;
+static void OrangeMapPrepare(void) {
+    if (sOrangeMapReady) return;
+    for (int t=0;t<300;t++) for (int y=0;y<16;y++) for (int x=0;x<16;x++) {
+#if ORANGE_HAS_MAP
+        u16 value=kOrangeMapTiles[t*256+y*16+x];
+#else
+        // Safe standalone ocean fallback when the optional art header is absent.
+        int py=(t/20)*16+y, px=(t%20)*16+x;
+        u16 value=(u16)((2<<11)|((12+py/24)<<6)|((21+(px/40)%5)<<1)|1);
+#endif
+        OrangeMapStoreTilePixel(sOrangeMapPixels,t,x,y,value);
+    }
+    for(int stage=0;stage<5;stage++) for(int y=0;y<64;y++) for(int x=0;x<64;x++) {
+        u32 rgba=DiaulosDsOrangePortraitPixel(stage,x-3,y-3);
+        u16 value=rgba?((rgba>>16)&0xF800)|((rgba>>13)&0x07C0)|((rgba>>10)&0x003E)|1:0x190D;
+        OrangeMapStoreTilePixel(sOrangePortraitTiles[stage],(y/16)*4+x/16,x%16,y%16,value);
+    }
+    sOrangeMapReady=1;
+}
+static void OrangeMapTextureMode(void) {
+    Gfx_ResetScreenScissor();
+    gDPPipeSync(D_800D0510++);
+    gDPSetCycleType(D_800D0510++,G_CYC_1CYCLE);
+    gDPSetTextureFilter(D_800D0510++,G_TF_BILERP);
+    gDPSetAlphaCompare(D_800D0510++,G_AC_NONE);
+    gDPSetCombineMode(D_800D0510++,G_CC_DECALRGBA,G_CC_DECALRGBA);
+    gDPSetRenderMode(D_800D0510++,G_RM_OPA_SURF,G_RM_OPA_SURF2);
+}
+static void OrangeMapRect(int x,int y,int w,int h,unsigned rgb) {
+    Gfx_FillRectRgb(x,y,w,h,(u8)(rgb>>16),(u8)(rgb>>8),(u8)rgb);
+}
+static void OrangeMapDot(int x,int y,int radius,unsigned rgb) {
+    for(int row=-radius;row<=radius;row++) {
+        int half=radius;
+        while(half*half+row*row>radius*radius) --half;
+        OrangeMapRect(x-half,y+row,2*half+1,1,rgb);
+    }
+}
+static void OrangeMapRoute(int a,int b,int progress) {
+    int x=kOrangeMapNodes[a].x,y=kOrangeMapNodes[a].y;
+    int dx=kOrangeMapNodes[b].x-x,dy=kOrangeMapNodes[b].y-y;
+    for(int i=2;i<15;i++) {
+        int px=x+dx*i/16,py=y+dy*i/16;
+        OrangeMapDot(px,py,2,b<=progress?0xF9E7A2:0x607E8B);
+    }
+}
+static void OrangeMapDraw(int selected) {
+    const int progress=DiaulosDsOrangeProgress();
+    if(selected<0||selected>=5)selected=0;
+    OrangeMapPrepare();
+    OrangeMapTextureMode();
+    Gfx_DrawTiledBackground(sOrangeMapPixels);
+    gSPDisplayList(D_800D0510++,D_80094D90);
+    for (int i=1;i<5;i++) OrangeMapRoute(i-1,i,progress);
+    // Restrained dark bars frame the sea chart rather than reusing castle UI.
+    OrangeMapRect(0,0,640,59,0x102638);
+    OrangeMapRect(0,57,640,2,0xE6BE73);
+    OrangeMapRect(0,385,640,95,0x102638);
+    OrangeMapRect(0,385,640,2,0xE6BE73);
+    for (int i=0;i<5;i++) {
+        int x=kOrangeMapNodes[i].x,y=kOrangeMapNodes[i].y;
+        int status=OrangeMapState(i,progress);
+        unsigned shade=status==2?0x3DBA90:status==1?0xF9CC60:0x536A7B;
+        if(i==selected) OrangeMapDot(x,y,20,0xFFF2CF);
+        OrangeMapDot(x,y,16,0x102638);
+        OrangeMapDot(x,y,13,shade);
+        OrangeMapRect(x-47,y+21,94,21,0x102638);
+    }
+    // Five distinct progression pips, replacing the native game's castle badges.
+    for (int i=0;i<5;i++) {
+        int x=485+i*29;
+        OrangeMapDot(x,28,10,0x455867);
+        OrangeMapDot(x,28,7,i<progress?0x6DE2C0:i==selected?0xF9CC60:0x172F41);
+    }
+    OrangeMapRect(13,395,80,80,0xE6BE73);
+    OrangeMapRect(15,397,76,76,0x162B3D);
+    OrangeMapTextureMode();
+    // 16-pixel tiles fit the N64 TMEM limit. 64x64 artwork is enlarged to 76x76.
+    for(int ty=0;ty<4;ty++) for(int tx=0;tx<4;tx++) {
+        u8* tile=sOrangePortraitTiles[selected]+512*(ty*4+tx);
+        int x=15+tx*19,y=397+ty*19;
+        gDPLoadTextureBlock(D_800D0510++,tile,G_IM_FMT_RGBA,G_IM_SIZ_16b,16,16,0,
+            G_TX_CLAMP,G_TX_CLAMP,G_TX_NOMASK,G_TX_NOMASK,G_TX_NOLOD,G_TX_NOLOD);
+        gSPTextureRectangle(D_800D0510++,x<<2,y<<2,(x+19)<<2,(y+19)<<2,
+            G_TX_RENDERTILE,0,0,862,862);
+    }
+    Font_ResetDrawState();
+    Font_SetActive(16,0);
+    Font_SetEnvColor(255,240,204,255);
+    Font_Printf(17,8,"ORANGE ISLANDS");
+    Font_SetActive(8,0);
+    Font_SetEnvColor(177,211,226,255);
+    Font_Printf(18,35,"ORANGE LEAGUE  /  CHALLENGE MAP");
+    Font_SetEnvColor(255,240,204,255);
+    for(int i=0;i<5;i++) {
+        int x=kOrangeMapNodes[i].x,y=kOrangeMapNodes[i].y;
+        int status=OrangeMapState(i,progress);
+        Font_SetEnvColor(status?255:151,status?247:168,status?228:181,255);
+        Font_PrintfAligned(x,y-8,1,"%d",i+1);
+        Font_PrintfAligned(x,y+23,1,"%s",kOrangeMapNodes[i].name);
+    }
+    Font_SetEnvColor(255,240,204,255);
+    Font_SetActive(16,0);
+    Font_Printf(107,396,"%s",DiaulosDsOrangeTrainer(selected));
+    Font_SetActive(8,0);
+    Font_SetEnvColor(177,211,226,255);
+    Font_Printf(109,422,"%s",kOrangeMapNodes[selected].challenge);
+    Font_Printf(109,445,"%s",kOrangeMapNodes[selected].badge);
+    Font_SetEnvColor(255,240,204,255);
+    Font_Printf(401,397,"%d / 5 cleared",progress);
+    Font_Printf(401,423,"D-PAD  Select island");
+    Font_Printf(401,448,"A  Challenge   B  Exit");
+    Font_EndDraw();
+}
+#endif
+
 void func_82503840(void) {
     BgStage_DrawFrame();
     if (func_8250865C() == 0) {
+#ifdef __ANDROID__
+        if (DiaulosDsOrangeActive()) {
+            OrangeMapDraw(gCastle.config->entries[gCastle.cursor].trainerId-DS_ORANGE_FIRST_ROOM);
+        } else
+#endif
+        {
         func_82503750();
         UiTree_Draw(gCastleScreen.uiTree);
         Castle_DrawCupLabels(); // PORT: the castle's Cup format
         func_8250771C();
         func_81700908();
+        }
     }
     func_825020A8();
     BgStage_AdvanceFrame();
@@ -1468,7 +1609,11 @@ s32 func_82503988(void) {
         }
     }
     if ((b & 0xF00) && DiaulosDsOrangeActive()) {
-        s32 target = rec->trainerId + ((b & (0x800 | 0x100)) ? 1 : -1);
+        s32 target = rec->trainerId;
+#ifdef __ANDROID__
+        target = DS_ORANGE_FIRST_ROOM + OrangeMapTarget(rec->trainerId-DS_ORANGE_FIRST_ROOM,
+                                                        DiaulosDsOrangeProgress(),b);
+#endif
         r = -1;
         for (s32 j=0;j<menu->count;++j) {
             if (menu->entries[j].trainerId == target && gCastleSlots[j].visible) { r=j; break; }
