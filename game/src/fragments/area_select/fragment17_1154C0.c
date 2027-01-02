@@ -1,4 +1,6 @@
 #include "global.h"
+#include "ds/tower.h"
+#include "ds/orange.h"
 #include "fragment17.h"
 #include "4F800.h"
 #include "517E0.h"
@@ -453,7 +455,10 @@ void AreaSelect_InitSceneState(s32 arg0, s32 arg1, s32 arg2) {
         sMobileStadiumVisible = 0;
     }
     D_8220EB94 = arg2;
-    Save_LoadSuspendRecord((u8 *)((AreaSelectContext *)sSceneContext)->outputCtx + 8, NULL);
+    u8* suspend = (u8 *)((AreaSelectContext *)sSceneContext)->outputCtx + 8;
+    // A mod uses its independent checkpoint. Preserve the normal native suspend slot.
+    if (DiaulosDsTowerPending() || DiaulosDsOrangeRequested()) *(u16*)suspend = 0xFFFF;
+    else Save_LoadSuspendRecord(suspend, NULL);
 }
 
 

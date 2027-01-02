@@ -470,7 +470,7 @@ void Game_State09_GymLeaderCastle(void) {
                 } else {
                     state = 4;
                 }
-            }
+            } else if (orange) { state = 2; }
             break;
         case 4:
             Audio_SetModeBlocking(9, 0, 0);
@@ -485,7 +485,7 @@ void Game_State09_GymLeaderCastle(void) {
                     Port_GlcExtra_TestStage(BattleSetup_GetStageForRoom(BattleSetup_GetModeCode(), BattleSetup_GetRoom(), BattleSetup_GetBattleIndex()),
                                             BattleSetup_GetRoom(), BattleSetup_GetBattleIndex()),
                     BattleSetup_GetRoom(), BattleSetup_GetBattleIndex()));
-            }
+            } else if (orange) { state = 2; }
             break;
         case 5:
             sp2D8 = BattleSetup_BuildOrderSelectArgs();
@@ -497,7 +497,7 @@ void Game_State09_GymLeaderCastle(void) {
                 } else {
                     state = 6;
                 }
-            }
+            } else if (orange) { state = 2; }
             break;
         case 6:
             var_s6 = -1;
@@ -527,7 +527,7 @@ void Game_State09_GymLeaderCastle(void) {
                 // The native engine's result byte is the source of truth, not the menu choice.
                 u8* battleResult = (u8*)context->unk_2C;
                 int orangeWin = orange && (battleResult[7] == 0 || battleResult[7] == 4);
-                if (orangeWin) DiaulosDsOrangeWin(BattleSetup_GetRoom());
+                const int orangeRecorded = !orangeWin || DiaulosDsOrangeWin(BattleSetup_GetRoom());
                 s32 result = Fragment_LoadAndCall((((u32)D_82600000 & 0x0FF00000) >> 20) - 0x10, fragment20_ROM_START, fragment21_ROM_START, 2, context->unk_2C);
                 if (Port_Enh_GlcContinuesMode() != 0) {
                     // PORT: Continues in the Gym Leader Castle: keep the count fragment20 changed (earned or spent),
@@ -537,6 +537,7 @@ void Game_State09_GymLeaderCastle(void) {
                         result = 1;
                     }
                 }
+                if (orange && !orangeRecorded) { state=2; var_s6=-1; break; }
                 switch (result) {
                 case 1: // PORT: (only from the Continues in the Gym Leader Castle menus) the same battle again
                     state = 4;

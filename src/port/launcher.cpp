@@ -4645,20 +4645,23 @@ class LauncherWindow : public Ship::GuiWindow {
             const float cx=bx+card/2,cy=top+73;
             dl->AddCircleFilled(P(cx,cy),32*mScale,Hex(available?0xE6B76F:0xB9C7BA));
             // Portrait pixels share the mod's in-game original trainer art (see orange.c).
+            const float q=56.f/DS_ORANGE_PORTRAIT_SIZE;
             for(int py=0;py<DS_ORANGE_PORTRAIT_SIZE;++py) {
-                for(int px=0;px<DS_ORANGE_PORTRAIT_SIZE;++px) {
-                    const uint32_t rgb=DiaulosDsOrangePortraitPixel(i,px,py);
-                    if(rgb) {
-                        const float q=56.f/DS_ORANGE_PORTRAIT_SIZE;
-                        dl->AddRectFilled(P(cx-28+px*q,cy-28+py*q),P(cx-28+(px+1)*q,cy-28+(py+1)*q),Hex(rgb,available?1.f:.45f));
+                for(int px=0;px<DS_ORANGE_PORTRAIT_SIZE;) {
+                    const uint32_t rgba=DiaulosDsOrangePortraitPixel(i,px,py);
+                    int end=px+1;
+                    while(end<DS_ORANGE_PORTRAIT_SIZE&&DiaulosDsOrangePortraitPixel(i,end,py)==rgba) ++end;
+                    if(rgba&255u) {
+                        dl->AddRectFilled(P(cx-28+px*q,cy-28+py*q),P(cx-28+end*q,cy-28+(py+1)*q),Hex(rgba>>8,available?1.f:.45f));
                     }
+                    px=end;
                 }
             }
             Fit(bx+8,top+112,card-16,DiaulosDsOrangeTrainer(i),gFonts.title,ink);
             Fit(bx+8,top+135,card-16,DiaulosDsOrangeIsland(i),gFonts.small,ink);
             Fit(bx+8,top+159,card-16,done?"CLEARED":available?"CHALLENGE":"LOCKED",gFonts.small,done?0xAB4E25:ink);
         }
-        Paragraph(x+20,y+313,w-40,"Enter White City, then Gym Leader Castle. Defeat each island leader, then Drake. Your normal Castle progress stays separate.",gFonts.body,Theme::ink);
+        Paragraph(x+20,y+313,w-40,"Enter White City, then Gym Leader Castle. Bring a Level 50 Workshop team, defeat four island leaders, then Drake. Regular Castle progress stays separate.",gFonts.body,Theme::ink);
         const bool ready=CheckRom(s.rom).empty()&&cleared>=0;
         if(cleared<0) Fit(x+20,y+350,w-40,"Orange Islands save could not be read.",gFonts.game,Theme::coral);
         ImGui::BeginDisabled(!ready);

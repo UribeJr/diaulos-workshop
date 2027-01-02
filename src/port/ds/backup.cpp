@@ -26,7 +26,7 @@ constexpr size_t kSaveLimit = 1u << 20;
 constexpr const char* kStadium = "stadium"; // the one save of Stadium 2 itself
 constexpr const char* kSaveKey = "gLauncher.Save";
 // What the port and the Prime Cup keep beside it
-constexpr const char* kSides[] = { ".hue", ".shiny", ".memory", ".glccup", ".jpdecor", ".primecup" };
+constexpr const char* kSides[] = { ".hue", ".shiny", ".memory", ".glccup", ".jpdecor", ".primecup", ".tower-25", ".tower-50", ".tower-75", ".tower-100", ".orange" };
 
 bool ReadFile(const fs::path& path, std::vector<uint8_t>& data, size_t limit) {
     std::error_code ec;

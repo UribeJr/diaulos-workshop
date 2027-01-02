@@ -7,6 +7,7 @@ extern "C" {
 #endif
 #define DS_ORANGE_FIRST_TABLE 100
 #define DS_ORANGE_STAGES 5
+#define DS_ORANGE_PORTRAIT_SIZE 58
 #define DS_ORANGE_FIRST_ROOM 5
 #ifdef __ANDROID__
 void DiaulosDsOrangeRequest(int enabled);

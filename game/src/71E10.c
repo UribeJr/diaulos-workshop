@@ -1,6 +1,7 @@
 #include "global.h"
 #include "71E10.h"
 #include "ds/tower.h"
+#include "ds/orange.h"
 #include "728D0.h"
 #include "enhancements/gags.h" // PORT: the gags (joke enhancements, off by default)
 
@@ -169,6 +170,14 @@ BattleRules *BattleRules_GetPreset(s32 arg0) {
         rules->maxLevel = DiaulosDsTowerLevel();
         rules->unk_40 &= ~((1u << 30) | (1u << 29));
         return rules;
+    }
+    if (native && arg0 == 6 && DiaulosDsOrangeActive()) {
+        static BattleRules orange;
+        orange = *native;
+        orange.minLevel = 1;
+        orange.maxLevel = 50;
+        orange.unk_40 &= ~((1u << 30) | (1u << 29));
+        return &orange;
     }
     return native;
 }

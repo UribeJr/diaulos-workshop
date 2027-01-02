@@ -1179,6 +1179,11 @@ void func_82502EBC(s32 arg0, s32 arg1) {
                     }
                 }
             }
+            if (DiaulosDsOrangeActive() &&
+                (args->value1 < 0 || args->value1 >= count || !gCastleSlots[args->value1].visible)) {
+                args->value1 = 0;
+                for (i = 0; i < count; ++i) if (gCastleSlots[i].visible) args->value1 = i;
+            }
             gCastle.cursor = args->value1;
             break;
         case 3:
@@ -1462,6 +1467,13 @@ s32 func_82503988(void) {
             }
         }
     }
+    if ((b & 0xF00) && DiaulosDsOrangeActive()) {
+        s32 target = rec->trainerId + ((b & (0x800 | 0x100)) ? 1 : -1);
+        r = -1;
+        for (s32 j=0;j<menu->count;++j) {
+            if (menu->entries[j].trainerId == target && gCastleSlots[j].visible) { r=j; break; }
+        }
+    }
     switch (r) {
         case -2:
             flag = 1;
@@ -1519,7 +1531,9 @@ s32 func_82503988(void) {
             Audio_PlayCue(0x10E);
         } else if (b & 0x8000) {
             ret = gCastle.cursor + 1;
-        } else if ((rec->unk_2E != 0 || DiaulosDsOrangeActive()) && (b & 0x4000)) {
+        } else if (DiaulosDsOrangeActive() && (b & 0x4000)) {
+            ret = -1; Audio_PlayCue(3);
+        } else if (rec->unk_2E != 0 && (b & 0x4000)) {
             if (menu->unk_0A == 1) {
                 ret = -3;
                 gCastle.nextMenu = menu->unk_26;
@@ -1529,7 +1543,7 @@ s32 func_82503988(void) {
                 ret = -1;
                 Audio_PlayCue(3);
             }
-        } else if ((gCastle.unk_04 != 0 && (menu->buttons & b)) || flag) {
+        } else if (!DiaulosDsOrangeActive() && ((gCastle.unk_04 != 0 && (menu->buttons & b)) || flag)) {
             ret = -3;
             gCastle.nextMenu = menu->unk_26;
             func_82507BFC();
@@ -1538,7 +1552,7 @@ s32 func_82503988(void) {
                 Audio_PlayCue(0x12);
                 Audio_FadeOutMusic(Display_GetRefreshRate());
             }
-        } else if (menu->unk_0C != 0 && (b & 0x10)) {
+        } else if (!DiaulosDsOrangeActive() && menu->unk_0C != 0 && (b & 0x10)) {
             func_82507C48();
             ret = -2;
             gCastle.nextMenu = 4;

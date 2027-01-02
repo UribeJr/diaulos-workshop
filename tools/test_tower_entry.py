@@ -47,6 +47,7 @@ void func_8006CAC0(void*p){assert(p==&prime);}
 int DiaulosDsTowerPending(void){return pending;}
 int DiaulosDsTowerBegin(void){assert(whiteSeen&&cupSeen&&audioReady);active=failBegin?0:pending;return active;}
 int DiaulosDsTowerActive(void){return active!=0;}
+int DiaulosDsOrangeActive(void){return 0;}
 int DiaulosDsTowerLevel(void){return active;}
 int DiaulosDsTowerIndex(void){return 4;}
 void DiaulosDsTowerEnd(void){active=0;}
