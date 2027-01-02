@@ -972,7 +972,7 @@ void func_82602A0C(void) {
         temp_v0_2 = func_82602930(var_s0);
         var_s0 = temp_v0_2;
     } while (temp_v0_2 != 4);
-    if ((sp22 == 0x300) || (sp22 == 0x600)) {
+    if (!DiaulosDsOrangeActive() && ((sp22 == 0x300) || (sp22 == 0x600))) {
         func_826028E0(sp24);
     }
 }

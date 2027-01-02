@@ -442,6 +442,7 @@ void Game_State09_GymLeaderCastle(void) {
             } else {
                 // PORT: the castle's Cup format (glc_cups.c) enters a cup through its first node
                 func_80067AE0(Port_GlcCup_EntryNode(temp_v0), &sp2C4, &sp2C0);
+                if (orange) { BattleSetup_SetBattleIndex(0); DiaulosDsOrangeBeginIsland(BattleSetup_GetRoom()); }
                 if (BattleSetup_GetRoom() != 0xF) {
                     var_s3 = 1;
                     state = 3;
@@ -494,6 +495,7 @@ void Game_State09_GymLeaderCastle(void) {
                 Fragment_Load((((u32)D_84200000 & 0x0FF00000) >> 20) - 0x10, fragment80_ROM_START, fragment81_ROM_START);
                 Fragment_Load((((u32)D_81600000 & 0x0FF00000) >> 20) - 0x10, fragment11_ROM_START, fragment12_ROM_START);
                 if (Fragment_LoadAndCall((((u32)D_81400000 & 0x0FF00000) >> 20) - 0x10, fragment12_ROM_START, fragment13_ROM_START, 0, sp2D8) != 1) {
+                    if (orange) { BattleSetup_SetBattleIndex(0); DiaulosDsOrangeBeginIsland(BattleSetup_GetRoom()); }
                     state = 3;
                 } else {
                     state = 6;
@@ -531,7 +533,7 @@ void Game_State09_GymLeaderCastle(void) {
                 // The native engine's result byte is the source of truth, not the menu choice.
                 u8* battleResult = (u8*)context->unk_2C;
                 int orangeWin = orange && (battleResult[7] == 0 || battleResult[7] == 4);
-                const int orangeRecorded = !orangeWin || DiaulosDsOrangeWin(BattleSetup_GetRoom());
+                const int orangeRecorded = !orangeWin || DiaulosDsOrangeWin(BattleSetup_GetRoom(), BattleSetup_GetBattleIndex());
                 s32 result = Fragment_LoadAndCall((((u32)D_82600000 & 0x0FF00000) >> 20) - 0x10, fragment20_ROM_START, fragment21_ROM_START, 2, context->unk_2C);
                 if (Port_Enh_GlcContinuesMode() != 0) {
                     // PORT: Continues in the Gym Leader Castle: keep the count fragment20 changed (earned or spent),
@@ -575,6 +577,7 @@ void Game_State09_GymLeaderCastle(void) {
                 case 4:
                     state = 3;
                     BattleSetup_SetBattleIndex(0);
+                    if (orange) DiaulosDsOrangeBeginIsland(BattleSetup_GetRoom());
                     func_8006B7D8(0); // PORT: Continues in the Gym Leader Castle: re-entering starts over, as in a cup
                     if (BattleSetup_GetRoom() == 0xF) {
                         sp2B0 = 0;

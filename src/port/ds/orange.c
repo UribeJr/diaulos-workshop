@@ -14,16 +14,21 @@ extern uint8_t* ResourceManager_LoadTrainerImage(uint8_t*,int,int);
 #define MON 24
 #define FIRST_NAME 210
 #define FIRST_GROUP 250
+#define FIRST_PRELIM_GROUP 230
+#define FIRST_PRELIM_NAME 215
+#define PRELIM_COUNT 8
 #define FIRST_PICTURE 68
 #define PICTURE_BYTES 0x2008
 #define FRAME 3
 #define N 58
 #define CLASS_LEADER 201
+#define CLASS_CHAMPION 202
 static int enabled,active,cleared;
+static int runGym=-1,wonRows;
 static int mapTextIds[DS_ORANGE_STAGES];
 static char sidecar[4096];
 static const char* islands[]={"MIKAN ISLAND","NAVEL ISLAND","TROVITA ISLAND","KUMQUAT ISLAND","PUMMELO ISLAND"};
-static const char* names[]={"CISSY","DANNY","RUDY","LUANA","DRAKE"};
+static const char names[][12]={"CISSY","DANNY","RUDY","LUANA","DRAKE"};
 static const char* greeting[]={"Welcome to Mikan! Show me your precision.","Navel Island tests strength and endurance.","Let's see your type mastery!","Your teamwork is the real challenge.","The Orange League awaits its champion!"};
 static const char* victory[]={"You earned the Coral-Eye Badge!","The Sea Ruby Badge is yours!","Take the Spike Shell Badge.","You've earned the Jade Star Badge!","You're the Orange League Champion!"};
 static const char* defeat[]={"Practice precision and return.","Don't give up on the climb!","Try a different matchup.","Teamwork takes practice.","A champion learns from defeat."};
@@ -54,30 +59,50 @@ static int Save(int n){
     if(ok&&rename(temp,sidecar)==0)return 1;
     unlink(temp);return 0;
 }
-void DiaulosDsOrangeRequest(int n){enabled=n!=0;active=0;}
+void DiaulosDsOrangeRequest(int n){enabled=n!=0;active=0;runGym=-1;wonRows=0;}
 int DiaulosDsOrangeRequested(void){return enabled;}
 int DiaulosDsOrangeEnter(void){
-    active=0;
+    active=0;runGym=-1;wonRows=0;
     if(!enabled||!Path(sidecar,sizeof(sidecar),Port_FlashFilePath()))return 0;
     cleared=DiaulosDsOrangeLoad(Port_FlashFilePath());
     if(cleared<0)return 0;
     for(int i=0;i<DS_ORANGE_STAGES;i++)mapTextIds[i]=-1;
     active=1;return 1;
 }
-void DiaulosDsOrangeLeave(void){active=0;}
+void DiaulosDsOrangeLeave(void){active=0;runGym=-1;wonRows=0;}
 int DiaulosDsOrangeActive(void){return active;}
 int DiaulosDsOrangeProgress(void){return active?cleared:0;}
 int DiaulosDsOrangeVisible(int menu,int gym){
     int i=gym-DS_ORANGE_FIRST_ROOM;
     return active&&menu==1&&i>=0&&i<DS_ORANGE_STAGES&&i<=cleared;
 }
-int DiaulosDsOrangeWin(int gym){
+int DiaulosDsOrangeBattleCount(int gym){
     int i=gym-DS_ORANGE_FIRST_ROOM;
-    if(!active||i<0||i>=DS_ORANGE_STAGES||i>cleared)return 0;
+    return i>=0&&i<DS_ORANGE_STAGES?(i==4?1:3):0;
+}
+int DiaulosDsOrangeIsBoss(int gym,int battleIndex){
+    int count=DiaulosDsOrangeBattleCount(gym);
+    return count>0&&battleIndex==count-1;
+}
+int DiaulosDsOrangeBeginIsland(int gym){
+    if(!DiaulosDsOrangeVisible(1,gym))return 0;
+    runGym=gym;
+    wonRows=0;
+    return 1;
+}
+int DiaulosDsOrangeWin(int gym,int battleIndex){
+    int i=gym-DS_ORANGE_FIRST_ROOM;
+    if(!active||i<0||i>=DS_ORANGE_STAGES||i>cleared||
+       battleIndex<0||battleIndex>=DiaulosDsOrangeBattleCount(gym)||
+       runGym!=gym||wonRows!=battleIndex)return 0;
+    // A gauntlet's first two trainers are ordinary native battles, not badges.
+    // Exiting or losing before the boss leaves the sidecar unchanged.
+    if(!DiaulosDsOrangeIsBoss(gym,battleIndex)){wonRows++;return 1;}
     if(i==cleared){
         if(!Save(cleared+1))return 0;
         cleared++;
     }
+    wonRows++;
     return 1;
 }
 int DiaulosDsOrangeTableId(int code,int gym){
@@ -94,50 +119,116 @@ static const Mon teams[DS_ORANGE_STAGES][6]={
     {{65,{94,105,86,115}},{105,{125,89,157,14}},{97,{94,95,138,115}},{51,{89,157,163,92}},{196,{94,234,129,115}},{197,{109,185,92,156}}},
     {{149,{225,58,85,89}},{6,{53,17,89,163}},{94,{247,95,138,85}},{95,{88,89,20,103}},{132,{144,0,0,0}},{125,{85,8,86,67}}}
 };
+// First four islands each have two independent themed trainers before the
+// leader. Class numbers are native file 0x29 entries plus 1. Portrait IDs and
+// valid expressions are verified from the shipped translation/en.csv face tags:
+// fisher 60/2 (T09D), sailor 12/2 (T099), skier 55/2 (T060), black belt 28/2
+// (T058), firebreather 19/0 (T07E), guitarist 16/2 (T098), medium 5/0
+// (T055), sage 22/0 (T056). The user's ROM supplies these assets at runtime.
+typedef struct {
+    const char name[12];
+    uint8_t cls,face,expression;
+    const char* intro;
+    Mon team[6];
+} Prelim;
+static const Prelim prelims[PRELIM_COUNT]={
+    {"KAI",21,60,2,"These waters teach patience.",
+     {{118,{57,64,97,30}},{72,{57,51,35,109}},{60,{57,95,54,3}},{98,{57,11,106,12}},{90,{57,58,48,110}},{116,{55,108,43,97}}}},
+    {"REED",28,12,2,"Prove your sea legs before Cissy!",
+     {{119,{57,58,64,97}},{73,{57,58,92,109}},{99,{57,152,163,106}},{62,{57,95, 66,58}},{171,{57,85,86,48}},{184,{57,205,111,113}}}},
+    {"SKYE",16,55,2,"The slopes are a chilly challenge!",
+     {{220,{181,36,89,58}},{86,{57,62,29,156}},{90,{57,58,48,110}},{124,{58,94,142,8}},{215,{185,154,14,97}},{131,{57,58,34,47}}}},
+    {"TARO",9,28,2,"Endurance is the key to Navel.",
+     {{66,{2,67,116,43}},{56,{2,67,154,103}},{74,{88,89,33,111}},{214,{179,68,89,203}},{106,{24,26,136,96}},{67,{67,238,157,116}}}},
+    {"EMBER",26,19,0,"Let the flame test your resolve!",
+     {{37,{52,98,109,46}},{58,{52,44,36,46}},{77,{52,23,83,36}},{218,{52,106,88,105}},{126,{53,7,109,108}},{156,{52,98,108,172}}}},
+    {"AMP",10,16,2,"Electric rhythm! Keep up!",
+     {{81,{84,49,86,48}},{100,{84,49,103,120}},{25,{84,98,86,104}},{179,{84,86,33,113}},{125,{85,9,98,103}},{181,{85,86,113,9}}}},
+    {"MIRA",1,5,0,"Can your team see past illusions?",
+     {{92,{101,95,109,122}},{96,{93,95,50,29}},{200,{186,109,60,101}},{93,{101,95,109,138}},{202,{68,243,194,219}},{178,{94,109,101,98}}}},
+    {"REN",29,22,0,"Focus and adapt. Luana awaits!",
+     {{122,{93,112,113,115}},{79,{93,55,50,133}},{177,{93,64,109,101}},{64,{94,105,50,115}},{203,{93,23,97,60}},{103,{94,79,76,95}}}}
+};
 static void Put16(uint8_t* p,unsigned n){p[0]=n>>8;p[1]=n&255;}
 extern int Port_MoveIsLegal(int species,int move,int level);
+static void FillMon(uint8_t* m,const Mon* src,int island,int rank,int boss){
+    m[0]=50;m[1]=src->species;
+    int count=0;
+    for(int k=0;k<4;k++){
+        int move=src->moves[k];
+        if(move&&Port_MoveIsLegal(m[1],move,50))m[4+count++]=move;
+    }
+    // A missing/unsupported candidate never becomes an illegal move.
+    // Fill a legal fallback if needed, retaining Ditto's single Transform.
+    if(!count){
+        static const int fallback[]={144,33,1,10,98,55,52,84,93,88,67,154};
+        for(unsigned k=0;k<sizeof(fallback)/sizeof(*fallback)&&!count;k++)
+            if(Port_MoveIsLegal(m[1],fallback[k],50))
+                m[4+count++]=fallback[k];
+        for(int move=1;move<=251&&!count;move++)
+            if(Port_MoveIsLegal(m[1],move,50))m[4+count++]=move;
+    }
+    m[9]=128;
+    for(int s=0;s<5;s++)Put16(m+10+s*2,boss?8000+island*5500:2500+island*3000+rank*1800);
+    Put16(m+20,boss?0x5555+island*0x1111:0x3333+island*0x1111+rank*0x1111);
+}
 uint8_t* DiaulosDsOrangeTable(int file){
     int i=file-DS_ORANGE_FIRST_TABLE;
     if(!active||i<0||i>=DS_ORANGE_STAGES)return NULL;
-    uint8_t* table=main_pool_alloc(4+ROW*2,0);
+    int count=DiaulosDsOrangeBattleCount(DS_ORANGE_FIRST_ROOM+i);
+    uint8_t* table=main_pool_alloc(4+ROW*(count+1),0);
     if(!table)return NULL;
-    memset(table,0,4+ROW);memset(table+4+ROW,255,ROW);
-    table[0]=1;
-    uint8_t* r=table+4;
-    r[0]=CLASS_LEADER;r[1]=FIRST_NAME+i;r[2]=i==4?175:2;r[3]=FIRST_GROUP+i;r[4]=6;
-    for(int j=0;j<6;j++){
-        uint8_t* m=r+8+j*MON;
-        m[0]=50;m[1]=teams[i][j].species;
-        int count=0;
-        for(int k=0;k<4;k++){
-            int move=teams[i][j].moves[k];
-            if(move&&Port_MoveIsLegal(m[1],move,50))m[4+count++]=move;
+    memset(table,0,4+ROW*count);
+    memset(table+4+ROW*count,255,ROW);
+    table[0]=count;
+    for(int battle=0;battle<count;battle++){
+        uint8_t* r=table+4+battle*ROW;
+        int boss=battle==count-1, n=i*2+battle;
+        const Mon* team;
+        if(boss){
+            r[0]=i==4?CLASS_CHAMPION:CLASS_LEADER;r[1]=FIRST_NAME+i;r[2]=i==4?175:2;r[3]=FIRST_GROUP+i;
+            team=teams[i];
+        }else{
+            const Prelim* trainer=&prelims[n];
+            r[0]=trainer->cls;r[1]=FIRST_PRELIM_NAME+n;r[2]=1;r[3]=FIRST_PRELIM_GROUP+n;
+            team=trainer->team;
         }
-        if(!count) {
-            // The only intentionally single-move Pokémon in the campaign is Ditto.
-            int fallback=m[1]==132?144:1;
-            m[4]=fallback;
-        }
-        m[9]=128;
-        for(int s=0;s<5;s++)Put16(m+10+s*2,8000+i*5500);
-        Put16(m+20,0x5555+i*0x1111);
+        r[4]=6;
+        for(int j=0;j<6;j++)FillMon(r+8+j*MON,&team[j],i,battle,boss);
     }
     return table;
 }
-int DiaulosDsOrangeTextCount(int file){return active&&file>=76+FIRST_GROUP&&file<76+FIRST_GROUP+DS_ORANGE_STAGES?40:0;}
+int DiaulosDsOrangeTextCount(int file){
+    return active&&((file>=76+FIRST_GROUP&&file<76+FIRST_GROUP+DS_ORANGE_STAGES)||
+        (file>=76+FIRST_PRELIM_GROUP&&file<76+FIRST_PRELIM_GROUP+PRELIM_COUNT))?40:0;
+}
 void DiaulosDsOrangeMapTextId(int gym,int id){
     int i=gym-DS_ORANGE_FIRST_ROOM;
     if(active&&i>=0&&i<DS_ORANGE_STAGES)mapTextIds[i]=id;
 }
-static char lines[DS_ORANGE_STAGES][33][120];
+static char lines[DS_ORANGE_STAGES+PRELIM_COUNT][40][120];
 const char* DiaulosDsOrangeText(int file,int entry){
     if(!active)return NULL;
     if((file==41||file==72)&&entry==CLASS_LEADER-1)return "ORANGE LEADER";
+    if((file==41||file==72)&&entry==CLASS_CHAMPION-1)return "ORANGE CHAMPION";
     if(file==42&&entry>=FIRST_NAME-1&&entry<FIRST_NAME-1+DS_ORANGE_STAGES)return names[entry-FIRST_NAME+1];
+    if(file==42&&entry>=FIRST_PRELIM_NAME-1&&entry<FIRST_PRELIM_NAME-1+PRELIM_COUNT)
+        return prelims[entry-FIRST_PRELIM_NAME+1].name;
     if(file==0x12&&entry>=57&&entry<57+DS_ORANGE_STAGES)return islands[entry-57];
     if(file==0x31){
         if(entry==0xD)return "ORANGE ISLANDS";
         for(int i=0;i<DS_ORANGE_STAGES;i++)if(entry>=0&&entry==mapTextIds[i])return islands[i];
+    }
+    int n=file-76-FIRST_PRELIM_GROUP;
+    if(n>=0&&n<PRELIM_COUNT&&entry>=0&&entry<40){
+        const Prelim* trainer=&prelims[n];
+        char* line=lines[DS_ORANGE_STAGES+n][entry];
+        if(entry>=33&&entry!=39)return "";
+        const char* text=entry<=2?trainer->intro:entry>=28&&entry<=30?
+            "Well fought! On to your next opponent.":entry>=25&&entry<=27?
+            "Train hard and try this island again.":entry==39?"":"...";
+        snprintf(line,120,"<FACE,%d,%d>%s",trainer->face,trainer->expression,text);
+        return line;
     }
     int i=file-76-FIRST_GROUP;
     if(i<0||i>=DS_ORANGE_STAGES||entry<0||entry>=40)return NULL;

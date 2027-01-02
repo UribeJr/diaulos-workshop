@@ -1473,7 +1473,8 @@ static void OrangeMapDraw(int selected) {
     Font_Printf(107,396,"%s",DiaulosDsOrangeTrainer(selected));
     Font_SetActive(8,0);
     Font_SetEnvColor(177,211,226,255);
-    Font_Printf(109,422,"%s",kOrangeMapNodes[selected].challenge);
+    if (selected < 4) Font_Printf(109,422,"2 TRAINERS + LEADER");
+    else Font_Printf(109,422,"CHAMPION BATTLE");
     Font_Printf(109,445,"%s",kOrangeMapNodes[selected].badge);
     Font_SetEnvColor(255,240,204,255);
     Font_Printf(401,397,"%d / 5 cleared",progress);
