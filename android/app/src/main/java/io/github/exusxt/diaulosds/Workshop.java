@@ -147,7 +147,7 @@ final class Workshop {
     private Button button(LinearLayout l,String s,Runnable action){
         Button b=new Button(context);b.setText(s);b.setAllCaps(false);b.setTextSize(14);
         b.setTextColor(TEXT);b.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));b.setMinHeight(dp(38));b.setBackground(interactive(PANEL));b.setPadding(dp(10),dp(6),dp(10),dp(6));
-        b.setOnClickListener(v->action.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(4),0,dp(4));l.addView(b,lp);return b;
+        b.setFocusableInTouchMode(true);b.setOnClickListener(v->action.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(4),0,dp(4));l.addView(b,lp);return b;
     }
     private Button action(LinearLayout l,String s,Runnable run){
         Button b=button(l,s,run); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(42),1);p.setMargins(dp(3),0,dp(3),0);b.setLayoutParams(p);return b;
@@ -265,7 +265,7 @@ final class Workshop {
         View first=null;
         for(Team t:teams){
             LinearLayout tile=col();tile.setPadding(dp(12),dp(8),dp(12),dp(8));tile.setBackground(interactive(CARD));
-            tile.setFocusable(true);tile.setClickable(true);
+            tile.setFocusable(true);tile.setFocusableInTouchMode(true);tile.setClickable(true);
             LinearLayout head=row();TextView name=text(t.name,17,TEXT,true);name.setSingleLine(true);name.setEllipsize(android.text.TextUtils.TruncateAt.END);head.addView(name,new LinearLayout.LayoutParams(0,-2,1));head.addView(text(count(t)+"/6",13,TEAL,true));tile.addView(head);
             LinearLayout members=row();members.setPadding(0,dp(5),0,0);for(int[] v:t.mons){View icon=sprite(v[0],34);LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)icon.getLayoutParams();lp.setMargins(0,0,dp(5),0);members.addView(icon,lp);}tile.addView(members);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,dp(7));list.addView(tile,lp);
@@ -302,7 +302,7 @@ final class Workshop {
             for(int c=0;c<2;c++){
                 final int slot=r*2+c;int[] v=team.mons[slot];
                 LinearLayout tile=row();tile.setId(View.generateViewId());cards[slot]=tile;
-                tile.setPadding(dp(6),dp(3),dp(6),dp(3));tile.setBackground(interactive(CARD));tile.setFocusable(true);tile.setClickable(true);tile.setSelected(slot==selected);
+                tile.setPadding(dp(6),dp(3),dp(6),dp(3));tile.setBackground(interactive(CARD));tile.setFocusable(true);tile.setFocusableInTouchMode(true);tile.setClickable(true);tile.setSelected(slot==selected);
                 View accent=new View(context);int type=v[0]==0?0xffcad3cb:BattlePanel.Board.typeColor(dex.entries[v[0]].type1);accent.setBackgroundColor(type);
                 LinearLayout.LayoutParams ac=new LinearLayout.LayoutParams(dp(4),-1);ac.setMargins(0,dp(4),dp(4),dp(4));tile.addView(accent,ac);
                 tile.addView(sprite(v[0],55));
@@ -345,6 +345,23 @@ final class Workshop {
             line.addView(bars,new LinearLayout.LayoutParams(0,-2,1));TextView val=text(""+values[i],12,TEXT,true);val.setGravity(Gravity.RIGHT);line.addView(val,new LinearLayout.LayoutParams(dp(36),-2));parent.addView(line);
         }
     }
+    private void compactStats(LinearLayout parent,int[] mon){
+        int[] values=WorkshopStats.values(dex.entries[mon[0]].stats,mon);
+        String[] labels={"HP","ATK","DEF","SPD","SP.A","SP.D"};
+        for(int row=0;row<3;row++){
+            LinearLayout line=row();
+            for(int col=0;col<2;col++){
+                int i=row*2+col;LinearLayout cell=row();cell.setPadding(0,dp(2),dp(4),dp(2));
+                cell.addView(text(labels[i],10,MUTED,true),new LinearLayout.LayoutParams(dp(29),-2));
+                LinearLayout bars=row();int segments=Math.max(1,Math.min(5,(values[i]+39)/40));
+                for(int j=0;j<5;j++){View bar=new View(context);bar.setBackgroundColor(j<segments?0xff318875:0xffdce1d7);LinearLayout.LayoutParams b=new LinearLayout.LayoutParams(0,dp(7),1);b.setMargins(dp(1),0,dp(1),0);bars.addView(bar,b);}
+                cell.addView(bars,new LinearLayout.LayoutParams(0,-2,1));
+                TextView value=text(""+values[i],11,TEXT,true);value.setGravity(Gravity.RIGHT);cell.addView(value,new LinearLayout.LayoutParams(dp(26),-2));
+                line.addView(cell,new LinearLayout.LayoutParams(0,-2,1));
+            }
+            parent.addView(line);
+        }
+    }
     private void summary(LinearLayout l,Team t){
         l.removeAllViews();
         if(coverage){
@@ -372,8 +389,8 @@ final class Workshop {
         title(l,"TRAINER CARD / "+(selected+1));
         TextView name=text(speciesName(v[0]),18,TEXT,false);name.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));l.addView(name);
         TextView sub=text("Lv. "+v[1]+"  •  "+types(v[0]),12,MUTED,false);sub.setPadding(0,0,0,dp(5));l.addView(sub);
-        statBars(l,v);
-        title(l,"MOVES");for(int i=3;i<7;i++)if(v[i]!=0){LinearLayout move=row();int mt=catalog.meta(v[i],1);View accent=new View(context);accent.setBackgroundColor(BattlePanel.Board.typeColor(mt));LinearLayout.LayoutParams ac=new LinearLayout.LayoutParams(dp(4),dp(16));ac.setMargins(0,0,dp(5),0);move.addView(accent,ac);TextView m=text(moveName(v[i]),13,TEXT,false);move.addView(m);l.addView(move);}
+        compactStats(l,v);
+        title(l,"MOVES");for(int i=3;i<7;i++)if(v[i]!=0){LinearLayout move=row();int mt=catalog.meta(v[i],1);View accent=new View(context);accent.setBackgroundColor(BattlePanel.Board.typeColor(mt));LinearLayout.LayoutParams ac=new LinearLayout.LayoutParams(dp(4),dp(13));ac.setMargins(0,0,dp(5),0);move.addView(accent,ac);TextView m=text(moveName(v[i]),12,TEXT,false);move.addView(m);l.addView(move);}
         note(l,"Held: "+itemName(v[2]));
         if(loader!=null){title(l,"CUP CHECK");boolean warning=false;
             if(v[1]<low||v[1]>high){note(l,"Level outside current range.");warning=true;}
@@ -414,6 +431,7 @@ final class Workshop {
     }
     private void movePicker(LinearLayout parent,int slot,int[] selected,int species,EditText level){
         Button trigger=button(parent,(slot+1)+"  "+moveName(selected[slot]),()->{});
+        trigger.setTextSize(12);trigger.setSingleLine(true);trigger.setEllipsize(android.text.TextUtils.TruncateAt.END);
         trigger.setOnClickListener(view->{
             LinearLayout l=padded();l.setBackgroundColor(BG);
             title(l,"MOVE "+(slot+1)+" / "+speciesName(species));note(l,"Stock Gen II move data • Stadium checks full legality on load.");
@@ -461,9 +479,15 @@ final class Workshop {
         columns.addView(scroll(left),new LinearLayout.LayoutParams(0,-1,1));LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(0,-1,1);rp.setMargins(dp(8),0,0,0);columns.addView(scroll(right),rp);
         LinearLayout overview=row();overview.addView(sprite(species,64));LinearLayout ov=padded();title(ov,"CURRENT BUILD");note(ov,"Lv. "+v[1]+"   "+types(species));overview.addView(ov);left.addView(overview);
         StringBuilder nick=new StringBuilder();for(int i=14;i<FIELDS&&v[i]!=0;i++)nick.append((char)v[i]);
-        EditText nickname=input(left,"NICKNAME (OPTIONAL)",nick.toString(),false,10);
-        EditText level=input(left,"LEVEL (1–100)",""+v[1],true,3);
-        title(left,"MOVE SET");int[] selectedMoves=Arrays.copyOfRange(v,3,7);for(int i=0;i<4;i++)movePicker(left,i,selectedMoves,species,level);
+        LinearLayout basics=row();left.addView(basics);
+        LinearLayout nickField=col(),levelField=col();basics.addView(nickField,new LinearLayout.LayoutParams(0,-2,2));
+        LinearLayout.LayoutParams levelLp=new LinearLayout.LayoutParams(0,-2,1);levelLp.setMargins(dp(6),0,0,0);basics.addView(levelField,levelLp);
+        EditText nickname=input(nickField,"NICKNAME",nick.toString(),false,10);
+        EditText level=input(levelField,"LEVEL",""+v[1],true,3);
+        title(left,"MOVE SET");int[] selectedMoves=Arrays.copyOfRange(v,3,7);
+        for(int r=0;r<2;r++){LinearLayout movesRow=row();left.addView(movesRow);
+            for(int c=0;c<2;c++){LinearLayout moveCell=col();LinearLayout.LayoutParams mlp=new LinearLayout.LayoutParams(0,-2,1);mlp.setMargins(dp(2),0,dp(2),0);movesRow.addView(moveCell,mlp);movePicker(moveCell,r*2+c,selectedMoves,species,level);}}
+
         ArrayList<Integer> itemIds=new ArrayList<>();ArrayList<String> itemNames=new ArrayList<>();itemIds.add(0);itemNames.add("None");
         int item=0;
         for(int i=1;i<items.length;i++)if(!items[i].trim().isEmpty()){if(i==v[2])item=itemIds.size();itemIds.add(i);itemNames.add(items[i]);}
