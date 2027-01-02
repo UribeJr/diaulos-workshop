@@ -1,6 +1,5 @@
 #include "global.h"
 #include "66990.h"
-#include "ds/tower.h"
 
 
 /* Stores arg0 in D_8009DEC0, the value Game_State03_StadiumSelect passes to the Stadium select menu (fragment 25) and
@@ -35,8 +34,6 @@ void Game_State03_StadiumSelect(void) {
     for (i = 0; i < 4; i++) {
         GbPak_DisablePullShutdown(i);
     }
-
-    if (DiaulosDsTowerPending()) { Game_SetState(8); return; }
 
     main_pool_push_state(0x70736C64);
     Fragment_Load((((u32)D_81600000 & 0x0FF00000) >> 20) - 0x10, fragment11_ROM_START, fragment12_ROM_START);

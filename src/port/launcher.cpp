@@ -4604,7 +4604,7 @@ class LauncherWindow : public Ship::GuiWindow {
             if(ColorButton(("LV "+std::to_string(level)).c_str(),rx+(rw+6)*i/4,y+59,(rw-18)/4,45,
                 mTowerLevel==level?Theme::blue:0xD9E1D5,mTowerLevel==level?0x335E92:0xC9D7C8,gFonts.game)) mTowerLevel=level;
         }
-        Paragraph(rx,y+126,rw,"Bring a legal team from your Workshop vault. Pick three for each battle. Every fifth floor is an iconic trainer. Beat Red on floor 50 to become champion.",gFonts.body,Theme::ink);
+        Paragraph(rx,y+126,rw,"Enter White City, Stadium, then Prime Cup (any league). Load a legal Workshop team and pick three. Every fifth floor is a boss. Beat Red on floor 50.",gFonts.body,Theme::ink);
         Paragraph(rx,y+209,rw,"Wins save automatically. Lose and your streak resets, but your best remains. Suspend leaves your Tower checkpoint intact.",gFonts.body,Theme::dim);
         const bool ready=CheckRom(s.rom).empty()&&readable;
         if(!readable) Fit(rx,y+275,rw,"Tower save could not be read.",gFonts.game,Theme::coral);

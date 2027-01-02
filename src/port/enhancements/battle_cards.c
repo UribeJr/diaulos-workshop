@@ -1,3 +1,4 @@
+#include "ds/tower.h"
 // The battle's side summary cards, speed estimates and trainer memory (hippodrome-utils docs/specs
 // PARTY_SUMMARY_BARS.md, SPEED_STAT_ESTIMATE.md, TRAINER_MEMORY.md), kept from the battle's own state. Stadion's
 // battle_enhancements.c, for Stadium 2's engine. Compiled with the game code, so game/ holds only decomp code.
@@ -150,6 +151,7 @@ static s32 IsCom(s32 s) {
 s32 PortEnh_TmKey(hu_tm_key* key, s32 trainer) {
     const unk_D_8009DF70* ctx = D_8009DF70;
     s32 family, variant, division;
+    if (DiaulosDsTowerActive()) return 0; // randomized Tower opponents are not normal Cup memory
     if (ctx == NULL) return 0;
     if (trainer < 0) trainer = ctx->unk_12;
     if (trainer < 0 || trainer > 0xFF) return 0;

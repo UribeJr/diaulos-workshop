@@ -113,20 +113,6 @@ s32 Stadium_RunCupSelect(s32 arg0, u32 *arg1) {
         case 1:
             func_8006A328(4);
             BattleSetup_ResetTeamEntry();
-            if (DiaulosDsTowerActive()) {
-                BattleRules rules = *BattleRules_GetPreset(12);
-                rules.minLevel = 1;
-                rules.maxLevel = DiaulosDsTowerLevel();
-                rules.unk_40 &= ~((1u << 30) | (1u << 29));
-                BattleSetup_SetModeCode(3);
-                BattleSetup_SetRoom(0);
-                BattleSetup_SetCustomRules(&rules);
-                BattleSetup_SetTrainerSet(3, 0, 0);
-                BattleSetup_SetBattleIndex(DiaulosDsTowerIndex());
-                func_8006B7D8(0);
-                arg0 = 3;
-                break;
-            }
             Audio_SetModeBlocking(7, 0, 0);
             Audio_RequestIfChanged(0x33);
             temp_s3 = BattleSetup_CreateCupSelectArgs(sp50);
@@ -139,7 +125,32 @@ s32 Stadium_RunCupSelect(s32 arg0, u32 *arg1) {
                 BattleSetup_SetRoom(func_80066924(temp_v0 >> 16));
                 temp_s1 = BattleSetup_GetModeCode() & 0xFFFF;
                 temp_s0 = BattleSetup_GetRoom();
-                BattleSetup_SetRules(BattleSetup_GetRulesForRoom(temp_s1, temp_s0, BattleSetup_IsRound2()));
+                // Complete the real White City and Cup Select transitions before activating Tower.
+                // Fragment 19 initializes Stadium's shared graphics, fade and audio state.
+                if (DiaulosDsTowerPending()) {
+                    if (!DiaulosDsTowerBegin()) {
+                        arg0 = 0;
+                        func_8006CAC0(temp_s3);
+                        break;
+                    }
+                    const BattleRules* prime = BattleRules_GetPreset(12);
+                    if (!prime) {
+                        DiaulosDsTowerEnd();
+                        arg0 = 0;
+                        func_8006CAC0(temp_s3);
+                        break;
+                    }
+                    BattleRules rules = *prime;
+                    rules.minLevel = 1;
+                    rules.maxLevel = DiaulosDsTowerLevel();
+                    rules.unk_40 &= ~((1u << 30) | (1u << 29));
+                    // Use a valid native Prime league room, never a synthetic room zero.
+                    BattleSetup_SetModeCode(3);
+                    BattleSetup_SetRoom(temp_s1 == 3 && temp_s0 >= 1 && temp_s0 <= 4 ? temp_s0 : 1);
+                    BattleSetup_SetCustomRules(&rules);
+                } else {
+                    BattleSetup_SetRules(BattleSetup_GetRulesForRoom(temp_s1, temp_s0, BattleSetup_IsRound2()));
+                }
                 temp_s1 = BattleSetup_GetModeCode() & 0xFFFF;
                 temp_s0 = BattleSetup_GetRoom();
                 BattleSetup_SetTrainerSet(temp_s1, temp_s0, BattleSetup_IsRound2());
@@ -148,7 +159,7 @@ s32 Stadium_RunCupSelect(s32 arg0, u32 *arg1) {
                 } else {
                     arg0 = 4;
                 }
-                BattleSetup_SetBattleIndex(0);
+                BattleSetup_SetBattleIndex(DiaulosDsTowerActive() ? DiaulosDsTowerIndex() : 0);
                 func_8006B7D8(0);
             } else {
                 arg0 = 0;
@@ -167,6 +178,9 @@ s32 Stadium_RunCupSelect(s32 arg0, u32 *arg1) {
                 } else {
                     arg0 = 4;
                 }
+            } else {
+                // Do not spin indefinitely with no team-entry args.
+                arg0 = 0;
             }
             break;
         default:
@@ -201,14 +215,16 @@ void Game_State08_Stadium(void) {
     state = 1;
     main_pool_push_state(0x62747063);
     const int requested = DiaulosDsTowerPending();
-    const int tower = DiaulosDsTowerBegin();
-    if (requested && !tower) {
+    int tower = 0;
+    // Read normal Stadium options but never consume a native suspend for Tower.
+    context = requested ? func_8006A160(1, NULL, NULL) : func_8006A160(1, sp270, sp60);
+    if (requested) func_8006A328(4);
+    if (!context) {
+        DiaulosDsTowerEnd();
         main_pool_pop_state(0x62747063);
         Game_SetState(3);
         return;
     }
-    context = tower ? func_8006A160(0, NULL, NULL) : func_8006A160(1, sp270, sp60);
-    if (tower) func_8006A328(4);
     func_8006AC28(0);
     func_8006ABD8(&config);
     if (BattleSetup_TestFlags(4) != 0) {
@@ -224,6 +240,7 @@ void Game_State08_Stadium(void) {
         case 1:
         case 3:
             state = Stadium_RunCupSelect(state, &sp29C);
+            tower = DiaulosDsTowerActive();
             break;
         case 4:
             Fragment_Load((((u32)D_84300000 & 0x0FF00000) >> 20) - 0x10, fragment81_ROM_START, fragment82_ROM_START);
@@ -326,7 +343,7 @@ void Game_State08_Stadium(void) {
         }
         main_pool_pop_state(0x62746C70);
     } while (state != 0);
-    if (tower) DiaulosDsTowerEnd();
+    if (requested || tower) DiaulosDsTowerEnd();
     func_8006A2EC();
     main_pool_pop_state(0x62747063);
     if (sp290 != 0) {

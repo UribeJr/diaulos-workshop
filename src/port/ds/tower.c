@@ -57,7 +57,7 @@ int DiaulosDsTowerBegin(void) {
     blockStart = record.streak - record.streak % DS_TOWER_BLOCK;
     return active;
 }
-void DiaulosDsTowerEnd(void) { active = 0; }
+void DiaulosDsTowerEnd(void) { active = 0; requested = 0; }
 int DiaulosDsTowerActive(void) { return active != 0; }
 int DiaulosDsTowerLevel(void) { return active; }
 int DiaulosDsTowerFloor(void) { return floorNumber; }

@@ -299,7 +299,7 @@ s32 DiaulosDsPrimeLeague(u16 code, s32 room) {
 }
 
 s32 DiaulosDsPrimeTableId(u16 code, s32 room, s32 round2) {
-    if (DiaulosDsTowerActive() && code == MODE_PRIME && room == 0) return DS_TOWER_TABLE_ID;
+    if (DiaulosDsTowerActive() && code == MODE_PRIME && room >= 1 && room <= LEAGUES) return DS_TOWER_TABLE_ID;
     const s32 league = DiaulosDsPrimeLeague(code, room);
     return league != 0 ? DS_PRIME_FIRST_TABLE + (league - 1) * 2 + (round2 != 0) : -1;
 }
@@ -423,6 +423,7 @@ const char* DiaulosDsPrimeText(s32 file, s32 entry) {
         i = entry + 1 - FIRST_NAME;
         return i >= 0 && i < LEAGUES * TRAINERS ? Port_GameTextString(kTrainers[i / TRAINERS][i % TRAINERS].name) : NULL;
     }
+    if (DiaulosDsTowerActive()) return NULL; // preserve native boss greetings
     if (reading || file < TEXT_LINES || file > TEXT_LINES + 0xFF || entry < 0 || entry >= GREETINGS) return NULL;
     league = DiaulosDsPrimeLeague(BattleSetup_GetModeCode(), BattleSetup_GetRoom());
     if (league == 0) return NULL;

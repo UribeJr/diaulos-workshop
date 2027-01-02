@@ -384,7 +384,7 @@ s32 Port_GlcCup_InCup(u16 code, s32 gym) {
 }
 const char* Port_GlcCup_NameText(u16 code, s32 gym) {
 #ifdef __ANDROID__
-    if (DiaulosDsTowerActive() && code == 3 && gym == 0) return Port_GameTextString("PORT_TOWER_NAME");
+    if (DiaulosDsTowerActive() && code == 3 && gym >= 1 && gym <= 4) return Port_GameTextString("PORT_TOWER_NAME");
 #endif
     static const char* const kNames[] = { "PORT_CASTLE_CUP_1", "PORT_CASTLE_CUP_2", "PORT_CASTLE_CUP_3",
                                           "PORT_CASTLE_CUP_4", "PORT_CASTLE_CUP_5" };
