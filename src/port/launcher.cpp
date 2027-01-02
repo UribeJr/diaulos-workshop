@@ -4410,7 +4410,11 @@ class LauncherWindow : public Ship::GuiWindow {
         Tools();
         if (mNavBack && mPage != kPageHome && mPage != kPageGbSaveEditor) {
             mTools = false;
+#if defined(__ANDROID__)
+            GoToPage(mPage == kPageOrangeAwards ? kPageOrange : kPageHome);
+#else
             GoToPage(kPageHome);
+#endif
             mNavBack = false;
         }
         if ((mPage == kPageControls && !mControls) || (mPage == kPageGraphics && !mGraphics) ||
@@ -4463,6 +4467,8 @@ class LauncherWindow : public Ship::GuiWindow {
             TowerPage();
         } else if (mPage == kPageOrange) {
             OrangePage();
+        } else if (mPage == kPageOrangeAwards) {
+            OrangeAwardsPage();
         } else if (mPage == kPageDS) {
             DsPage();
         } else
@@ -4573,7 +4579,7 @@ class LauncherWindow : public Ship::GuiWindow {
         dl->PopClipRect();
     }
     int mTowerLevel = 50;
-    static constexpr int kPageTower = 21, kPageOrange = 22;
+    static constexpr int kPageTower = 21, kPageOrange = 22, kPageOrangeAwards = 23;
     void TowerPage() {
         State& s = *mState;
         ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -4665,14 +4671,51 @@ class LauncherWindow : public Ship::GuiWindow {
             Image(portraits[i],bx+3,y+225,cell-6,37,i<=cleared?1.f:.45f);
             Fit(bx+3,y+264,cell-6,DiaulosDsOrangeTrainer(i),gFonts.small,i<cleared?0x6DE2C0:Theme::paper);
         }
-        Paragraph(rx,y+287,rw,"Two trainers, then the island leader. Drake is the final battle. White City > Gym Leader Castle. Lv. 50 team.",gFonts.body,0xBDDBDE);
+        Paragraph(rx,y+287,rw,"White City > Gym Leader Castle. Enter each island for its trainer lineup; L opens your trophy room. Lv. 50 team.",gFonts.body,0xBDDBDE);
         const bool ready=CheckRom(s.rom).empty()&&cleared>=0;
         if(cleared<0) Fit(rx,y+342,rw,"Orange Islands save could not be read.",gFonts.game,Theme::coral);
         ImGui::BeginDisabled(!ready);
         mDefaultFocus=(int)mNavItems.size();
-        if(ColorButton(cleared>0?"CONTINUE ORANGE LEAGUE":"PLAY ORANGE LEAGUE",rx,y+371,rw*.73f-6,39,0xCE7330,0xDD8542,gFonts.game)&&ready) RequestPlay(s,0,true);
+        if(ColorButton(cleared>0?"CONTINUE LEAGUE":"PLAY ORANGE LEAGUE",rx,y+371,rw*.57f-6,39,0xCE7330,0xDD8542,gFonts.game)&&ready) RequestPlay(s,0,true);
         ImGui::EndDisabled();
-        if(Button("BACK",rx+rw*.73f,y+371,rw*.27f,39,gFonts.game)) GoToPage(kPageHome);
+        if(Button("BADGES",rx+rw*.57f,y+371,rw*.24f-6,39,gFonts.game))GoToPage(kPageOrangeAwards);
+        if(Button("BACK",rx+rw*.81f,y+371,rw*.19f,39,gFonts.game))GoToPage(kPageHome);
+    }
+    void OrangeAwardsPage() {
+        State& s=*mState;
+        ImDrawList* dl=ImGui::GetWindowDrawList();
+        const int progress=DiaulosDsOrangeLoad(s.save.empty()?DefaultSave().c_str():s.save.c_str());
+        const int badges=std::clamp(progress,0,4);
+        const bool champion=progress==5;
+        static const char* keys[]={"orange_award_coral","orange_award_ruby","orange_award_spike","orange_award_jade"};
+        static const char* names[]={"CORAL-EYE BADGE","SEA RUBY BADGE","SPIKE SHELL BADGE","JADE STAR BADGE"};
+        static const char* islands[]={"MIKAN","NAVEL","TROVITA","KUMQUAT"};
+        const float x=18,y=70,w=DesignW()-36,h=425,left=w*.60f-18,right=w-left-30;
+        dl->AddRectFilled(P(x,y),P(x+w,y+h),Hex(0x102638),5*mScale);
+        dl->AddRect(P(x,y),P(x+w,y+h),Hex(0xE6BE73),5*mScale,0,1.5f*mScale);
+        Text(x+14,y+12,"PALACE OF VICTORY",gFonts.title,0xFFCB85);
+        Fit(x+16,y+39,left,"ORANGE LEAGUE / "+std::to_string(badges)+" OF 4 BADGES",gFonts.game,Theme::paper);
+        const float cw=(left-10)/2;
+        for(int i=0;i<4;i++) {
+            float bx=x+14+(i%2)*(cw+10),by=y+72+(i/2)*149;
+            dl->AddRectFilled(P(bx,by),P(bx+cw,by+139),Hex(0x183649),5*mScale);
+            dl->AddRect(P(bx,by),P(bx+cw,by+139),Hex(i<badges?0xE6BE73:0x486579),5*mScale,0,1.5f*mScale);
+            Image(keys[i],bx+8,by+6,83,83,i<badges?1.f:.30f);
+            Fit(bx+92,by+16,cw-100,islands[i],gFonts.game,0xFFCB85);
+            Fit(bx+92,by+45,cw-100,i<badges?"EARNED":"LOCKED",gFonts.small,i<badges?0x6DE2C0:0xA4B9C2);
+            Fit(bx+9,by+107,cw-18,names[i],gFonts.game,Theme::paper);
+        }
+        const float rx=x+left+17;
+        dl->AddRectFilled(P(rx,y+72),P(rx+right,y+360),Hex(0x183649),5*mScale);
+        dl->AddRect(P(rx,y+72),P(rx+right,y+360),Hex(champion?0xE6BE73:0x486579),5*mScale,0,1.5f*mScale);
+        Fit(rx+12,y+85,right-24,champion?"ORANGE LEAGUE CHAMPION":"WINNER'S TROPHY",gFonts.title,0xFFCB85);
+        Image("orange_award_trophy",rx+(right-174)/2,y+110,174,174,champion?1.f:.30f);
+        Fit(rx+12,y+294,right-24,champion?"HONORABLE TRAINER":badges==4?"DRAKE AWAITS":"LOCKED",gFonts.game,champion?0x6DE2C0:Theme::paper);
+        Fit(rx+12,y+320,right-24,champion?"13 BATTLES CLEARED":badges==4?"DEFEAT DRAKE":"EARN ALL FOUR BADGES",gFonts.small,0xBDDBDE);
+        if(progress<0)Fit(x+14,y+388,left,"Orange Islands save could not be read.",gFonts.small,Theme::coral);
+        else Fit(x+14,y+388,left,"In-game: L opens Palace of Victory",gFonts.game,0xBDDBDE);
+        mDefaultFocus=(int)mNavItems.size();
+        if(Button("BACK TO ISLANDS",rx,y+371,right,39,gFonts.game))GoToPage(kPageOrange);
     }
     void HandheldClubHome() {
         State& s=*mState;

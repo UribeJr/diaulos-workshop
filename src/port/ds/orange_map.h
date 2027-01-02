@@ -8,7 +8,7 @@ static const OrangeMapNode kOrangeMapNodes[5] = {
     {205,221,"NAVEL","SEA RUBY BADGE","Strength and endurance"},
     {345,314,"TROVITA","SPIKE SHELL BADGE","Type mastery"},
     {422,183,"KUMQUAT","JADE STAR BADGE","Teamwork"},
-    {548,106,"PUMMELO","ORANGE LEAGUE CUP","Champion challenge"},
+    {548,106,"PUMMELO","WINNER'S TROPHY","Champion challenge"},
 };
 // Only cleared stages and the current challenge are navigable.
 static inline int OrangeMapTarget(int stage,int progress,unsigned buttons) {

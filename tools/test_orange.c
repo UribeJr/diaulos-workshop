@@ -21,6 +21,22 @@ int main(void){
     assert(DiaulosDsOrangeLoad(save)==0);
     assert(DiaulosDsOrangePortraitPixel(0,10,10)!=DiaulosDsOrangePortraitPixel(4,10,10));
     assert(DiaulosDsOrangePortraitPixel(-1,0,0)==0);
+    for(int stage=0;stage<5;stage++){
+        int opaque=0,transparent=0;
+        for(int y=0;y<DS_ORANGE_BADGE_SIZE;y++)for(int x=0;x<DS_ORANGE_BADGE_SIZE;x++){
+            uint32_t px=DiaulosDsOrangeBadgePixel(stage,x,y);
+            opaque+=(px&255)>127;transparent+=(px&255)==0;
+        }
+        assert(opaque>150&&transparent>150);
+        assert(DiaulosDsOrangeBadgePixel(stage,-1,0)==0);
+    }
+    assert(DiaulosDsOrangeBadgePixel(5,0,0)==0);
+    assert(DiaulosDsOrangeTrophyPixel(-1,0)==0);
+    int trophyOpaque=0;
+    for(int y=0;y<DS_ORANGE_TROPHY_SIZE;y++)for(int x=0;x<DS_ORANGE_TROPHY_SIZE;x++)
+        trophyOpaque+=(DiaulosDsOrangeTrophyPixel(x,y)&255)>127;
+    assert(trophyOpaque>1000);
+    assert(!DiaulosDsOrangeTakeTrophyCelebration());
     assert(!DiaulosDsOrangeEnter());
     DiaulosDsOrangeRequest(1);assert(DiaulosDsOrangeEnter());
     assert(DiaulosDsOrangeVisible(1,5)&&!DiaulosDsOrangeVisible(1,6)&&!DiaulosDsOrangeVisible(3,5));
@@ -83,6 +99,8 @@ int main(void){
         free(t);
         assert(DiaulosDsOrangeProgress()==i+1);
         assert(DiaulosDsOrangeLoad(save)==i+1);
+        assert(DiaulosDsOrangeTakeTrophyCelebration()==(i==4));
+        assert(!DiaulosDsOrangeTakeTrophyCelebration());
         DiaulosDsOrangeLeave();assert(!DiaulosDsOrangeActive());
         assert(DiaulosDsOrangeEnter());
         assert(DiaulosDsOrangeProgress()==i+1);
@@ -92,6 +110,9 @@ int main(void){
     assert(DiaulosDsOrangeBeginIsland(5));
     assert(DiaulosDsOrangeWin(5,0)&&DiaulosDsOrangeWin(5,1)&&DiaulosDsOrangeWin(5,2));
     assert(DiaulosDsOrangeProgress()==5&&DiaulosDsOrangeLoad(save)==5);
+    assert(!DiaulosDsOrangeTakeTrophyCelebration());
+    assert(DiaulosDsOrangeBeginIsland(9)&&DiaulosDsOrangeWin(9,0));
+    assert(!DiaulosDsOrangeTakeTrophyCelebration()); // no repeated award on replay
     DiaulosDsOrangeRequest(0);assert(!DiaulosDsOrangeEnter());
     assert(DiaulosDsOrangeTableId(0x300,5)==-1);
     assert(!DiaulosDsOrangeText(42,209));

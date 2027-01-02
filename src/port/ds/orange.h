@@ -8,6 +8,8 @@ extern "C" {
 #define DS_ORANGE_FIRST_TABLE 100
 #define DS_ORANGE_STAGES 5
 #define DS_ORANGE_PORTRAIT_SIZE 58
+#define DS_ORANGE_BADGE_SIZE 48
+#define DS_ORANGE_TROPHY_SIZE 96
 #define DS_ORANGE_FIRST_ROOM 5
 #ifdef __ANDROID__
 void DiaulosDsOrangeRequest(int enabled);
@@ -32,8 +34,12 @@ const char* DiaulosDsOrangeIsland(int index);
 const char* DiaulosDsOrangeTrainer(int index);
 // Actual anime headshot crops: 58x58 pixels, packed RRGGBBAA; no ROM required. 0 outside bounds.
 uint32_t DiaulosDsOrangePortraitPixel(int index,int x,int y);
+uint32_t DiaulosDsOrangeBadgePixel(int stage,int x,int y);
+uint32_t DiaulosDsOrangeTrophyPixel(int x,int y);
+int DiaulosDsOrangeTakeTrophyCelebration(void);
 #else
 static inline void DiaulosDsOrangeRequest(int n){(void)n;}
+static inline int DiaulosDsOrangeTakeTrophyCelebration(void){return 0;}
 static inline int DiaulosDsOrangeRequested(void){return 0;}
 static inline int DiaulosDsOrangeEnter(void){return 0;}
 static inline void DiaulosDsOrangeLeave(void){}

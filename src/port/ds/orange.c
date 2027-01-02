@@ -23,7 +23,7 @@ extern uint8_t* ResourceManager_LoadTrainerImage(uint8_t*,int,int);
 #define N 58
 #define CLASS_LEADER 201
 #define CLASS_CHAMPION 202
-static int enabled,active,cleared;
+static int enabled,active,cleared,trophyCelebration;
 static int runGym=-1,wonRows;
 static int mapTextIds[DS_ORANGE_STAGES];
 static char sidecar[4096];
@@ -59,18 +59,19 @@ static int Save(int n){
     if(ok&&rename(temp,sidecar)==0)return 1;
     unlink(temp);return 0;
 }
-void DiaulosDsOrangeRequest(int n){enabled=n!=0;active=0;runGym=-1;wonRows=0;}
+void DiaulosDsOrangeRequest(int n){enabled=n!=0;active=0;runGym=-1;wonRows=0;trophyCelebration=0;}
 int DiaulosDsOrangeRequested(void){return enabled;}
 int DiaulosDsOrangeEnter(void){
-    active=0;runGym=-1;wonRows=0;
+    active=0;runGym=-1;wonRows=0;trophyCelebration=0;
     if(!enabled||!Path(sidecar,sizeof(sidecar),Port_FlashFilePath()))return 0;
     cleared=DiaulosDsOrangeLoad(Port_FlashFilePath());
     if(cleared<0)return 0;
     for(int i=0;i<DS_ORANGE_STAGES;i++)mapTextIds[i]=-1;
     active=1;return 1;
 }
-void DiaulosDsOrangeLeave(void){active=0;runGym=-1;wonRows=0;}
+void DiaulosDsOrangeLeave(void){active=0;runGym=-1;wonRows=0;trophyCelebration=0;}
 int DiaulosDsOrangeActive(void){return active;}
+int DiaulosDsOrangeTakeTrophyCelebration(void){int flag=active?trophyCelebration:0;trophyCelebration=0;return flag;}
 int DiaulosDsOrangeProgress(void){return active?cleared:0;}
 int DiaulosDsOrangeVisible(int menu,int gym){
     int i=gym-DS_ORANGE_FIRST_ROOM;
@@ -101,6 +102,7 @@ int DiaulosDsOrangeWin(int gym,int battleIndex){
     if(i==cleared){
         if(!Save(cleared+1))return 0;
         cleared++;
+        if(i==DS_ORANGE_STAGES-1)trophyCelebration=1;
     }
     wonRows++;
     return 1;
@@ -273,4 +275,15 @@ uint8_t* DiaulosDsOrangePicture(uint8_t* dest,int id,int expression,int* handled
     if(!dest)dest=main_pool_alloc(PICTURE_BYTES,0);
     if(dest)memcpy(dest,picture[i],PICTURE_BYTES);
     return dest;
+}
+
+// The four official badges and Winner's Trophy, cropped and resized for the native UI.
+#include "ds/orange_badge_art.inc"
+uint32_t DiaulosDsOrangeBadgePixel(int i,int x,int y) {
+    if(i<0||i>=DS_ORANGE_STAGES||x<0||x>=DS_ORANGE_BADGE_SIZE||y<0||y>=DS_ORANGE_BADGE_SIZE)return 0;
+    return kOrangeBadgePixels[i][y*DS_ORANGE_BADGE_SIZE+x];
+}
+uint32_t DiaulosDsOrangeTrophyPixel(int x,int y) {
+    if(x<0||x>=DS_ORANGE_TROPHY_SIZE||y<0||y>=DS_ORANGE_TROPHY_SIZE)return 0;
+    return kOrangeTrophyPixels[0][y*DS_ORANGE_TROPHY_SIZE+x];
 }
