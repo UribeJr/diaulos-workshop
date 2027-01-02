@@ -24,6 +24,12 @@ final class WorkshopUiTest {
         WorkshopDefaults.training(v,true);
         check(v[7]==65535 && v[8]==65535 && v[12]==65535 && v[13]==255,"Perfect stats");
         check(v[0]==25 && v[1]==42 && v[3]==85,"Species, level and moves unchanged");
-        System.out.println("Workshop UI geometry and natural training tests passed");
+        String[] names={"","Thunder Punch","Aerial Ace","","Thunderbolt","Ice Punch"};
+        java.util.ArrayList<MoveChoices> all=MoveChoices.search(names,"");
+        check(all.size()==5 && all.get(0).id==0 && all.get(1).id==2 && all.get(4).id==4,"Sorted, real IDs");
+        check(MoveChoices.search(names,"THUNDER").size()==2,"Case-insensitive contains");
+        check(MoveChoices.search(names,"thunder-punch").get(0).id==1,"Punctuation normalization");
+        check(MoveChoices.search(names,"zzzz").isEmpty(),"Empty results");
+        System.out.println("Workshop UI geometry, natural training and move search tests passed");
     }
 }

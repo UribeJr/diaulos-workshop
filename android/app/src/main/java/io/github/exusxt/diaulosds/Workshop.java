@@ -5,6 +5,10 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.InputFilter;
 import android.text.InputType;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.WindowManager;
+import android.widget.ListView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -102,6 +106,55 @@ final class Workshop {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);v.setAdapter(adapter);
         v.setSelection(Math.max(0,Math.min(options.length-1,selected)));l.addView(v);return v;
     }
+    private void movePicker(LinearLayout parent,int slot,int[] selected){
+        label(parent,"Move "+(slot+1));
+        Button trigger=button(parent,moveName(selected[slot]),()->{});
+        trigger.setAllCaps(false);
+        trigger.setOnClickListener(view->{
+            LinearLayout l=column();
+            EditText search=new EditText(context);
+            search.setSingleLine(true);
+            search.setHint("Search moves…");
+            search.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            l.addView(search);
+            ListView list=new ListView(context);
+            int available=context.getResources().getDisplayMetrics().heightPixels;
+            int dp=Math.round(260*context.getResources().getDisplayMetrics().density);
+            l.addView(list,new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,Math.min(dp,available/2)));
+            ArrayAdapter<MoveChoices> adapter=new ArrayAdapter<>(context,android.R.layout.simple_list_item_1);
+            list.setAdapter(adapter);
+            Runnable refresh=()->{
+                adapter.clear();
+                adapter.addAll(MoveChoices.search(moves,search.getText().toString()));
+                adapter.notifyDataSetChanged();
+                list.setSelection(0);
+            };
+            search.addTextChangedListener(new TextWatcher(){
+                public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+                public void onTextChanged(CharSequence s,int start,int before,int count){refresh.run();}
+                public void afterTextChanged(Editable e){}
+            });
+            AlertDialog dialog=new AlertDialog.Builder(context).setTitle("Choose move "+(slot+1))
+                    .setView(l).setNegativeButton("Cancel",null).create();
+            list.setOnItemClickListener((p,row,index,id)->{
+                MoveChoices move=adapter.getItem(index);
+                if(move==null)return;
+                selected[slot]=move.id;
+                trigger.setText(moveName(move.id));
+                dialog.dismiss();
+            });
+            refresh.run();
+            // Browse without summoning the keyboard; tap the field to filter immediately.
+            search.clearFocus();
+            dialog.setOnShowListener(d->{
+                if(dialog.getWindow()!=null)dialog.getWindow().setSoftInputMode(
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN|WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            });
+            dialog.show();
+        });
+    }
+
+    private String moveName(int id){return id>0&&id<moves.length?moves[id]:"None";}
     private void edit(Team team){
         LinearLayout l=column();EditText name=input(l,"Team name",team.name,false,40);
         label(l,"Choose up to six Pokémon. Saved builds are independent of your Game Boy cartridges.");
@@ -146,8 +199,8 @@ final class Workshop {
         StringBuilder nick=new StringBuilder();for(int i=14;i<FIELDS&&v[i]!=0;i++)nick.append((char)v[i]);
         EditText nickname=input(l,"Nickname (optional, English uppercase)",nick.toString(),false,10);
         EditText level=input(l,"Level (1–100)",""+v[1],true,3);
-        String[] moveOptions=moves.clone();moveOptions[0]="None";
-        Spinner[] ms=new Spinner[4];for(int i=0;i<4;i++)ms[i]=spinner(l,"Move "+(i+1),moveOptions,v[3+i]);
+        int[] selectedMoves=Arrays.copyOfRange(v,3,7);
+        for(int i=0;i<4;i++)movePicker(l,i,selectedMoves);
         int item=0;for(int i=0;i<itemIds.length;i++)if(itemIds[i]==v[2])item=i;
         if(v[2]!=0&&item==0)label(l,"This saved item is unavailable in the current cup; select a replacement.");
         Spinner held=spinner(l,"Held item",itemNames,item);
@@ -173,7 +226,7 @@ final class Workshop {
         a.setOnShowListener(a0->a.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b->{
             try{
                 int[] next=v.clone();next[1]=num(level,1,100);next[2]=itemIds[held.getSelectedItemPosition()];
-                for(int i=0;i<4;i++){next[3+i]=ms[i].getSelectedItemPosition();for(int j=0;j<i;j++)if(next[3+i]!=0&&next[3+i]==next[3+j])throw new IllegalArgumentException("Moves must be unique");}
+                for(int i=0;i<4;i++){next[3+i]=selectedMoves[i];for(int j=0;j<i;j++)if(next[3+i]!=0&&next[3+i]==next[3+j])throw new IllegalArgumentException("Moves must be unique");}
                 if(next[3]==0)throw new IllegalArgumentException("Select at least one move in slot 1");
                 next[7]=0;for(int i=0;i<4;i++)next[7]=(next[7]<<4)|num(dvs[i],0,15);
                 for(int i=0;i<5;i++)next[8+i]=num(exp[i],0,65535);next[13]=num(happy,0,255);

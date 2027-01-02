@@ -15,7 +15,7 @@ The full ARM64 compile, record-validation tests, APK signature and package verif
 ## Pokémon Workshop
 
 - Build Pokémon from all 251 Gen 1 and Gen 2 species.
-- Set level, nickname, moves, held item, friendship, DVs and stat experience.
+- Set level, nickname, moves, held item, friendship, DVs and stat experience. Moves use a searchable A–Z picker.
 - Natural training is the default (ordinary 7/8 DVs, zero bonus Stat Exp and friendship 70). Perfect training is an explicit option. Use the shiny shortcut for Gen 2-compatible DVs. Existing presets stay intact.
 - Save up to 40 named teams, each with up to six members, locally in Workshop.
 - Load teams directly into the native Stadium team-selection screen. The game validates cup eligibility, including species, level, moves and items.
