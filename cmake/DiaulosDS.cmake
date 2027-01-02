@@ -4,6 +4,7 @@ target_sources(diaulos_game PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/batt
                ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/mini_games.c
                ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/prime_cup.c
                ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/tower.c
+               ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/orange.c
                ${CMAKE_CURRENT_SOURCE_DIR}/src/port/ds/team_entry.c)
 target_sources(diaulos PRIVATE src/port/ds/panel.cpp src/port/ds/services.cpp src/port/ds/tools.cpp
                src/port/ds/ko_notice.cpp src/port/ds/team_link.cpp src/port/ds/mini.cpp src/port/ds/backup.cpp)

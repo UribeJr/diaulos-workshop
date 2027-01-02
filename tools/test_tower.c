@@ -19,16 +19,22 @@ int main(void) {
     assert(DiaulosDsTowerLoad(save,50,&r) && r.streak==0);
     DiaulosDsTowerRequest(50); assert(DiaulosDsTowerBegin()==50);
     for(int i=1;i<=50;i++) {
+        if (i > 1 && (i-1)%8 == 0) {
+            DiaulosDsTowerEnd();
+            assert(DiaulosDsTowerPending()==50);
+            assert(DiaulosDsTowerBegin()==50); // native cup opens with next eight floors
+        }
         assert(DiaulosDsTowerFloor()==i);
         assert(DiaulosDsTowerIndex()==(i-1)%8);
         assert(DiaulosDsTowerBlockStart()==((i-1)/8)*8);
         assert(DiaulosDsTowerResult(i%2?0:4));
-        DiaulosDsTowerAdvance();
+        assert(DiaulosDsTowerResult(i%2?0:4)); // double result is not double credit
+        if (i%8 != 0) DiaulosDsTowerAdvance();
     }
     DiaulosDsTowerEnd();
     assert(DiaulosDsTowerLoad(save,50,&r) && r.streak==50 && r.best==50 && r.wins==50);
     assert(DiaulosDsTowerLoad(save,25,&r) && r.streak==0);
-    DiaulosDsTowerRequest(50); assert(DiaulosDsTowerBegin()==50 && DiaulosDsTowerFloor()==51);
+    DiaulosDsTowerRequest(50); assert(DiaulosDsTowerBegin()==50 && DiaulosDsTowerFloor()==51 && DiaulosDsTowerIndex()==0 && DiaulosDsTowerBlockStart()==50);
     unsigned seed=DiaulosDsTowerSeed();
     assert(!DiaulosDsTowerResult(1));
     assert(DiaulosDsTowerSeed()==seed); // postbattle still references the same roster
@@ -36,6 +42,7 @@ int main(void) {
     assert(DiaulosDsTowerLoad(save,50,&r) && r.streak==0 && r.best==50 && r.losses==1);
     DiaulosDsTowerRequest(50); assert(DiaulosDsTowerBegin()==50 && DiaulosDsTowerFloor()==1 && DiaulosDsTowerSeed()==seed+1);
     DiaulosDsTowerEnd();
+    DiaulosDsTowerRequest(0); assert(!DiaulosDsTowerPending() && !DiaulosDsTowerActive());
     assert(access(save,F_OK)!=0); // native flash was never created or touched
     snprintf(fpath,sizeof(fpath),"%s.tower-50",save);
     FILE* f=fopen(fpath,"w"); assert(f); fputs("corrupt",f); fclose(f);

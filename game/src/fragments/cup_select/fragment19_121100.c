@@ -1,6 +1,7 @@
 #include "global.h"
 #include "fragment19.h"
 #include "enhancements/enhancements.h"
+#include "ds/tower.h"
 #include "ds/prime_cup.h" // PORT: Diaulos DS: the Prime Cup with four leagues
 
 // Prototypes of functions defined in other files (from their definitions; tools/add_prototypes.py)
@@ -717,6 +718,9 @@ s32 CupSelect_CupDescTextNodeCallback(s32 arg0, UiNode *arg1) {
         arg1->status |= 2;
         UI_TEXT(arg1)->archive = 0x2E;
         UI_TEXT(arg1)->entry = sCupEntries[index].descTextEntry;
+        if (DiaulosDsTowerPending() && index == 2) {
+            UI_TEXT(arg1)->archive = DS_TOWER_TEXT_ARCHIVE; UI_TEXT(arg1)->entry = 1;
+        }
         break;
     default:
         break;
@@ -739,6 +743,9 @@ s32 CupSelect_CupNameTextNodeCallback(s32 arg0, UiNode *arg1) {
         case 0:
             sCupNameBasePos[index][0] = arg1->x;
             sCupNameBasePos[index][1] = arg1->y;
+            if (DiaulosDsTowerPending() && slot == 2) {
+                text->archive = DS_TOWER_TEXT_ARCHIVE; text->entry = 0;
+            }
             gCupSelect.nameArchive[slot] = text->archive;
             gCupSelect.nameEntry[slot] = text->entry;
             memcpy(&sCupNameSavedColor1[slot], text->color, 4);
@@ -776,6 +783,9 @@ s32 CupSelect_CupLevelTextNodeCallback(s32 arg0, UiNode *arg1) {
     slot = CupSelect_NodeIndexToCupSlot(index);
     switch (arg0) {
         case 0:
+            if (DiaulosDsTowerPending() && slot == 2) {
+                text->archive = DS_TOWER_TEXT_ARCHIVE; text->entry = 2;
+            }
             sCupLevelBasePos[index][0] = arg1->x;
             sCupLevelBasePos[index][1] = arg1->y;
             memcpy(&sCupLevelSavedColor1[slot], text->color, 4);
@@ -1020,6 +1030,7 @@ s32 CupSelect_DescWindowFrameNodeCallback(s32 arg0, UiNode *arg1) {
 #define PRIME_ROW 2
 // PORT: Diaulos DS: with its four leagues the Prime Cup opens the ball classes like the Poke Cup, with its own progress
 static s32 CupSelect_MaxDivisions(s32 cup) {
+    if (cup == PRIME_ROW && DiaulosDsTowerPending()) return 1;
     return cup == PRIME_ROW && DiaulosDsPrimeCupOn() ? 4 : sCupEntries[cup].maxDivisions;
 }
 
@@ -1039,7 +1050,7 @@ void CupSelect_CalcUnlockedDivisions(CupSelectState *arg0) {
                 flags = sStadiumSaveRecord.unk_07;
                 break;
             case 2:
-                flags = DiaulosDsPrimeCupOn() ? DiaulosDsPrimeCleared(*(s16 *)sCupSelectParams) : sStadiumSaveRecord.unk_09; // PORT
+                flags = DiaulosDsTowerPending() ? 0 : (DiaulosDsPrimeCupOn() ? DiaulosDsPrimeCleared(*(s16 *)sCupSelectParams) : sStadiumSaveRecord.unk_09); // PORT
                 break;
             case 3:
                 flags = sStadiumSaveRecord.unk_08;
@@ -1073,7 +1084,8 @@ void CupSelect_LoadClearedCupMasks(CupSelectState *arg0) {
                 break;
             case 2:
                 value = sStadiumSaveRecord.unk_09;
-                if (DiaulosDsPrimeCupOn()) { // PORT: one badge: all four leagues won
+                if (DiaulosDsTowerPending()) { value = 0; }
+                else if (DiaulosDsPrimeCupOn()) { // PORT: one badge: all four leagues won
                     value = DiaulosDsPrimeCleared(*(s16 *)sCupSelectParams) == 0xF;
                 }
                 break;

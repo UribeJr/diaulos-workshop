@@ -299,7 +299,6 @@ s32 DiaulosDsPrimeLeague(u16 code, s32 room) {
 }
 
 s32 DiaulosDsPrimeTableId(u16 code, s32 room, s32 round2) {
-    if (DiaulosDsTowerActive() && code == MODE_PRIME && room >= 1 && room <= LEAGUES) return DS_TOWER_TABLE_ID;
     const s32 league = DiaulosDsPrimeLeague(code, room);
     return league != 0 ? DS_PRIME_FIRST_TABLE + (league - 1) * 2 + (round2 != 0) : -1;
 }
@@ -382,8 +381,12 @@ static void TowerScaleMon(u8* mon, int level, int tier, int boss) {
 uint8_t* DiaulosDsTowerTable(void* archive) {
     static const int nodes[10] = {1,2,3,4,5,6,8,9,11,20};
     static const int rows[10] = {1,2,2,2,1,0,2,2,0,0};
-    u8* table = main_pool_alloc(4 + (TRAINERS + 1) * ROW_SIZE, 0);
-    if (!table) return NULL;
+    // Build a stable roster once per native cup, not on every companion/preview load.
+    static unsigned cacheGeneration;
+    static u8 cached[4 + (TRAINERS + 1) * ROW_SIZE];
+    const unsigned generation = DiaulosDsTowerGeneration();
+    if (generation != cacheGeneration) {
+    u8* table = cached;
     memset(table, 0, 4 + TRAINERS * ROW_SIZE);
     memset(table + 4 + TRAINERS * ROW_SIZE, 0xFF, ROW_SIZE);
     table[0] = TRAINERS;
@@ -407,6 +410,10 @@ uint8_t* DiaulosDsTowerTable(void* archive) {
         if (row[4] > 6) row[4] = 6;
         for (int j = 0; j < row[4]; ++j) TowerScaleMon(row + 8 + j * MON_SIZE, DiaulosDsTowerLevel(), tier, boss >= 0);
     }
+    cacheGeneration = generation;
+    }
+    u8* table = main_pool_alloc(sizeof cached, 0);
+    if (table) memcpy(table, cached, sizeof cached);
     return table;
 }
 
@@ -419,6 +426,12 @@ const char* DiaulosDsPrimeText(s32 file, s32 entry) {
     static s32 reading;
     const char *own, *end;
     s32 league, i;
+    if (file == DS_TOWER_TEXT_ARCHIVE && DiaulosDsTowerPending()) {
+        static const char* caps[] = {"PORT_TOWER_CAP25","PORT_TOWER_CAP50","PORT_TOWER_CAP75","PORT_TOWER_CAP100"};
+        if (entry == 0) return Port_GameTextString("PORT_TOWER_NAME");
+        if (entry == 1) return Port_GameTextString("PORT_TOWER_DESC");
+        if (entry == 2) return Port_GameTextString(caps[DiaulosDsTowerPending()/25-1]);
+    }
     if (file == TEXT_NAMES) {
         i = entry + 1 - FIRST_NAME;
         return i >= 0 && i < LEAGUES * TRAINERS ? Port_GameTextString(kTrainers[i / TRAINERS][i % TRAINERS].name) : NULL;

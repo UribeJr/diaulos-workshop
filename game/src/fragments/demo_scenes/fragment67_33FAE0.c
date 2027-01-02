@@ -10,6 +10,7 @@
 #include "audio_cue_dispatch.h"
 #include "port_endian.h"
 #include "DiaulosPort.h"
+#include "ds/tower.h"
 #include "ds/prime_cup.h" // PORT: Diaulos DS: the Prime Cup with four leagues
 
 // PORT: the champion scene's state block (D_82918990 in the decomp) as a host struct; see F67ChampionScene.
@@ -898,6 +899,10 @@ void func_829051AC(void) {
 
     StageContext_SetClearColor(1);
     StageFade_StartFromOpaque(0x10);
+    if (DiaulosDsTowerActive()) {
+        Audio_PlayMusic(0x46);
+        return; // native victory parade, but do not award normal Prime Cup progress
+    }
     if (ChampionScene_IsCastleParade()) {
         // PORT: the Cup format keeps its progress beside the save (glc_cups.c) and never writes the cups' records
         Audio_PlayMusic(0x46);

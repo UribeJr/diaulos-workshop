@@ -1,5 +1,6 @@
 #include "global.h"
 #include "71E10.h"
+#include "ds/tower.h"
 #include "728D0.h"
 #include "enhancements/gags.h" // PORT: the gags (joke enhancements, off by default)
 
@@ -157,7 +158,20 @@ s32 Rules_IsLevelSumWithinLimit(BattleRules *arg0, s32 arg1) { // PORT: typed
 // rules, which callers take from the context instead) read the next variable, D_8009F860, on the N64; here it is NULL.
 extern BattleRules *D_8009F828[14];
 /* Returns preset battle rules `arg0` (0..14) from D_8009F828, or NULL. */
-BattleRules *BattleRules_GetPreset(s32 arg0) { if (arg0 < 0 || arg0 >= 14) return NULL; return D_8009F828[arg0]; }
+BattleRules *BattleRules_GetPreset(s32 arg0) {
+    if (arg0 < 0 || arg0 >= 14) return NULL;
+    BattleRules* native = D_8009F828[arg0];
+    if (native && (arg0 == 12 || arg0 == 13) && DiaulosDsTowerActive()) {
+        static BattleRules tower[2];
+        BattleRules* rules = &tower[arg0 - 12];
+        *rules = *native; // preserve native rule identity, resources and allowed-species bits
+        rules->minLevel = 1;
+        rules->maxLevel = DiaulosDsTowerLevel();
+        rules->unk_40 &= ~((1u << 30) | (1u << 29));
+        return rules;
+    }
+    return native;
+}
 
 /*
  * Returns ResourceManager_LoadImage applied to the unk_3A byte of arg0, or to 8 when arg0 is NULL. No caller found in code or data statically.

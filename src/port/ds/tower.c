@@ -7,7 +7,8 @@ extern const char* Port_FlashFilePath(void);
 #include <errno.h>
 
 static int requested, active, floorNumber, blockStart;
-static unsigned runSeed;
+static unsigned runSeed, generation;
+static int resultRecorded, previousWin;
 static DsTowerRecord record;
 static char path[4096];
 static const char* bosses[] = {"Falkner", "Bugsy", "Whitney", "Morty", "Chuck", "Jasmine", "Pryce", "Clair", "Lance", "Red"};
@@ -43,33 +44,36 @@ static int Store(const DsTowerRecord* r) {
     unlink(temp);
     return 0;
 }
-void DiaulosDsTowerRequest(int level) { requested = DsTowerValidLevel(level) ? level : 0; }
+void DiaulosDsTowerRequest(int level) { active = 0; requested = DsTowerValidLevel(level) ? level : 0; }
 int DiaulosDsTowerPending(void) { return requested; }
 int DiaulosDsTowerBegin(void) {
     const char* save = Port_FlashFilePath();
     int level = requested;
-    requested = 0;
     active = 0;
     if (!MakePath(path, sizeof(path), save, level) || !DiaulosDsTowerLoad(save, level, &record)) return 0;
     active = level;
     runSeed = record.seed;
     floorNumber = record.streak + 1;
-    blockStart = record.streak - record.streak % DS_TOWER_BLOCK;
+    blockStart = record.streak; // native cup begins at row zero, even on resume
+    resultRecorded = previousWin = 0;
+    ++generation;
     return active;
 }
-void DiaulosDsTowerEnd(void) { active = 0; requested = 0; }
+void DiaulosDsTowerEnd(void) { active = 0; }
 int DiaulosDsTowerActive(void) { return active != 0; }
 int DiaulosDsTowerLevel(void) { return active; }
 int DiaulosDsTowerFloor(void) { return floorNumber; }
 int DiaulosDsTowerBlockStart(void) { return blockStart; }
 unsigned DiaulosDsTowerSeed(void) { return runSeed; }
-int DiaulosDsTowerIndex(void) { return (floorNumber - 1) % DS_TOWER_BLOCK; }
+unsigned DiaulosDsTowerGeneration(void) { return generation; }
+int DiaulosDsTowerIndex(void) { return floorNumber - blockStart - 1; }
 void DiaulosDsTowerAdvance(void) {
     floorNumber = record.streak + 1;
-    blockStart = record.streak - record.streak % DS_TOWER_BLOCK;
+    resultRecorded = 0;
 }
 int DiaulosDsTowerResult(int result) {
     if (!active) return 0;
+    if (resultRecorded) return previousWin;
     DsTowerRecord next = record;
     int win = DsTowerWinResult(result);
     DsTowerRecordResult(&next, win);
@@ -78,5 +82,7 @@ int DiaulosDsTowerResult(int result) {
         return 0;
     }
     record = next;
+    resultRecorded = 1;
+    previousWin = win;
     return win;
 }

@@ -40,6 +40,7 @@
 #include "localized_textures.h" // Port_LocalizedTextures_CastleCupTitle
 #include "ds/prime_cup.h"
 #include "ds/tower.h"
+#include "ds/orange.h"
 
 #define ROW_SIZE 0x98
 #define CUP_FIGHTS 8
@@ -55,6 +56,7 @@
 #define EXTRA_EARL (-1 - GLC_EXTRA_EARL)
 
 extern void* BinArchive_GetFile(void* archive, s32 file_number);
+extern s32 BattleSetup_GetTrainerSet(void);
 extern s32 BattleSetup_GetStageForRoom(u16 code, s32 kind, s32 level);
 extern void func_80067930(s32 node, s32* bank, s32* track);
 
@@ -131,7 +133,8 @@ s32 Port_GlcCup_TableId(u16 code, s32 gym, s32 round2) {
 void* Port_GlcCup_LoadTable(void* archive, s32 file) {
     s32 cup, round2, i;
 #ifdef __ANDROID__
-    if (file == DS_TOWER_TABLE_ID && DiaulosDsTowerActive()) return DiaulosDsTowerTable(archive);
+    if (DiaulosDsOrangeActive() && file >= DS_ORANGE_FIRST_TABLE && file < DS_ORANGE_FIRST_TABLE + DS_ORANGE_STAGES) return DiaulosDsOrangeTable(file);
+    if (DiaulosDsTowerActive() && file == BattleSetup_GetTrainerSet()) return DiaulosDsTowerTable(archive);
 #endif
     u8* table = DiaulosDsPrimeTable(file); // Diaulos DS: the Prime Cup's leagues
     if (table != NULL) {
@@ -384,7 +387,7 @@ s32 Port_GlcCup_InCup(u16 code, s32 gym) {
 }
 const char* Port_GlcCup_NameText(u16 code, s32 gym) {
 #ifdef __ANDROID__
-    if (DiaulosDsTowerActive() && code == 3 && gym >= 1 && gym <= 4) return Port_GameTextString("PORT_TOWER_NAME");
+    if (DiaulosDsTowerActive() && code == 3) return Port_GameTextString("PORT_TOWER_NAME");
 #endif
     static const char* const kNames[] = { "PORT_CASTLE_CUP_1", "PORT_CASTLE_CUP_2", "PORT_CASTLE_CUP_3",
                                           "PORT_CASTLE_CUP_4", "PORT_CASTLE_CUP_5" };

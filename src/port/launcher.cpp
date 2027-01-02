@@ -30,6 +30,7 @@
 #if defined(__ANDROID__)
 #include "ds/services.h"
 #include "ds/tower.h"
+#include "ds/orange.h"
 #endif
 #include "enhancements/gsc_shiny.h"
 #include "launcher_reliability.h"
@@ -1489,13 +1490,14 @@ class LauncherWindow : public Ship::GuiWindow {
 
   private:
     // PLAY: once the files check out
-    void RequestPlay(State& s, int towerLevel = 0) {
+    void RequestPlay(State& s, int towerLevel = 0, bool orange = false) {
         if (!ReadyToPlay(s)) {
             return;
         }
 #if defined(__ANDROID__)
-        DiaulosDsTowerRequest(towerLevel);
-        if (towerLevel) { CVarSetInteger("gDS.Pick", 1); DiaulosDsReadSettings(); CVarSave(); }
+        DiaulosDsTowerRequest(orange ? 0 : towerLevel);
+        DiaulosDsOrangeRequest(orange ? 1 : 0);
+        if (towerLevel || orange) { CVarSetInteger("gDS.Pick", 1); DiaulosDsReadSettings(); CVarSave(); }
 #endif
         *mPlay = true;
     }
@@ -4458,6 +4460,8 @@ class LauncherWindow : public Ship::GuiWindow {
 #if defined(__ANDROID__)
         if (mPage == kPageTower) {
             TowerPage();
+        } else if (mPage == kPageOrange) {
+            OrangePage();
         } else if (mPage == kPageDS) {
             DsPage();
         } else
@@ -4568,7 +4572,7 @@ class LauncherWindow : public Ship::GuiWindow {
         dl->PopClipRect();
     }
     int mTowerLevel = 50;
-    static constexpr int kPageTower = 21;
+    static constexpr int kPageTower = 21, kPageOrange = 22;
     void TowerPage() {
         State& s = *mState;
         ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -4604,7 +4608,7 @@ class LauncherWindow : public Ship::GuiWindow {
             if(ColorButton(("LV "+std::to_string(level)).c_str(),rx+(rw+6)*i/4,y+59,(rw-18)/4,45,
                 mTowerLevel==level?Theme::blue:0xD9E1D5,mTowerLevel==level?0x335E92:0xC9D7C8,gFonts.game)) mTowerLevel=level;
         }
-        Paragraph(rx,y+126,rw,"Enter White City, Stadium, then Prime Cup (any league). Load a legal Workshop team and pick three. Every fifth floor is a boss. Beat Red on floor 50.",gFonts.body,Theme::ink);
+        Paragraph(rx,y+126,rw,"Enter White City, Stadium, then Battle Tower. Load a legal Workshop team and pick three. Win eight battles at a time. Beat Red on floor 50.",gFonts.body,Theme::ink);
         Paragraph(rx,y+209,rw,"Wins save automatically. Lose and your streak resets, but your best remains. Suspend leaves your Tower checkpoint intact.",gFonts.body,Theme::dim);
         const bool ready=CheckRom(s.rom).empty()&&readable;
         if(!readable) Fit(rx,y+275,rw,"Tower save could not be read.",gFonts.game,Theme::coral);
@@ -4612,6 +4616,56 @@ class LauncherWindow : public Ship::GuiWindow {
         if(ColorButton(r.streak?"RESUME CLIMB":"START CLIMB",rx,y+306,rw,55,0xB73538,0xCB4843,gFonts.title)&&ready) RequestPlay(s,mTowerLevel);
         ImGui::EndDisabled();
         if(Button("BACK",rx,y+375,rw,34,gFonts.game))GoToPage(kPageHome);
+    }
+    void OrangePage() {
+        State& s=*mState;
+        ImDrawList* dl=ImGui::GetWindowDrawList();
+        const float x=18,y=70,w=DesignW()-36;
+        const int cleared=DiaulosDsOrangeLoad(s.save.empty()?DefaultSave().c_str():s.save.c_str());
+        dl->AddRectFilled(P(x,y),P(x+w,y+425),Hex(0xE6EFE5),5*mScale);
+        dl->AddRect(P(x,y),P(x+w,y+425),Hex(Theme::ink),5*mScale,0,2*mScale);
+        dl->AddRectFilled(P(x+2,y+2),P(x+w-2,y+96),Hex(0x133F4B),5*mScale);
+        Text(x+20,y+15,"04 / CASTLE EXPANSION",gFonts.game,0xFFBD7A);
+        Text(x+20,y+43,"ORANGE LEAGUE",gFonts.play,Theme::paper);
+        Fit(x+w-290,y+24,262,cleared==5?"ORANGE CHAMPION":std::to_string(std::max(cleared,0))+" / 5 ISLANDS CLEARED",gFonts.title,Theme::paper);
+        Fit(x+w-290,y+56,262,cleared==5?"ALL BADGES EARNED":"FOUR BADGES + CHAMPION",gFonts.game,0xFFBD7A);
+        const float gap=10, card=(w-40-4*gap)/5, top=y+112, height=192;
+        const uint32_t sea=0x80B8B7, sand=0xE9BA75;
+        // A route across five original island-shaped cards: each badge is distinct from the stock Castle map.
+        dl->AddRectFilled(P(x+12,top),P(x+w-12,top+height),Hex(sea),5*mScale);
+        for(int i=0;i<5;++i) {
+            const float bx=x+20+i*(card+gap);
+            const bool done=cleared>i, available=cleared>=i;
+            const uint32_t paper=done?0xF3DDB1:available?0xFFF4D9:0xD4DECF;
+            const uint32_t ink=available?0x173A40:0x637879;
+            dl->AddRectFilled(P(bx,top+12),P(bx+card,top+height-12),Hex(paper),6*mScale);
+            dl->AddRect(P(bx,top+12),P(bx+card,top+height-12),Hex(done?0xC46A32:available?0x173A40:0x9EABA1),6*mScale,0,2*mScale);
+            dl->AddCircleFilled(P(bx+card-17,top+28),7*mScale,Hex(done?0xC36C37:available?0x239A87:0x8C9D96));
+            Text(bx+9,top+22,"0"+std::to_string(i+1),gFonts.small,ink);
+            const float cx=bx+card/2,cy=top+73;
+            dl->AddCircleFilled(P(cx,cy),32*mScale,Hex(available?0xE6B76F:0xB9C7BA));
+            // Portrait pixels share the mod's in-game original trainer art (see orange.c).
+            for(int py=0;py<DS_ORANGE_PORTRAIT_SIZE;++py) {
+                for(int px=0;px<DS_ORANGE_PORTRAIT_SIZE;++px) {
+                    const uint32_t rgb=DiaulosDsOrangePortraitPixel(i,px,py);
+                    if(rgb) {
+                        const float q=56.f/DS_ORANGE_PORTRAIT_SIZE;
+                        dl->AddRectFilled(P(cx-28+px*q,cy-28+py*q),P(cx-28+(px+1)*q,cy-28+(py+1)*q),Hex(rgb,available?1.f:.45f));
+                    }
+                }
+            }
+            Fit(bx+8,top+112,card-16,DiaulosDsOrangeTrainer(i),gFonts.title,ink);
+            Fit(bx+8,top+135,card-16,DiaulosDsOrangeIsland(i),gFonts.small,ink);
+            Fit(bx+8,top+159,card-16,done?"CLEARED":available?"CHALLENGE":"LOCKED",gFonts.small,done?0xAB4E25:ink);
+        }
+        Paragraph(x+20,y+313,w-40,"Enter White City, then Gym Leader Castle. Defeat each island leader, then Drake. Your normal Castle progress stays separate.",gFonts.body,Theme::ink);
+        const bool ready=CheckRom(s.rom).empty()&&cleared>=0;
+        if(cleared<0) Fit(x+20,y+350,w-40,"Orange Islands save could not be read.",gFonts.game,Theme::coral);
+        ImGui::BeginDisabled(!ready);
+        mDefaultFocus=(int)mNavItems.size();
+        if(ColorButton(cleared>0?"CONTINUE ORANGE LEAGUE":"PLAY ORANGE LEAGUE",x+20,y+371,w*.66f-20,39,0xCE7330,0xDD8542,gFonts.title)&&ready) RequestPlay(s,0,true);
+        ImGui::EndDisabled();
+        if(Button("BACK",x+w*.66f+12,y+371,w*.34f-32,39,gFonts.game)) GoToPage(kPageHome);
     }
     void HandheldClubHome() {
         State& s=*mState;
@@ -4624,18 +4678,22 @@ class LauncherWindow : public Ship::GuiWindow {
         Text(x+14,y+41,"MAIN MENU",gFonts.small,Theme::dim);
         dl->AddRectFilled(P(x+13,y+62),P(x+rail-13,y+100),Hex(Theme::ink),4*mScale);
         Text(x+24,y+73,">  HOME",gFonts.game,Theme::paper);
-        if(ColorButton("02  TEAM VAULT",x+13,y+112,rail-26,60,Theme::blue,0x335E92,gFonts.game)){
+        if(ColorButton("02  TEAM VAULT",x+13,y+112,rail-26,46,Theme::blue,0x335E92,gFonts.game)){
             mAutoPlayDeadline=0; Ds::OpenWorkshop(romError.empty()?s.rom:"");
         }
-        Text(x+19,y+178,"Build and train a party",gFonts.small,Theme::dim);
-        if(ColorButton("03  BATTLE TOWER",x+13,y+202,rail-26,58,0xB73538,0xCB4843,gFonts.game)){
+        Text(x+19,y+162,"Build and train a party",gFonts.small,Theme::dim);
+        if(ColorButton("03  BATTLE TOWER",x+13,y+183,rail-26,46,0xB73538,0xCB4843,gFonts.game)){
             mAutoPlayDeadline=0;GoToPage(kPageTower);
         }
-        Text(x+19,y+266,"Climb / defeat bosses",gFonts.small,Theme::dim);
-        if(ColorButton("04  SETTINGS",x+13,y+296,rail-26,58,0xD9E1D5,0xC9D7C8,gFonts.game)){
+        Text(x+19,y+234,"Climb / defeat bosses",gFonts.small,Theme::dim);
+        if(ColorButton("04  ORANGE ISLANDS",x+13,y+254,rail-26,46,0xCE7330,0xDD8542,gFonts.game)){
+            mAutoPlayDeadline=0;GoToPage(kPageOrange);
+        }
+        Text(x+19,y+304,"Four islands + champion",gFonts.small,Theme::dim);
+        if(ColorButton("05  SETTINGS",x+13,y+325,rail-26,46,0xD9E1D5,0xC9D7C8,gFonts.game)){
             mDsCategory=5;GoToPage(kPageDS);
         }
-        Text(x+19,y+360,"Console & companion",gFonts.small,Theme::dim);
+        Text(x+19,y+376,"Console & companion",gFonts.small,Theme::dim);
         Text(x+14,474,"LOCAL / OFFLINE",gFonts.small,Theme::green);
         // Main venue, with original graphic and primary Play action.
         dl->AddRectFilled(P(mx,y),P(mx+mw,y+272),Hex(Theme::ink),5*mScale);

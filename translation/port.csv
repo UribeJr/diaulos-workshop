@@ -7507,3 +7507,8 @@ Pour continuer, il faut me battre.","Sei arrivato lontano.
 Per proseguire devi battermi.","Diaulos DS: EXUS, a trainer of the Prime Cup with four leagues (prime_cup.c): greeting before the battle. About 46 letters a line"
 PORT_PRIME_NAME_EXUS,EXUS,EXUS,エクサス,EXUS,EXUS,엑서스,EXUS,EXUS,Diaulos DS: this trainer's name
 PORT_TOWER_NAME,BATTLE TOWER,TORRE BATALLA,バトルタワー,TORRE DE BATALHA,KAMPFTURM,배틀타워,TOUR DE COMBAT,TORRE LOTTA,Workshop Battle Tower
+PORT_TOWER_DESC,Win eight battles at a time. Every five floors a boss awaits.,Gana ocho batallas por ronda. Cada cinco pisos hay un jefe.,８戦ずつ勝ち進め！５階ごとにボスが登場。,,,,,,Tower menu description
+PORT_TOWER_CAP25,LEVEL 1-25,NIVEL 1-25,レベル１～２５,,,,,,Tower level cap
+PORT_TOWER_CAP50,LEVEL 1-50,NIVEL 1-50,レベル１～５０,,,,,,Tower level cap
+PORT_TOWER_CAP75,LEVEL 1-75,NIVEL 1-75,レベル１～７５,,,,,,Tower level cap
+PORT_TOWER_CAP100,LEVEL 1-100,NIVEL 1-100,レベル１～１００,,,,,,Tower level cap

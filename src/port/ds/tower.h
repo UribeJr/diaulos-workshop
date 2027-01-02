@@ -4,7 +4,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define DS_TOWER_TABLE_ID 90
+#define DS_TOWER_TEXT_ARCHIVE 0x7FFE
 #define DS_TOWER_BLOCK 8
 #define DS_TOWER_GOAL 50
 typedef struct DsTowerRecord { int streak, best, wins, losses; unsigned seed; } DsTowerRecord;
@@ -33,6 +33,7 @@ int DiaulosDsTowerLevel(void);
 int DiaulosDsTowerFloor(void);
 int DiaulosDsTowerBlockStart(void);
 unsigned DiaulosDsTowerSeed(void);
+unsigned DiaulosDsTowerGeneration(void);
 int DiaulosDsTowerIndex(void);
 void DiaulosDsTowerAdvance(void);
 int DiaulosDsTowerResult(int result);
