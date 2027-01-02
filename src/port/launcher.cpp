@@ -4647,7 +4647,7 @@ class LauncherWindow : public Ship::GuiWindow {
             dl->AddRectFilled(P(px-35,py+13),P(px+35,py+28),Hex(0x102638),3*mScale);
             Fit(px-32,py+15,65,kOrangeMapNodes[i].name,gFonts.small,0xFFF4D0);
         }
-        Fit(mapX,mapY+mapH+8,mapW,"THE ORANGE ARCHIPELAGO  /  FIVE CHALLENGES",gFonts.game,0xE6BE73);
+        Fit(mapX,mapY+mapH+8,mapW,"ORANGE ARCHIPELAGO  /  13 BATTLES",gFonts.game,0xE6BE73);
         const float rx=mapX+mapW+14,rw=x+w-rx-14;
         Text(rx,y+12,"ORANGE LEAGUE",gFonts.title,0xFFCB85);
         Fit(rx,y+36,rw,cleared==5?"ORANGE LEAGUE CHAMPION":std::to_string(std::max(cleared,0))+" / 5 ISLANDS CLEARED",gFonts.game,Theme::paper);
@@ -4665,7 +4665,7 @@ class LauncherWindow : public Ship::GuiWindow {
             Image(portraits[i],bx+3,y+225,cell-6,37,i<=cleared?1.f:.45f);
             Fit(bx+3,y+264,cell-6,DiaulosDsOrangeTrainer(i),gFonts.small,i<cleared?0x6DE2C0:Theme::paper);
         }
-        Paragraph(rx,y+287,rw,"Enter White City, then Gym Leader Castle to visit the new island map. Bring your Level 50 Workshop team.",gFonts.body,0xBDDBDE);
+        Paragraph(rx,y+287,rw,"Two trainers, then the island leader. Drake is the final battle. White City > Gym Leader Castle. Lv. 50 team.",gFonts.body,0xBDDBDE);
         const bool ready=CheckRom(s.rom).empty()&&cleared>=0;
         if(cleared<0) Fit(rx,y+342,rw,"Orange Islands save could not be read.",gFonts.game,Theme::coral);
         ImGui::BeginDisabled(!ready);
@@ -4696,7 +4696,7 @@ class LauncherWindow : public Ship::GuiWindow {
         if(ColorButton("04  ORANGE ISLANDS",x+13,y+254,rail-26,46,0xCE7330,0xDD8542,gFonts.game)){
             mAutoPlayDeadline=0;GoToPage(kPageOrange);
         }
-        Text(x+19,y+304,"Four islands + champion",gFonts.small,Theme::dim);
+        Text(x+19,y+304,"Four gym gauntlets + finale",gFonts.small,Theme::dim);
         if(ColorButton("05  SETTINGS",x+13,y+325,rail-26,46,0xD9E1D5,0xC9D7C8,gFonts.game)){
             mDsCategory=5;GoToPage(kPageDS);
         }

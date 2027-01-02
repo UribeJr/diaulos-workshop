@@ -23,6 +23,8 @@ jobs:
         run: cc -D_POSIX_C_SOURCE=200809L -D__ANDROID__ -Isrc/port -Wall -Wextra -Werror -std=c99 tools/test_orange.c src/port/ds/orange.c -o /tmp/test-orange && /tmp/test-orange
       - name: Orange Islands native navigation and art layout
         run: cc -Isrc/port -std=c11 -Wall -Wextra -Werror tools/test_orange_map.c -o /tmp/test-orange-map && /tmp/test-orange-map
+      - name: Orange Islands native ROM music cues
+        run: cc -Isrc/port -std=c11 -Wall -Wextra -Werror tools/test_orange_music.c -o /tmp/test-orange-music && /tmp/test-orange-music
       - name: Native Battle Tower entry order
         run: python3 tools/test_tower_entry.py
       - name: Handheld geometry, training presets and move search
