@@ -57,11 +57,11 @@ From the Battle Club launcher, open **Battle Tower**, choose a level cap (25, 50
 
 A win checkpoints the next floor, a loss or draw resets the current streak, and the best, lifetime wins and boss milestones remain. Progress is separate per level cap and per Stadium save (`<save>.tower-25`, etc.); the normal Stadium Cup suspend slot and trophies aren't used. The current squad remains in the active run; after relaunch you select your squad again. Native art comes from the user's legally acquired ROM. [PokéDev reusable assets](docs/POKEDEV-ASSETS.md) document the original UI icon and typography provenance.
 
-This alpha needs an actual-device battle playtest. Checkpoint logic is tested without a ROM; no game ROM, save or ripped asset is included.
+This alpha needs an actual-device battle playtest. Checkpoint logic is tested without a ROM; no game ROM or save is included.
 
 
 ## Orange Islands
 
-Choose **Orange Islands → Play Orange League** in Workshop, then **White City → Gym Leader Castle**. The standalone island board displays the trainer portraits and five stages: Mikan (Cissy), Navel (Danny), Trovita (Rudy), Kumquat (Luana), and Pummelo (Drake). Bring a legal level-50 team from the Workshop Vault; completed challenges unlock the next stage. The in-game map reuses the original Castle geometry and stages with the new island labels, original illustrated portraits and trainer rosters. The regular Castle remains unchanged when launching normally.
+Choose **Orange Islands → Play Orange League** in Workshop, then **White City → Gym Leader Castle**. The standalone island board displays the trainer portraits and five stages: Mikan (Cissy), Navel (Danny), Trovita (Rudy), Kumquat (Luana), and Pummelo (Drake). Bring a legal level-50 team from the Workshop Vault; completed challenges unlock the next stage. The in-game screen replaces the stock Castle map with a dedicated archipelago scene; native battles/stages are reused with new island labels, authentic anime headshots and trainer rosters. The regular Castle remains unchanged when launching normally.
 
-Tower and Orange records are independent sidecar files; the backup archive now includes these suffixes when the Stadium save exists. Keep your current installation and use an in-place update. The source-level tests and launcher smoke test are not a substitute for actual ROM gameplay; no game ROM or ripped portraits are bundled. See [campaign notes](docs/ORANGE-ISLANDS.md).
+Tower and Orange records are independent sidecar files; the backup archive now includes these suffixes when the Stadium save exists. Keep your current installation and use an in-place update. The source-level tests and launcher smoke test are not a substitute for actual ROM gameplay; no game ROM is bundled; attributed low-resolution anime headshot crops are separate artwork. See [campaign notes](docs/ORANGE-ISLANDS.md).

@@ -31,6 +31,7 @@
 #include "ds/services.h"
 #include "ds/tower.h"
 #include "ds/orange.h"
+#include "ds/orange_map.h"
 #endif
 #include "enhancements/gsc_shiny.h"
 #include "launcher_reliability.h"
@@ -4620,55 +4621,58 @@ class LauncherWindow : public Ship::GuiWindow {
     void OrangePage() {
         State& s=*mState;
         ImDrawList* dl=ImGui::GetWindowDrawList();
-        const float x=18,y=70,w=DesignW()-36;
+        const float x=18,y=70,w=DesignW()-36,h=425;
         const int cleared=DiaulosDsOrangeLoad(s.save.empty()?DefaultSave().c_str():s.save.c_str());
-        dl->AddRectFilled(P(x,y),P(x+w,y+425),Hex(0xE6EFE5),5*mScale);
-        dl->AddRect(P(x,y),P(x+w,y+425),Hex(Theme::ink),5*mScale,0,2*mScale);
-        dl->AddRectFilled(P(x+2,y+2),P(x+w-2,y+96),Hex(0x133F4B),5*mScale);
-        Text(x+20,y+15,"04 / CASTLE EXPANSION",gFonts.game,0xFFBD7A);
-        Text(x+20,y+43,"ORANGE LEAGUE",gFonts.play,Theme::paper);
-        Fit(x+w-290,y+24,262,cleared==5?"ORANGE CHAMPION":std::to_string(std::max(cleared,0))+" / 5 ISLANDS CLEARED",gFonts.title,Theme::paper);
-        Fit(x+w-290,y+56,262,cleared==5?"ALL BADGES EARNED":"FOUR BADGES + CHAMPION",gFonts.game,0xFFBD7A);
-        const float gap=10, card=(w-40-4*gap)/5, top=y+112, height=192;
-        const uint32_t sea=0x80B8B7, sand=0xE9BA75;
-        // A route across five original island-shaped cards: each badge is distinct from the stock Castle map.
-        dl->AddRectFilled(P(x+12,top),P(x+w-12,top+height),Hex(sea),5*mScale);
+        const int next=std::clamp(cleared,0,4);
+        static const char* portraits[]={"orange_cissy","orange_danny","orange_rudy","orange_luana","orange_drake"};
+        dl->AddRectFilled(P(x,y),P(x+w,y+h),Hex(0x102638),5*mScale);
+        dl->AddRect(P(x,y),P(x+w,y+h),Hex(Theme::ink),5*mScale,0,2*mScale);
+        // Full-size preview of the actual raster drawn by the new native Castle scene.
+        const float mapW=std::min(w*.57f-24.f,(h-25)*4.f/3.f),mapH=mapW*3.f/4.f,mapX=x+12,mapY=y+11;
+        Image("orange_world_map",mapX,mapY,mapW,mapH);
+        dl->AddRect(P(mapX,mapY),P(mapX+mapW,mapY+mapH),Hex(0xE6BE73),3*mScale,0,1.5f*mScale);
         for(int i=0;i<5;++i) {
-            const float bx=x+20+i*(card+gap);
-            const bool done=cleared>i, available=cleared>=i;
-            const uint32_t paper=done?0xF3DDB1:available?0xFFF4D9:0xD4DECF;
-            const uint32_t ink=available?0x173A40:0x637879;
-            dl->AddRectFilled(P(bx,top+12),P(bx+card,top+height-12),Hex(paper),6*mScale);
-            dl->AddRect(P(bx,top+12),P(bx+card,top+height-12),Hex(done?0xC46A32:available?0x173A40:0x9EABA1),6*mScale,0,2*mScale);
-            dl->AddCircleFilled(P(bx+card-17,top+28),7*mScale,Hex(done?0xC36C37:available?0x239A87:0x8C9D96));
-            Text(bx+9,top+22,"0"+std::to_string(i+1),gFonts.small,ink);
-            const float cx=bx+card/2,cy=top+73;
-            dl->AddCircleFilled(P(cx,cy),32*mScale,Hex(available?0xE6B76F:0xB9C7BA));
-            // Portrait pixels share the mod's in-game original trainer art (see orange.c).
-            const float q=56.f/DS_ORANGE_PORTRAIT_SIZE;
-            for(int py=0;py<DS_ORANGE_PORTRAIT_SIZE;++py) {
-                for(int px=0;px<DS_ORANGE_PORTRAIT_SIZE;) {
-                    const uint32_t rgba=DiaulosDsOrangePortraitPixel(i,px,py);
-                    int end=px+1;
-                    while(end<DS_ORANGE_PORTRAIT_SIZE&&DiaulosDsOrangePortraitPixel(i,end,py)==rgba) ++end;
-                    if(rgba&255u) {
-                        dl->AddRectFilled(P(cx-28+px*q,cy-28+py*q),P(cx-28+end*q,cy-28+(py+1)*q),Hex(rgba>>8,available?1.f:.45f));
-                    }
-                    px=end;
+            const float px=mapX+kOrangeMapNodes[i].x*mapW/640.f,py=mapY+kOrangeMapNodes[i].y*mapH/480.f;
+            const uint32_t color=i<cleared?0x3DBA90:i==next?0xF9CC60:0x536A7B;
+            if(i) {
+                const float ax=mapX+kOrangeMapNodes[i-1].x*mapW/640.f,ay=mapY+kOrangeMapNodes[i-1].y*mapH/480.f;
+                for(int dot=2;dot<12;++dot) {
+                    float q=dot/13.f;
+                    dl->AddCircleFilled(P(ax+(px-ax)*q,ay+(py-ay)*q),1.6f*mScale,Hex(i<=cleared?0xF9E7A2:0x7897A4));
                 }
             }
-            Fit(bx+8,top+112,card-16,DiaulosDsOrangeTrainer(i),gFonts.title,ink);
-            Fit(bx+8,top+135,card-16,DiaulosDsOrangeIsland(i),gFonts.small,ink);
-            Fit(bx+8,top+159,card-16,done?"CLEARED":available?"CHALLENGE":"LOCKED",gFonts.small,done?0xAB4E25:ink);
+            dl->AddCircleFilled(P(px,py),13*mScale,Hex(0x102638));
+            dl->AddCircleFilled(P(px,py),10*mScale,Hex(color));
+            Text(px-4,py-8,std::to_string(i+1),gFonts.small,0x102638);
+            dl->AddRectFilled(P(px-35,py+13),P(px+35,py+28),Hex(0x102638),3*mScale);
+            Fit(px-32,py+15,65,kOrangeMapNodes[i].name,gFonts.small,0xFFF4D0);
         }
-        Paragraph(x+20,y+313,w-40,"Enter White City, then Gym Leader Castle. Bring a Level 50 Workshop team, defeat four island leaders, then Drake. Regular Castle progress stays separate.",gFonts.body,Theme::ink);
+        Fit(mapX,mapY+mapH+8,mapW,"THE ORANGE ARCHIPELAGO  /  FIVE CHALLENGES",gFonts.game,0xE6BE73);
+        const float rx=mapX+mapW+14,rw=x+w-rx-14;
+        Text(rx,y+12,"ORANGE LEAGUE",gFonts.title,0xFFCB85);
+        Fit(rx,y+36,rw,cleared==5?"ORANGE LEAGUE CHAMPION":std::to_string(std::max(cleared,0))+" / 5 ISLANDS CLEARED",gFonts.game,Theme::paper);
+        dl->AddRectFilled(P(rx,y+61),P(rx+rw,y+212),Hex(0x163C4A),5*mScale);
+        Image(portraits[next],rx+8,y+70,132,132);
+        const float tx=rx+149,tw=rw-155;
+        Fit(tx,y+79,tw,DiaulosDsOrangeIsland(next),gFonts.game,0xFFCB85);
+        Fit(tx,y+106,tw,DiaulosDsOrangeTrainer(next),gFonts.title,Theme::paper);
+        Paragraph(tx,y+135,tw,kOrangeMapNodes[next].challenge,gFonts.body,0xB9D5DB);
+        Fit(tx,y+181,tw,kOrangeMapNodes[next].badge,gFonts.small,0xFFCB85);
+        const float cell=(rw-4*6)/5;
+        for(int i=0;i<5;++i) {
+            float bx=rx+i*(cell+6);
+            dl->AddRectFilled(P(bx,y+222),P(bx+cell,y+277),Hex(0x234955),4*mScale);
+            Image(portraits[i],bx+3,y+225,cell-6,37,i<=cleared?1.f:.45f);
+            Fit(bx+3,y+264,cell-6,DiaulosDsOrangeTrainer(i),gFonts.small,i<cleared?0x6DE2C0:Theme::paper);
+        }
+        Paragraph(rx,y+287,rw,"Enter White City, then Gym Leader Castle to visit the new island map. Bring your Level 50 Workshop team.",gFonts.body,0xBDDBDE);
         const bool ready=CheckRom(s.rom).empty()&&cleared>=0;
-        if(cleared<0) Fit(x+20,y+350,w-40,"Orange Islands save could not be read.",gFonts.game,Theme::coral);
+        if(cleared<0) Fit(rx,y+342,rw,"Orange Islands save could not be read.",gFonts.game,Theme::coral);
         ImGui::BeginDisabled(!ready);
         mDefaultFocus=(int)mNavItems.size();
-        if(ColorButton(cleared>0?"CONTINUE ORANGE LEAGUE":"PLAY ORANGE LEAGUE",x+20,y+371,w*.66f-20,39,0xCE7330,0xDD8542,gFonts.title)&&ready) RequestPlay(s,0,true);
+        if(ColorButton(cleared>0?"CONTINUE ORANGE LEAGUE":"PLAY ORANGE LEAGUE",rx,y+371,rw*.73f-6,39,0xCE7330,0xDD8542,gFonts.game)&&ready) RequestPlay(s,0,true);
         ImGui::EndDisabled();
-        if(Button("BACK",x+w*.66f+12,y+371,w*.34f-32,39,gFonts.game)) GoToPage(kPageHome);
+        if(Button("BACK",rx+rw*.73f,y+371,rw*.27f,39,gFonts.game)) GoToPage(kPageHome);
     }
     void HandheldClubHome() {
         State& s=*mState;

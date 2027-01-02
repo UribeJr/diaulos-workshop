@@ -4,11 +4,11 @@
 #include <stdint.h>
 typedef struct { int x,y; const char* name; const char* badge; const char* challenge; } OrangeMapNode;
 static const OrangeMapNode kOrangeMapNodes[5] = {
-    {105,300,"MIKAN","CORAL-EYE BADGE","Water and precision"},
-    {235,230,"NAVEL","SEA RUBY BADGE","Strength and endurance"},
-    {335,330,"TROVITA","SPIKE SHELL BADGE","Type mastery"},
-    {425,190,"KUMQUAT","JADE STAR BADGE","Teamwork"},
-    {535,105,"PUMMELO","ORANGE LEAGUE CUP","Champion challenge"},
+    {88,305,"MIKAN","CORAL-EYE BADGE","Water and precision"},
+    {205,221,"NAVEL","SEA RUBY BADGE","Strength and endurance"},
+    {345,314,"TROVITA","SPIKE SHELL BADGE","Type mastery"},
+    {422,183,"KUMQUAT","JADE STAR BADGE","Teamwork"},
+    {548,106,"PUMMELO","ORANGE LEAGUE CUP","Champion challenge"},
 };
 // Only cleared stages and the current challenge are navigable.
 static inline int OrangeMapTarget(int stage,int progress,unsigned buttons) {

@@ -1369,25 +1369,14 @@ static void Castle_DrawCupLabels(void) {
 // The native Castle state machine still owns trainer confirmation/launch/result.
 // Orange League supplies a separate fullscreen scene and never draws the stock
 // map tree, original map labels, or the stock trainer preview window.
-#if __has_include("ds/orange_map_art.inc")
 #include "ds/orange_map_art.inc"
-#define ORANGE_HAS_MAP 1
-#else
-#define ORANGE_HAS_MAP 0
-#endif
 static u8 sOrangeMapPixels[320*240*2];
 static u8 sOrangePortraitTiles[5][64*64*2];
 static s32 sOrangeMapReady;
 static void OrangeMapPrepare(void) {
     if (sOrangeMapReady) return;
     for (int t=0;t<300;t++) for (int y=0;y<16;y++) for (int x=0;x<16;x++) {
-#if ORANGE_HAS_MAP
         u16 value=kOrangeMapTiles[t*256+y*16+x];
-#else
-        // Safe standalone ocean fallback when the optional art header is absent.
-        int py=(t/20)*16+y, px=(t%20)*16+x;
-        u16 value=(u16)((2<<11)|((12+py/24)<<6)|((21+(px/40)%5)<<1)|1);
-#endif
         OrangeMapStoreTilePixel(sOrangeMapPixels,t,x,y,value);
     }
     for(int stage=0;stage<5;stage++) for(int y=0;y<64;y++) for(int x=0;x<64;x++) {

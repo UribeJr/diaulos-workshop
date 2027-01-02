@@ -1,4 +1,4 @@
-// New Orange Crew campaign data, no game ROM or externally sourced portraits.
+// Orange Crew campaign data. Original map and attributed anime headshot crops; no game ROM.
 #include "ds/orange.h"
 #include <stdio.h>
 #include <string.h>
@@ -150,68 +150,14 @@ const char* DiaulosDsOrangeText(int file,int entry){
     snprintf(lines[i][entry],sizeof(lines[i][entry]),"<FACE,%d,0>%s",FIRST_PICTURE+i,line);
     return lines[i][entry];
 }
-// Original 58x58 pixel portraits, composited in the same frame used by other native trainers.
-// Draw through geometric shapes, no borrowed artwork. Odd rows are word-swapped like ROM RGBA5551.
+// Actual small anime headshots, composited into the native trainer frame.
+// No invented substitute face. Source attribution is in docs/ORANGE-ASSETS.md.
+#include "ds/orange_portrait_art.inc"
 static uint8_t picture[DS_ORANGE_STAGES][PICTURE_BYTES];
 static int pictureReady[DS_ORANGE_STAGES];
-static uint8_t portraitArt[DS_ORANGE_STAGES][PICTURE_BYTES];
-static int artReady[DS_ORANGE_STAGES];
-static uint16_t OrangeArtColor(unsigned rgb){
-    return (uint16_t)((((rgb>>19)&31)<<11)|(((rgb>>11)&31)<<6)|(((rgb>>3)&31)<<1)|1);
-}
-static void OrangeArtPixel(uint8_t* p,int x,int y,unsigned rgb){
-    if(x<0||y<0||x>=N||y>=N)return;
-    x+=FRAME;y+=FRAME;
-    uint8_t* q=p+8+2*(y*64+((y&1)?x^2:x));
-    uint16_t v=OrangeArtColor(rgb);q[0]=v>>8;q[1]=v&255;
-}
-static void OrangeArtRect(uint8_t*p,int x,int y,int w,int h,unsigned c){
-    for(int a=y;a<y+h;a++)for(int b=x;b<x+w;b++)OrangeArtPixel(p,b,a,c);
-}
-static void OrangeArtEllipse(uint8_t*p,int cx,int cy,int rx,int ry,unsigned c){
-    for(int y=cy-ry;y<=cy+ry;y++)for(int x=cx-rx;x<=cx+rx;x++){
-        int dx=x-cx,dy=y-cy;
-        if(dx*dx*ry*ry+dy*dy*rx*rx<=rx*rx*ry*ry)OrangeArtPixel(p,x,y,c);
-    }
-}
-static void OrangeArtTri(uint8_t*p,int x,int y,int w,int h,unsigned c){
-    for(int j=0;j<h;j++){int half=(j*w)/(2*h);OrangeArtRect(p,x-half,y+j,half*2+1,1,c);}
-}
-static void BuildArtwork(int i){
-    uint8_t* p=portraitArt[i];
-    static const unsigned bg[]={0x58b7d3,0x9ab5cd,0xa4b1e6,0x78c7a5,0xe49a59};
-    static const unsigned hair[]={0x2b527b,0x684236,0x57413b,0xc05e36,0x31534a};
-    static const unsigned skin[]={0xd99c69,0xdeac81,0xf1bd94,0xd99a6c,0xf2c49a};
-    static const unsigned coat[]={0xf4ce50,0x357895,0xca5361,0xdb6940,0x324358};
-    const unsigned outline=0x263141, sk=skin[i], hr=hair[i];
-    OrangeArtRect(p,0,0,N,N,bg[i]);
-    for(int y=4;y<N;y+=8)OrangeArtRect(p,0,y,N,1,0xffffff);
-    OrangeArtEllipse(p,29,60,24,21,outline);OrangeArtEllipse(p,29,60,22,19,coat[i]);
-    OrangeArtRect(p,24,38,10,10,outline);OrangeArtRect(p,26,38,6,9,sk);
-    OrangeArtEllipse(p,29,23,18,20,outline);OrangeArtEllipse(p,29,23,16,18,hr);
-    if(i==3){OrangeArtEllipse(p,12,24,8,16,hr);OrangeArtEllipse(p,46,24,8,16,hr);}
-    OrangeArtEllipse(p,29,27,13,15,outline);OrangeArtEllipse(p,29,27,12,14,sk);
-    OrangeArtEllipse(p,16,28,3,4,sk);OrangeArtEllipse(p,42,28,3,4,sk);
-    if(i==0){OrangeArtTri(p,18,7,16,15,hr);OrangeArtTri(p,27,5,20,15,hr);OrangeArtRect(p,11,16,7,17,hr);OrangeArtRect(p,41,17,5,16,hr);}
-    if(i==1){OrangeArtRect(p,13,12,32,5,0x5e9fe2);OrangeArtRect(p,14,16,30,2,outline);OrangeArtTri(p,17,5,12,8,hr);OrangeArtTri(p,27,2,14,11,hr);}
-    if(i==2){OrangeArtTri(p,18,5,15,16,hr);OrangeArtTri(p,30,3,20,18,hr);OrangeArtTri(p,40,9,10,12,hr);}
-    if(i==3){OrangeArtEllipse(p,20,12,9,8,hr);OrangeArtEllipse(p,35,11,11,9,hr);OrangeArtRect(p,13,27,4,15,hr);OrangeArtRect(p,42,26,4,16,hr);}
-    if(i==4){OrangeArtTri(p,14,3,12,15,hr);OrangeArtTri(p,24,0,14,16,hr);OrangeArtTri(p,35,1,16,16,hr);OrangeArtTri(p,45,6,10,13,hr);}
-    OrangeArtRect(p,20,24,6,2,outline);OrangeArtRect(p,32,24,6,2,outline);
-    OrangeArtRect(p,21,27,5,4,0xf7f5ec);OrangeArtRect(p,32,27,5,4,0xf7f5ec);
-    OrangeArtRect(p,23,27,2,4,outline);OrangeArtRect(p,33,27,2,4,outline);
-    OrangeArtRect(p,28,31,2,3,0xad7154);OrangeArtRect(p,25,37,8,1,outline);
-    if(i==0||i==3){OrangeArtPixel(p,15,32,0xffcf48);OrangeArtPixel(p,43,32,0xffcf48);}
-    OrangeArtTri(p,29,45,18,8,0xf4eadb);
-    if(i==4){OrangeArtRect(p,25,48,8,10,0x8c463c);}
-    artReady[i]=1;
-}
 uint32_t DiaulosDsOrangePortraitPixel(int i,int x,int y){
     if(i<0||i>=DS_ORANGE_STAGES||x<0||x>=N||y<0||y>=N)return 0;
-    if(!artReady[i])BuildArtwork(i);
-    x+=FRAME;y+=FRAME;
-    const uint8_t* p=portraitArt[i]+8+2*(y*64+((y&1)?x^2:x));
-    uint16_t v=(uint16_t)(p[0]<<8|p[1]);
+    uint16_t v=kOrangePortraits[i][y*N+x];
     unsigned r=(v>>11)&31,g=(v>>6)&31,b=(v>>1)&31;
     return ((r*255/31)<<24)|((g*255/31)<<16)|((b*255/31)<<8)|255u;
 }
@@ -219,11 +165,11 @@ static int BuildPortrait(int i){
     uint8_t* frame=ResourceManager_LoadTrainerImage(NULL,49,0);
     if(!frame)return 0;
     uint8_t* p=picture[i];memcpy(p,frame,PICTURE_BYTES);main_pool_try_free(frame);
-    if(!artReady[i])BuildArtwork(i);
     for(int y=0;y<N;y++)for(int x=0;x<N;x++){
         int px=x+FRAME,py=y+FRAME;
         int off=8+2*(py*64+((py&1)?px^2:px));
-        p[off]=portraitArt[i][off];p[off+1]=portraitArt[i][off+1];
+        uint16_t v=kOrangePortraits[i][y*N+x];
+        p[off]=(uint8_t)(v>>8);p[off+1]=(uint8_t)v;
     }
     return 1;
 }

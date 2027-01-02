@@ -27,7 +27,7 @@ void DiaulosDsOrangeMapTextId(int gym,int id);
 uint8_t* DiaulosDsOrangePicture(uint8_t* dest,int id,int expression,int* handled);
 const char* DiaulosDsOrangeIsland(int index);
 const char* DiaulosDsOrangeTrainer(int index);
-// Original art: 58x58 pixels, packed RRGGBBAA; no ROM required. 0 outside bounds.
+// Actual anime headshot crops: 58x58 pixels, packed RRGGBBAA; no ROM required. 0 outside bounds.
 uint32_t DiaulosDsOrangePortraitPixel(int index,int x,int y);
 #else
 static inline void DiaulosDsOrangeRequest(int n){(void)n;}

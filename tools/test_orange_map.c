@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ds/orange_map.h"
+#include "ds/orange_map_art.inc"
 int main(void) {
     for(int progress=0;progress<=5;progress++) {
         for(int stage=0;stage<5;stage++) {
@@ -19,6 +20,15 @@ int main(void) {
             assert(kOrangeMapNodes[stage].y>80&&kOrangeMapNodes[stage].y+42<385);
         }
     }
+    assert(sizeof(kOrangeMapTiles)/sizeof(kOrangeMapTiles[0])==320*240);
+    int green=0,blue=0,light=0;
+    for(unsigned i=0;i<320*240;++i) {
+        uint16_t v=kOrangeMapTiles[i];
+        assert(v&1);
+        int r=(v>>11)&31,g=(v>>6)&31,b=(v>>1)&31;
+        green+=g>r&&g>b; blue+=b>g&&b>r; light+=r>18&&g>18&&b>18;
+    }
+    assert(green>1000&&blue>10000&&light>1000); // five colorful islands, not an empty ocean fallback
     uint8_t map[1024]={0};
     OrangeMapStoreTilePixel(map,0,0,0,0xF801);
     assert(map[0]==0xF8&&map[1]==1);
