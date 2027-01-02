@@ -137,6 +137,8 @@ public class DiaulosDsActivity extends DiaulosActivity {
         return all.toString();
     }
 
+    public void openWorkshopLibrary() { runOnUiThread(() -> Workshop.standalone(this)); }
+
     public void checkRelease(boolean automatic) { ReleaseCheck.start(getApplicationContext(), automatic); }
 
     public int thermalStatus() {

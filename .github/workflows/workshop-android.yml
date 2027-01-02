@@ -20,8 +20,12 @@ jobs:
       - name: Handheld geometry, training presets and move search
         run: |
           java=android/app/src/main/java/io/github/exusxt/diaulosds
-          javac -d /tmp/workshop-ui "$java/OverlayPlan.java" "$java/WorkshopDefaults.java" "$java/MoveChoices.java" tools/test_workshop_ui.java
+          javac -d /tmp/workshop-ui "$java/OverlayPlan.java" "$java/WorkshopDefaults.java" "$java/WorkshopStats.java" "$java/MoveChoices.java" tools/test_workshop_ui.java
           java -cp /tmp/workshop-ui io.github.exusxt.diaulosds.WorkshopUiTest
+      - name: Verify generated stock catalog
+        run: |
+          python3 tools/generate_workshop_catalog.py
+          git diff --exit-code -- android/app/src/main/assets/workshop_catalog.json
       - name: Android toolchain
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;3.31.6'

@@ -4,7 +4,7 @@
 
     // The home page's button; the row above it leaves the room
     void DsHomeButton(float x, float y, float w, float h) {
-        if (ColorButton("Workshop settings", x, y, w, h, 0x344A61, 0x435D78, gFonts.game)) { mDsCategory=0; GoToPage(kPageDS); }
+        if (ColorButton("Settings", x, y, w, h, 0x344A61, 0x435D78, gFonts.game)) { mDsCategory=0; GoToPage(kPageDS); }
     }
 
     // ---- what Android hands over ----

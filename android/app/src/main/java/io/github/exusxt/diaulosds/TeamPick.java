@@ -324,13 +324,16 @@ final class TeamPick {
             for(int i=0;i<Math.min(4,e.mon.moves.length);i++)m[i]=e.mon.moves[i][Duel.NUMBER];
             defaults[e.mon.species]=m;
         }
-        new Workshop(board.activity,workshopDex,moveNames,itemNames,defaults,low,high,team->{
+        try {
+        WorkshopCatalog catalog=new WorkshopCatalog(board.activity);
+        new Workshop(board.activity,workshopDex,moveNames,itemNames,defaults,low,high,unique,cap,team->{
             if(!active()||loaded!=cupGeneration||picked()!=0||!loadWorkshop(cupGeneration,team)){
                 android.widget.Toast.makeText(board.getContext(),"Clear your current team and try again at team selection",android.widget.Toast.LENGTH_LONG).show();
                 return;
             }
             workshopPending=true;
-        }).open();
+        },catalog).open();
+        }catch(Exception e){android.widget.Toast.makeText(board.activity,"Could not open Workshop catalog",android.widget.Toast.LENGTH_LONG).show();android.util.Log.e("DiaulosWorkshop","Live catalog",e);}
     }
     private void show(int next) {
         suggesting = false;

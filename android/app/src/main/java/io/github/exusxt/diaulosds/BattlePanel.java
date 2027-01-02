@@ -19,7 +19,7 @@ final class BattlePanel extends Presentation {
     private static native boolean oledEnabled();
     private static native byte[] info();
     private static native byte[] snapshot();
-    private static native int[] icon(int species);
+    static native int[] icon(int species);
     private static native byte[] catalog(int version);
     private static native void visible(boolean on);
     private static native void press(int code);

@@ -4592,7 +4592,11 @@ class LauncherWindow : public Ship::GuiWindow {
         // options, two per row
 #if defined(__ANDROID__)
         const float bw = (rw - 14) / 2, bh = 46;
-        DsHomeButton(rx, cy + 124, rw, 48);
+        if (ColorButton("TEAM WORKSHOP", rx, cy + 124, bw, 48, 0x276B68, 0x389287, gFonts.game)) {
+            mAutoPlayDeadline = 0;
+            Ds::OpenWorkshop();
+        }
+        DsHomeButton(rx + bw + 14, cy + 124, bw, 48);
 #else
         const float bw = (rw - 14) / 2, bh = 60;
 #endif

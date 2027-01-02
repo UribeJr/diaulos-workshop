@@ -24,6 +24,12 @@ final class WorkshopUiTest {
         WorkshopDefaults.training(v,true);
         check(v[7]==65535 && v[8]==65535 && v[12]==65535 && v[13]==255,"Perfect stats");
         check(v[0]==25 && v[1]==42 && v[3]==85,"Species, level and moves unchanged");
+        int[] natural=new int[24];natural[0]=6;natural[1]=50;WorkshopDefaults.training(natural,false);
+        int[] stats=WorkshopStats.values(new int[]{78,84,78,100,109,85},natural);
+        check(java.util.Arrays.equals(stats,new int[]{147,96,91,113,121,97}),"Natural Charizard lv 50 stats");
+        check(WorkshopStats.value(109,100,0xffff,65535,4)==316,"Perfect stat exp clamps square root to 255");
+        int[][] team={natural,natural.clone(),new int[24]};
+        check(WorkshopStats.duplicate(team,0,0)&&!WorkshopStats.duplicate(team,0,2),"Species duplicates, no item duplicates");
         String[] names={"","Thunder Punch","Aerial Ace","","Thunderbolt","Ice Punch"};
         java.util.ArrayList<MoveChoices> all=MoveChoices.search(names,"");
         check(all.size()==5 && all.get(0).id==0 && all.get(1).id==2 && all.get(4).id==4,"Sorted, real IDs");

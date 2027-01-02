@@ -6,6 +6,7 @@
 
 namespace Ds {
 // ---- the release check (ReleaseCheck.java) ----
+void OpenWorkshop();
 void CheckRelease(bool automatic); // an automatic check says nothing unless there is a newer release
 bool CheckingRelease();
 // Once after each check: the newer release's tag, "=" none is newer, "-" no answer. false: nothing to report

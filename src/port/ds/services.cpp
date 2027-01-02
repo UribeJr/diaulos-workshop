@@ -44,6 +44,8 @@ void Finish(std::string result) {
 }
 } // namespace
 
+void Ds::OpenWorkshop() { CallActivity("openWorkshopLibrary", "()V"); }
+
 void Ds::CheckRelease(bool automatic) {
     if (checking) {
         if (!automatic) silent = false; // (the player asked while the automatic check runs)
