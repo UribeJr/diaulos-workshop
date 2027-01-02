@@ -17,6 +17,8 @@ jobs:
           java-version: '21'
       - name: Record validation
         run: cc -Wall -Wextra -Werror -std=c99 tools/test_workshop.c -o /tmp/test-workshop && /tmp/test-workshop
+      - name: Battle Tower checkpoints
+        run: cc -D_POSIX_C_SOURCE=200809L -D__ANDROID__ -Isrc/port -Wall -Wextra -Werror -std=c99 tools/test_tower.c src/port/ds/tower.c -o /tmp/test-tower && /tmp/test-tower
       - name: Handheld geometry, training presets and move search
         run: |
           java=android/app/src/main/java/io/github/exusxt/diaulosds

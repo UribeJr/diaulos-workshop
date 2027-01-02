@@ -50,3 +50,11 @@ Challenge Cup retains the original assigned teams.
 Workshop is an independent fork based on [Diaulos DS v0.1.8](https://github.com/exusxt/diaulos-ds/tree/a1e8cb8), by exusxt, which builds on [Diaulos by Team Hippodrome](https://github.com/team-hippodrome/diaulos), libultraship, and the pokestadiumgs decompilation community. Please support those projects. The [original Diaulos DS README](https://github.com/exusxt/diaulos-ds/blob/a1e8cb8/README.md) remains available upstream; its downloads and issue links refer to that separate project.
 
 Original license notices and attribution are retained. See [LICENSE](LICENSE). This project is not affiliated with Nintendo, Game Freak, Creatures, or The Pokémon Company.
+
+## Battle Tower (v0.4.0 alpha)
+
+From the Battle Club launcher, open **Battle Tower**, choose a level cap (25, 50, 75 or 100), then **Start Climb**. Enter Stadium from the game's title screen: the Tower opens the real team selection and battle flow. Use the Workshop to load a legal saved squad (all Pokémon at or below the cap), then pick three per battle. Every five floors is a real Gym Leader Castle boss using the loaded ROM's trainer row: Falkner, Bugsy, Whitney, Morty, Chuck, Jasmine, Pryce, Clair, Lance and Red. Other floors rotate through native-engine challenger teams, scaling difficulty through 50. Beat Red at floor 50 for Tower Champion; keep climbing afterward.
+
+A win checkpoints the next floor, a loss or draw resets the current streak, and the best, lifetime wins and boss milestones remain. Progress is separate per level cap and per Stadium save (`<save>.tower-25`, etc.); the normal Stadium Cup suspend slot and trophies aren't used. The current squad remains in the active run; after relaunch you select your squad again. Native art comes from the user's legally acquired ROM. [PokéDev reusable assets](docs/POKEDEV-ASSETS.md) document the original UI icon and typography provenance.
+
+This alpha needs an actual-device battle playtest. Checkpoint logic is tested without a ROM; no game ROM, save or ripped asset is included.

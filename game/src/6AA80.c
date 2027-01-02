@@ -8,6 +8,7 @@
 #include "517E0.h"
 #include "3E40.h"
 #include "4CC20.h"
+#include "ds/tower.h"
 #include "ds/prime_cup.h" // PORT: Diaulos DS: the Prime Cup with four leagues
 
 
@@ -1372,6 +1373,7 @@ extern void Save_CommitTypedRecord(s32, s32);
  * Pokemon. `arg0` counts the current battle as won. Called from the battle-prep Suspend prompt; read back
  * by BattleSetup_RestoreSuspendData. */
 s32 BattleSetup_SaveSuspendData(s32 arg0, s32 arg1) {
+    if (DiaulosDsTowerActive()) return 0;
     s32 result;
     u8 pad[8];
     PacketCC18B packet;

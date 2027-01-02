@@ -39,6 +39,7 @@
 #include "language_rom.h"       // Port_GameTextString
 #include "localized_textures.h" // Port_LocalizedTextures_CastleCupTitle
 #include "ds/prime_cup.h"
+#include "ds/tower.h"
 
 #define ROW_SIZE 0x98
 #define CUP_FIGHTS 8
@@ -129,6 +130,9 @@ s32 Port_GlcCup_TableId(u16 code, s32 gym, s32 round2) {
 
 void* Port_GlcCup_LoadTable(void* archive, s32 file) {
     s32 cup, round2, i;
+#ifdef __ANDROID__
+    if (file == DS_TOWER_TABLE_ID && DiaulosDsTowerActive()) return DiaulosDsTowerTable(archive);
+#endif
     u8* table = DiaulosDsPrimeTable(file); // Diaulos DS: the Prime Cup's leagues
     if (table != NULL) {
         return table;
@@ -379,6 +383,9 @@ s32 Port_GlcCup_InCup(u16 code, s32 gym) {
     return CupOfBattle(code, gym) >= 0;
 }
 const char* Port_GlcCup_NameText(u16 code, s32 gym) {
+#ifdef __ANDROID__
+    if (DiaulosDsTowerActive() && code == 3 && gym == 0) return Port_GameTextString("PORT_TOWER_NAME");
+#endif
     static const char* const kNames[] = { "PORT_CASTLE_CUP_1", "PORT_CASTLE_CUP_2", "PORT_CASTLE_CUP_3",
                                           "PORT_CASTLE_CUP_4", "PORT_CASTLE_CUP_5" };
     s32 cup = CupOfBattle(code, gym);

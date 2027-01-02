@@ -8,6 +8,7 @@
 #include "35D60.h"
 #include "3280.h"
 #include "65820.h"
+#include "ds/tower.h"
 
 /*
  * Maps a value to a small index: 1 -> 0, 2 -> 1, 3 -> 3, 4 -> 2; any other value gives 0xFFFF.
@@ -112,6 +113,20 @@ s32 Stadium_RunCupSelect(s32 arg0, u32 *arg1) {
         case 1:
             func_8006A328(4);
             BattleSetup_ResetTeamEntry();
+            if (DiaulosDsTowerActive()) {
+                BattleRules rules = *BattleRules_GetPreset(12);
+                rules.minLevel = 1;
+                rules.maxLevel = DiaulosDsTowerLevel();
+                rules.unk_40 &= ~((1u << 30) | (1u << 29));
+                BattleSetup_SetModeCode(3);
+                BattleSetup_SetRoom(0);
+                BattleSetup_SetCustomRules(&rules);
+                BattleSetup_SetTrainerSet(3, 0, 0);
+                BattleSetup_SetBattleIndex(DiaulosDsTowerIndex());
+                func_8006B7D8(0);
+                arg0 = 3;
+                break;
+            }
             Audio_SetModeBlocking(7, 0, 0);
             Audio_RequestIfChanged(0x33);
             temp_s3 = BattleSetup_CreateCupSelectArgs(sp50);
@@ -147,7 +162,7 @@ s32 Stadium_RunCupSelect(s32 arg0, u32 *arg1) {
                 Fragment_Load((((u32)D_81700000 & 0x0FF00000) >> 20) - 0x10, fragment18_ROM_START, fragment18_ROM_END);
                 Fragment_Load((((u32)D_81600000 & 0x0FF00000) >> 20) - 0x10, fragment11_ROM_START, fragment11_ROM_END);
                 if (Fragment_LoadAndCall((((u32)D_81300000 & 0x0FF00000) >> 20) - 0x10, fragment14_ROM_START, fragment15_ROM_START, 0, temp_s1_ptr) != 1) {
-                    arg0 = 1;
+                    arg0 = DiaulosDsTowerActive() ? 0 : 1;
                     sp50 = 1;
                 } else {
                     arg0 = 4;
@@ -185,7 +200,15 @@ void Game_State08_Stadium(void) {
     config = D_8009DEF8;
     state = 1;
     main_pool_push_state(0x62747063);
-    context = func_8006A160(1, sp270, sp60);
+    const int requested = DiaulosDsTowerPending();
+    const int tower = DiaulosDsTowerBegin();
+    if (requested && !tower) {
+        main_pool_pop_state(0x62747063);
+        Game_SetState(3);
+        return;
+    }
+    context = tower ? func_8006A160(0, NULL, NULL) : func_8006A160(1, sp270, sp60);
+    if (tower) func_8006A328(4);
     func_8006AC28(0);
     func_8006ABD8(&config);
     if (BattleSetup_TestFlags(4) != 0) {
@@ -237,9 +260,20 @@ void Game_State08_Stadium(void) {
             Audio_SetModeBlocking(0xA, 0, 0);
             sp2A4 = func_8006C644();
             if (sp2A4 != NULL) {
+                const int towerWin = tower ? DiaulosDsTowerResult(sp2A4[7]) : 0;
                 temp_s0 = Fragment_LoadAndCall((((u32)D_82600000 & 0x0FF00000) >> 20) - 0x10, fragment20_ROM_START, fragment21_ROM_START, 2, sp2A4);
                 func_8006B7D8(*(s16 *)(sp2A4 + 0x8C));
-                if (func_8006D268(0x102) != 0) {
+                if (tower) {
+                    func_8006A328(2);
+                    // The native result is already checkpointed. Never award an ordinary Cup trophy or suspend.
+                    if (towerWin && temp_s0 == 2) {
+                        DiaulosDsTowerAdvance();
+                        BattleSetup_SetBattleIndex(DiaulosDsTowerIndex());
+                        state = 4;
+                    } else {
+                        state = 0;
+                    }
+                } else if (func_8006D268(0x102) != 0) {
                     state = 4;
                 } else {
                     func_8006A328(2);
@@ -292,6 +326,7 @@ void Game_State08_Stadium(void) {
         }
         main_pool_pop_state(0x62746C70);
     } while (state != 0);
+    if (tower) DiaulosDsTowerEnd();
     func_8006A2EC();
     main_pool_pop_state(0x62747063);
     if (sp290 != 0) {

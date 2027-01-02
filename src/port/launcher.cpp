@@ -29,6 +29,7 @@
 #include "ds/panel.h"
 #if defined(__ANDROID__)
 #include "ds/services.h"
+#include "ds/tower.h"
 #endif
 #include "enhancements/gsc_shiny.h"
 #include "launcher_reliability.h"
@@ -1488,10 +1489,14 @@ class LauncherWindow : public Ship::GuiWindow {
 
   private:
     // PLAY: once the files check out
-    void RequestPlay(State& s) {
+    void RequestPlay(State& s, int towerLevel = 0) {
         if (!ReadyToPlay(s)) {
             return;
         }
+#if defined(__ANDROID__)
+        DiaulosDsTowerRequest(towerLevel);
+        if (towerLevel) { CVarSetInteger("gDS.Pick", 1); DiaulosDsReadSettings(); CVarSave(); }
+#endif
         *mPlay = true;
     }
 
@@ -4451,7 +4456,9 @@ class LauncherWindow : public Ship::GuiWindow {
 #endif
 
 #if defined(__ANDROID__)
-        if (mPage == kPageDS) {
+        if (mPage == kPageTower) {
+            TowerPage();
+        } else if (mPage == kPageDS) {
             DsPage();
         } else
 #endif
@@ -4560,6 +4567,52 @@ class LauncherWindow : public Ship::GuiWindow {
         for(int i=0;i<3;i++){dl->AddRectFilled(P(cx+(i-1)*36-4,cy-ry-17),P(cx+(i-1)*36+4,cy-ry-9),Hex(Theme::sun));}
         dl->PopClipRect();
     }
+    int mTowerLevel = 50;
+    static constexpr int kPageTower = 21;
+    void TowerPage() {
+        State& s = *mState;
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const float x=18,y=70,w=DesignW()-36;
+        DsTowerRecord r{};
+        const bool readable=DiaulosDsTowerLoad(s.save.empty()?DefaultSave().c_str():s.save.c_str(),mTowerLevel,&r);
+        const int next=r.streak+1, boss=((next+4)/5)*5;
+        dl->AddRectFilled(P(x,y),P(x+w,y+425),Hex(Theme::paper),5*mScale);
+        dl->AddRect(P(x,y),P(x+w,y+425),Hex(Theme::ink),5*mScale,0,2*mScale);
+        const float left=w*.42f;
+        dl->AddRectFilled(P(x+2,y+2),P(x+left,y+423),Hex(0x16386A),4*mScale);
+        Text(x+22,y+22,"03 / BATTLE TOWER",gFonts.game,Theme::sun);
+        Text(x+22,y+59,"FLOOR "+std::to_string(next),gFonts.play,Theme::paper);
+        Text(x+22,y+110,r.best>=50?"TOWER CHAMPION":"ROAD TO 50",gFonts.title,Theme::paper);
+        Text(x+22,y+153,"PERSONAL BEST  "+std::to_string(r.best),gFonts.game,Theme::sun);
+        Text(x+22,y+183,"TOTAL WINS  "+std::to_string(r.wins),gFonts.game,Theme::paper);
+        Text(x+22,y+213,"BOSS BADGES  "+std::to_string(r.best/5),gFonts.game,Theme::paper);
+        // PokéDev Trainer Card inspired trophy shelf, real generic PokéDev trainer pictograms.
+        const float tx=x+22,ty=y+247,tw=left-44,cell=(tw-4*6)/5;
+        for(int i=0;i<10;i++){
+            const bool earned=r.best>=5*(i+1);
+            const float bx=tx+(i%5)*(cell+6),by=ty+(i/5)*59;
+            dl->AddRectFilled(P(bx,by),P(bx+cell,by+53),Hex(earned?0x0C2447:0x274B7E),4*mScale);
+            dl->AddRect(P(bx,by),P(bx+cell,by+53),Hex(earned?0xFFD75F:0x5278A3),4*mScale,0,mScale);
+            Image(earned?"workshop_trainer_gold":"workshop_trainer_icon",bx+5,by+2,cell-10,30,earned?1.f:.48f);
+            Text(bx+9,by+34,"F"+std::to_string((i+1)*5),gFonts.small,earned?0xFFD75F:0xA9C2EA);
+        }
+        Fit(x+22,y+375,left-44,"NEXT BOSS  "+std::string(DiaulosDsTowerBossName(boss))+" / F"+std::to_string(boss),gFonts.game,Theme::paper);
+        const float rx=x+left+22,rw=w-left-44;
+        Text(rx,y+21,"CHOOSE LEVEL CAP",gFonts.title,Theme::ink);
+        for(int i=0;i<4;i++) {
+            int level=25*(i+1);
+            if(ColorButton(("LV "+std::to_string(level)).c_str(),rx+(rw+6)*i/4,y+59,(rw-18)/4,45,
+                mTowerLevel==level?Theme::blue:0xD9E1D5,mTowerLevel==level?0x335E92:0xC9D7C8,gFonts.game)) mTowerLevel=level;
+        }
+        Paragraph(rx,y+126,rw,"Bring a legal team from your Workshop vault. Pick three for each battle. Every fifth floor is an iconic trainer. Beat Red on floor 50 to become champion.",gFonts.body,Theme::ink);
+        Paragraph(rx,y+209,rw,"Wins save automatically. Lose and your streak resets, but your best remains. Suspend leaves your Tower checkpoint intact.",gFonts.body,Theme::dim);
+        const bool ready=CheckRom(s.rom).empty()&&readable;
+        if(!readable) Fit(rx,y+275,rw,"Tower save could not be read.",gFonts.game,Theme::coral);
+        ImGui::BeginDisabled(!ready);
+        if(ColorButton(r.streak?"RESUME CLIMB":"START CLIMB",rx,y+306,rw,55,0xB73538,0xCB4843,gFonts.title)&&ready) RequestPlay(s,mTowerLevel);
+        ImGui::EndDisabled();
+        if(Button("BACK",rx,y+375,rw,34,gFonts.game))GoToPage(kPageHome);
+    }
     void HandheldClubHome() {
         State& s=*mState;
         ImDrawList* dl=ImGui::GetWindowDrawList();
@@ -4575,11 +4628,14 @@ class LauncherWindow : public Ship::GuiWindow {
             mAutoPlayDeadline=0; Ds::OpenWorkshop(romError.empty()?s.rom:"");
         }
         Text(x+19,y+178,"Build and train a party",gFonts.small,Theme::dim);
-        if(ColorButton("03  SETTINGS",x+13,y+207,rail-26,60,0xD9E1D5,0xC9D7C8,gFonts.game)){
+        if(ColorButton("03  BATTLE TOWER",x+13,y+202,rail-26,58,0xB73538,0xCB4843,gFonts.game)){
+            mAutoPlayDeadline=0;GoToPage(kPageTower);
+        }
+        Text(x+19,y+266,"Climb / defeat bosses",gFonts.small,Theme::dim);
+        if(ColorButton("04  SETTINGS",x+13,y+296,rail-26,58,0xD9E1D5,0xC9D7C8,gFonts.game)){
             mDsCategory=5;GoToPage(kPageDS);
         }
-        Text(x+19,y+273,"Console & companion",gFonts.small,Theme::dim);
-        if(ColorButton("TRANSFER PAK",x+13,y+303,rail-26,45,0xE8E0CB,0xDBD1B9,gFonts.game))GoToPage(kPageTransferPak);
+        Text(x+19,y+360,"Console & companion",gFonts.small,Theme::dim);
         Text(x+14,474,"LOCAL / OFFLINE",gFonts.small,Theme::green);
         // Main venue, with original graphic and primary Play action.
         dl->AddRectFilled(P(mx,y),P(mx+mw,y+272),Hex(Theme::ink),5*mScale);

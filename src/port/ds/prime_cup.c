@@ -15,6 +15,7 @@
 #include "6AA80.h"
 
 #include "ds/prime_cup.h"
+#include "ds/tower.h"
 #include "enhancements/enhancements.h"
 #include "language_rom.h" // Port_GameTextString
 
@@ -298,6 +299,7 @@ s32 DiaulosDsPrimeLeague(u16 code, s32 room) {
 }
 
 s32 DiaulosDsPrimeTableId(u16 code, s32 room, s32 round2) {
+    if (DiaulosDsTowerActive() && code == MODE_PRIME && room == 0) return DS_TOWER_TABLE_ID;
     const s32 league = DiaulosDsPrimeLeague(code, room);
     return league != 0 ? DS_PRIME_FIRST_TABLE + (league - 1) * 2 + (round2 != 0) : -1;
 }
@@ -341,6 +343,69 @@ u8* DiaulosDsPrimeTable(s32 file) {
             for (k = 0; k < 5; k++) Put16(mon + 10 + k * 2, kStrength[league][round2].statExp);
             Put16(mon + 20, dvs);
         }
+    }
+    return table;
+}
+
+// Native castle rows supply the actual boss identity, portrait and signature team from the player's ROM.
+extern void* BinArchive_GetFile(void* archive, s32 file_number);
+extern s32 Port_MoveIsLegal(s32 species, s32 move, s32 level);
+extern u8 Move_GetPower(u8 move);
+static void TowerScaleMon(u8* mon, int level, int tier, int boss) {
+    int used = 0, damaging = 0;
+    u8 moves[4] = {0};
+    mon[0] = level;
+    for (int i = 0; i < 4; ++i) {
+        int move = mon[4+i];
+        if (move && Port_MoveIsLegal(mon[1], move, level)) {
+            int duplicate = 0;
+            for (int j = 0; j < used; ++j) if (moves[j] == move) duplicate = 1;
+            if (!duplicate) { moves[used++] = move; damaging |= Move_GetPower(move) > 0; }
+        }
+    }
+    if (!damaging) for (int move = 1; move <= 251; ++move) {
+        if (Move_GetPower(move) >= 35 && Port_MoveIsLegal(mon[1], move, level)) {
+            if (used < 4) moves[used++] = move; else moves[3] = move;
+            damaging = 1;
+            break;
+        }
+    }
+    // Extremely low-level evolutions may lack a usable move. Use a valid early-game species instead.
+    if (!damaging) { mon[1] = 25; mon[2] = 0; memset(moves, 0, sizeof(moves)); moves[0] = THUNDERSHOCK; }
+    memcpy(mon + 4, moves, 4);
+    if (!boss && tier == 0) mon[2] = 0;
+    mon[9] = 70 + tier * 30;
+    for (int k = 0; k < 5; ++k) Put16(mon + 10 + k * 2, (tier + boss) * 6000);
+    int dv = 6 + tier + boss;
+    Put16(mon + 20, dv * 0x1111);
+}
+uint8_t* DiaulosDsTowerTable(void* archive) {
+    static const int nodes[10] = {1,2,3,4,5,6,8,9,11,20};
+    static const int rows[10] = {1,2,2,2,1,0,2,2,0,0};
+    u8* table = main_pool_alloc(4 + (TRAINERS + 1) * ROW_SIZE, 0);
+    if (!table) return NULL;
+    memset(table, 0, 4 + TRAINERS * ROW_SIZE);
+    memset(table + 4 + TRAINERS * ROW_SIZE, 0xFF, ROW_SIZE);
+    table[0] = TRAINERS;
+    for (int i = 0; i < TRAINERS; ++i) {
+        int floor = DiaulosDsTowerBlockStart() + i + 1;
+        int tier = DsTowerTier(floor), boss = DsTowerBoss(floor);
+        int trainerIndex = (int)((DiaulosDsTowerSeed() + (unsigned)floor * 3u) % TRAINERS);
+        const PrimeTrainer* trainer = &kTrainers[tier][trainerIndex];
+        u8* row = table + 4 + i * ROW_SIZE;
+        row[0] = trainer->klass; row[1] = FIRST_NAME + tier * TRAINERS + trainerIndex;
+        row[2] = tier >= 2 ? AI_ROUND2 : AI_ROUND1; row[3] = trainer->group; row[4] = 6;
+        for (int j = 0; j < 6; ++j) {
+            u8* mon = row + 8 + j * MON_SIZE;
+            mon[1] = trainer->team[j].species; mon[2] = trainer->team[j].item;
+            memcpy(mon + 4, trainer->team[j].moves, 4);
+        }
+        if (boss >= 0) {
+            const u8* native = BinArchive_GetFile(archive, 12 + nodes[boss] + (tier >= 2 ? 27 : 0));
+            if (native && rows[boss] < native[0]) memcpy(row, native + 4 + rows[boss] * ROW_SIZE, ROW_SIZE);
+        }
+        if (row[4] > 6) row[4] = 6;
+        for (int j = 0; j < row[4]; ++j) TowerScaleMon(row + 8 + j * MON_SIZE, DiaulosDsTowerLevel(), tier, boss >= 0);
     }
     return table;
 }

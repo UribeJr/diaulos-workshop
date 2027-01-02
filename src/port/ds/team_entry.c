@@ -2,6 +2,7 @@
 // frame. It publishes the Pokémon that may be picked and the party, and carries out the lower screen's taps with the
 // game's own functions, only while the list takes buttons. Compiled with the game code. The other half is team_link.cpp.
 #include <string.h>
+#include <stdio.h>
 
 #include "global.h"
 #include "main_pool.h"
@@ -29,6 +30,7 @@
 #include "hippodrome/rental_nav.h"
 #include "rules/port_rules.h"
 #include "ds/prime_cup.h"
+#include "ds/tower.h"
 #include "ds/workshop.h"
 extern s32 Port_MoveIsLegal(s32 species, s32 move, s32 level);
 
@@ -227,6 +229,11 @@ static void LoadTitle(const unk_D_8009DF70_24* data) {
     const BattleRules* rules = data->unk_940;
     const s32 family = data->unk_950 & 0xFF00;
     s32 id = -1;
+    if (DiaulosDsTowerActive()) {
+        snprintf(sPool.title, sizeof(sPool.title), "Battle Tower");
+        snprintf(sPool.room, sizeof(sPool.room), "Floor %d / Lv. %d", DiaulosDsTowerFloor(), DiaulosDsTowerLevel());
+        return;
+    }
     Text(sPool.title, rules->unk_3E >= 0 ? (const char*)Text_GetString(TEXT_RULES, rules->unk_3E) : rules->name);
     if (family == FAMILY_CUP ? (data->unk_950 & 0xFF) == CUP_POKE || DiaulosDsPrimeLeague(data->unk_950, data->unk_952) != 0
                              : family == FAMILY_CASTLE && Port_GlcCup_TableId(data->unk_950, data->unk_952, 0) < 0) {

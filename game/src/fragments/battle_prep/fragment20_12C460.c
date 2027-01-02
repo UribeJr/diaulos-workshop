@@ -1,3 +1,4 @@
+#include "ds/tower.h"
 #include "global.h"
 #include "fragment20.h"
 #include "controller.h"
@@ -1211,6 +1212,16 @@ void func_82605FE4(BattlePrepUi *arg0, BattlePrepPanel *arg1)
     }
   }
 
+  if (DiaulosDsTowerActive() && func_826058CC(type) != 0) {
+      // The tower has no continues: only the native exit/suspend choice is meaningful.
+      s32 exits = 0;
+      for (three = 0; three < head->unk_04; three++) {
+          entry = &head->unk_08[three];
+          entry->unk_00 = entry->unk_06 == 7 || entry->unk_06 == 0;
+          exits += entry->unk_00;
+      }
+      if (!exits) head->unk_08[head->unk_04 - 1].unk_00 = 1;
+  }
   head->unk_02 = 0;
   for (three = 0; three < head->unk_04; three++)
   {
@@ -5625,7 +5636,7 @@ void func_82612E1C(u8 *arg0) {
                 *(s16 *)(arg0 + 6) = 0;
                 D_8261A490.context->result = func_82604390(elem->unk_06);
                 if (D_8261A490.context->result == 7) {
-                    if (Save_SuspendHeaderIsValid(D_8261A490.context->unk_900) == 0) {
+                    if (!DiaulosDsTowerActive() && Save_SuspendHeaderIsValid(D_8261A490.context->unk_900) == 0) {
                         if (elem->unk_02 != 0) {
                             if (*(s16 *)(player + 0x8C) > 0) {
                                 (*(s16 *)(player + 0x8C))--;
@@ -5685,7 +5696,7 @@ void func_826131A4(u8 *arg0) {
     }
     if ((*(s16 *)(arg0 + 6) >= D_826157B0) && (done != 0)) {
         if (D_8261A490.context->result == 7) {
-            if (Save_SuspendHeaderIsValid(D_8261A490.context->unk_900) != 0) {
+            if (!DiaulosDsTowerActive() && Save_SuspendHeaderIsValid(D_8261A490.context->unk_900) != 0) {
                 ready = 1;
             } else {
                 ready = 0;
@@ -6607,6 +6618,10 @@ void func_826150A4(s8 *arg0, s32 arg1, u16 arg2, s32 arg3, s32 arg4, int arg5) {
     s8 *sub;
     char buf[0x80];
 
+    if (DiaulosDsTowerActive() && arg2 == 3) {
+        snprintf((char*)arg0, arg1, "FLOOR %d", DiaulosDsTowerFloor());
+        return;
+    }
     index = -1;
     switch (arg2 & 0xFF00) {
     case 0:
