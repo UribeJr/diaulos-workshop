@@ -229,6 +229,7 @@ final class BattlePanel extends Presentation {
             if (dex != null && pick.poll(dex.index()) && data == null) invalidate();
             if (mini.poll()) invalidate();
             followGame(now);
+            layout.updateHandheld(running,picking());
             if (oled != oledEnabled()) {
                 oled = !oled;
                 invalidate();
@@ -240,6 +241,8 @@ final class BattlePanel extends Presentation {
         }
 
         private boolean picking() { return data == null && dex != null && pick.active(); }
+
+        void openWorkshop() { if (picking()) pick.openWorkshop(); }
 
         // In the menus the controller is in front. Battles, the team entry and the mini-games come to the front by
         // themselves, and for a moment take no taps, which were still meant for the controller.

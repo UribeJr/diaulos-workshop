@@ -242,10 +242,9 @@
             Tr("Shows your team, its moves and the opponent on the second screen and takes touches there. Sending in "
                "another Pokémon needs a second tap."));
         row(Tr("Touch controller"), "gDS.Touch", false,
-            Tr("A tab on the lower screen with every button and the stick. Battles and the other pages keep their own tabs."));
+            Tr("Enable virtual buttons. On one screen this restores the split game and controller layout."));
         row(Tr("One screen"), "gDS.Split", true,
-            Tr("Once the game runs, the lower screen's pages and a touch controller stand around its picture. The second screen "
-               "is not used then."));
+            Tr("Full-screen game with an optional panel and Workshop shortcut. Enable Touch controller for the old split layout."));
         row(Tr("OLED black"), "gDS.Oled", false, Tr("A black background for the lower screen, with outlined cards."));
         row(Tr("Opponent info"), "gDS.Foe", true,
             Tr("The opposing Pokémon's name, level, types, HP bar and status above your team."));

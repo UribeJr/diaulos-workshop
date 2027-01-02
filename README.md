@@ -6,17 +6,17 @@ A standalone, unofficial Android port of Pokémon Stadium 2 with a custom Pokém
 
 ## Download
 
-[**Diaulos Workshop 0.1.0 Alpha — signed Android APK**](https://github.com/UribeJr/diaulos-workshop/releases/tag/v0.1.0-alpha)
+[**Diaulos Workshop releases — signed Android APK**](https://github.com/UribeJr/diaulos-workshop/releases)
 
 Requires Android 10 or newer (ARM64) and your own supported 64 MiB big-endian `.z64` ROM of Pokémon Stadium 2 (USA or European English). No ROM or game save is included.
 
-The full ARM64 compile, record-validation tests, APK signature and package verification passed. Gameplay on a physical Retroid device is not yet verified; this is an alpha release. Workshop installs independently of Diaulos DS.
+The full ARM64 compile, record-validation tests, APK signature and package verification passed. Workshop was opened successfully on a physical Retroid in 0.1.0. The new handheld layout still needs device verification; this is an alpha release. Workshop installs independently of Diaulos DS.
 
 ## Pokémon Workshop
 
 - Build Pokémon from all 251 Gen 1 and Gen 2 species.
 - Set level, nickname, moves, held item, friendship, DVs and stat experience.
-- Use the shiny shortcut to set Gen 2-compatible DVs.
+- Natural training is the default (ordinary 7/8 DVs, zero bonus Stat Exp and friendship 70). Perfect training is an explicit option. Use the shiny shortcut for Gen 2-compatible DVs. Existing presets stay intact.
 - Save up to 40 named teams, each with up to six members, locally in Workshop.
 - Load teams directly into the native Stadium team-selection screen. The game validates cup eligibility, including species, level, moves and items.
 
@@ -26,8 +26,8 @@ Your original Game Boy and Stadium saves are not edited by Workshop. Presets are
 
 1. Install the Workshop APK and open the app.
 2. Select your own supported Stadium 2 ROM.
-3. **One screen** and **Team building** are enabled by default. If you use a dual-screen handheld, change One screen in the launcher settings.
-4. Enter a non-Challenge Cup and open **Workshop** in the team-selection panel.
+3. Enable **One screen** and **Team building**; turn **Touch controller** off for full-size gameplay on a handheld. Turn it on only if you need the split virtual-controller layout. For dual screens, turn One screen off.
+4. Enter a non-Challenge Cup and tap the small **Workshop** shortcut when the team-selection screen is ready. **Panel** opens the optional companion overlay; **Close** hides it without resizing the game.
 5. Create a named team and save your builds. With the current party empty, choose **Load into cup** and confirm your selections in-game.
 
 For a first playtest, use eligible species, legal moves and no held items. Close and reopen the app to check that the named team persists, then load it and reach a battle.

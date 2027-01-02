@@ -9,6 +9,10 @@ import android.view.*;
 // each finger to the one it came down on, and the stick keeps working while another finger taps the panel.
 final class PanelLayout extends ViewGroup {
     private final boolean side;
+    // A controller-equipped handheld does not need a permanently tiled second screen.
+    private final boolean handheld;
+    private android.widget.TextView panelButton, workshopButton;
+    private boolean overlayOpen, overlayRunning, overlayPicking;
     private BattlePanel.Board board;
     private TouchPad pad, right, line, small, mini;
     private int game;     // the mini-game whose buttons are shown, 0: none
@@ -23,7 +27,8 @@ final class PanelLayout extends ViewGroup {
     PanelLayout(Context ctx, boolean side) {
         super(ctx);
         this.side=side;
-        setWillNotDraw(!side);
+        handheld=side && !TouchPad.enabled();
+        setWillNotDraw(!side || handheld);
     }
 
     void fill(DiaulosDsActivity activity) {
@@ -31,6 +36,16 @@ final class PanelLayout extends ViewGroup {
         board=new BattlePanel.Board(getContext(),activity,this);
         board.tabPad=!side && TouchPad.enabled();
         addView(board);
+        if (handheld) {
+            board.setVisibility(INVISIBLE); // remain attached so native team snapshots are still published
+            panelButton=chip("Panel",()->setOverlay(!overlayOpen));
+            workshopButton=chip("Workshop",()->board.openWorkshop());
+            addView(panelButton);
+            addView(workshopButton);
+            panelButton.setVisibility(INVISIBLE);
+            workshopButton.setVisibility(INVISIBLE);
+            return;
+        }
         if (board.tabPad) addView(pad=new TouchPad(getContext(),board,PadKeys.full(),TouchPad.MAIN,0));
         if (board.tabPad) {
             addView(line=new TouchPad(getContext(),board,PadKeys.line(),TouchPad.LINE,0));
@@ -48,10 +63,60 @@ final class PanelLayout extends ViewGroup {
     void empty() {
         removeAllViews();
         board=null;
+        panelButton=workshopButton=null;
+        overlayOpen=overlayRunning=overlayPicking=false;
+        setClickable(false);
+        setBackgroundColor(android.graphics.Color.TRANSPARENT);
         pad=right=line=small=mini=null;
         game=0;
         menu=false;
         plan=null;
+    }
+
+    private int dp(int n) { return Math.round(n*getResources().getDisplayMetrics().density); }
+
+    private android.widget.TextView chip(String title, Runnable action) {
+        android.widget.TextView v=new android.widget.TextView(getContext());
+        v.setText(title);
+        v.setTextSize(13);
+        v.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
+        v.setTextColor(android.graphics.Color.WHITE);
+        v.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xe6273446);
+        bg.setCornerRadius(dp(18));
+        bg.setStroke(dp(1),0x66ffffff);
+        v.setBackground(bg);
+        v.setOnClickListener(view->action.run());
+        v.setFocusable(false); // the Retroid's physical controls stay with the game
+        return v;
+    }
+
+    void updateHandheld(boolean running, boolean picking) {
+        if (!handheld || board==null) return;
+        if (overlayRunning==running && overlayPicking==picking) return;
+        overlayRunning=running;overlayPicking=picking;
+        if (!running) setOverlay(false);
+        updateChips();
+    }
+
+    private void setOverlay(boolean open) {
+        if (!handheld || board==null) return;
+        overlayOpen=open && overlayRunning;
+        board.setVisibility(overlayOpen ? VISIBLE : INVISIBLE);
+        setClickable(overlayOpen);
+        setBackgroundColor(overlayOpen ? 0xb0000000 : android.graphics.Color.TRANSPARENT);
+        // No surface resizing: the underlying game retains its selected aspect ratio and resolution.
+        updateChips();
+        board.invalidate();
+    }
+
+    private void updateChips() {
+        if (panelButton==null) return;
+        panelButton.setText(overlayOpen ? "Close" : "Panel");
+        panelButton.setVisibility(overlayRunning ? VISIBLE : INVISIBLE);
+        workshopButton.setVisibility(overlayRunning && overlayPicking && !overlayOpen ? VISIBLE : INVISIBLE);
+        requestLayout();
     }
 
     private void show(TouchPad part, boolean on) {
@@ -168,7 +233,7 @@ final class PanelLayout extends ViewGroup {
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
         int w=MeasureSpec.getSize(widthSpec), h=MeasureSpec.getSize(heightSpec);
         setMeasuredDimension(w,h);
-        if (side) plan(w,h);
+        if (side && !handheld) plan(w,h);
         for (int i=0;i<getChildCount();i++) {
             View child=getChildAt(i);
             int[] r=place(child,w,h);
@@ -190,6 +255,11 @@ final class PanelLayout extends ViewGroup {
     private final android.graphics.Paint edgePaint=new android.graphics.Paint();
 
     private int[] place(View child, int w, int h) {
+        if (handheld) {
+            int left=Math.max(cutLeft,bars[0]), rightInset=Math.max(cutRight,bars[2]);
+            OverlayPlan at=new OverlayPlan(w,h,left,rightInset,Math.max(edge,bars[1]),Math.max(edge,bars[3]),dp(8),dp(100),dp(36));
+            return child==board ? at.panel : child==panelButton ? at.toggle : at.workshop;
+        }
         if (side) return plan==null ? new int[4] : child==board ? plan.panel : child==right ? plan.right : plan.left;
         int tabs=h-Math.round((Pokedex.BAR-2)*w/800);
         if (child==line || child==small || child==mini)

@@ -17,6 +17,11 @@ jobs:
           java-version: '21'
       - name: Record validation
         run: cc -Wall -Wextra -Werror -std=c99 tools/test_workshop.c -o /tmp/test-workshop && /tmp/test-workshop
+      - name: Handheld geometry and training presets
+        run: |
+          java=android/app/src/main/java/io/github/exusxt/diaulosds
+          javac -d /tmp/workshop-ui "$java/OverlayPlan.java" "$java/WorkshopDefaults.java" tools/test_workshop_ui.java
+          java -cp /tmp/workshop-ui io.github.exusxt.diaulosds.WorkshopUiTest
       - name: Android toolchain
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;3.31.6'

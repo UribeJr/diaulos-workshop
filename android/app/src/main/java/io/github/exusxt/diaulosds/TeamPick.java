@@ -314,8 +314,9 @@ final class TeamPick {
         return 0;
     }
 
-    private void openWorkshop() {
-        if(workshopDex==null || moveNames==null) return;
+    void openWorkshop() {
+        if(!active() || workshopDex==null || moveNames==null) return;
+        final int cupGeneration=loaded;
         int[][] defaults=new int[252][];
         for(Entry e:entries) {
             if(e.source<rentals || e.source>rentals+1)continue;
@@ -324,7 +325,7 @@ final class TeamPick {
             defaults[e.mon.species]=m;
         }
         new Workshop(board.activity,workshopDex,moveNames,itemNames,defaults,low,high,team->{
-            if(state==null||picked()!=0||!loadWorkshop(loaded,team)){
+            if(!active()||loaded!=cupGeneration||picked()!=0||!loadWorkshop(cupGeneration,team)){
                 android.widget.Toast.makeText(board.getContext(),"Clear your current team and try again at team selection",android.widget.Toast.LENGTH_LONG).show();
                 return;
             }

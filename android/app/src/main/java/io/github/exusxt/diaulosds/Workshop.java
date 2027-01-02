@@ -138,7 +138,7 @@ final class Workshop {
     private void mon(Team t,int slot,int species){
         int[] old=t.mons[slot];int[] v=old[0]==species?old.clone():new int[FIELDS];
         if(old[0]!=species){
-            v[0]=species;v[1]=Math.max(1,Math.min(100,high));v[7]=65535;Arrays.fill(v,8,13,65535);v[13]=255;
+            v[0]=species;v[1]=WorkshopDefaults.level(low,high);WorkshopDefaults.training(v,false);
             if(defaults[species]!=null){for(int i=0;i<4;i++)v[3+i]=defaults[species][i];}
         }
         LinearLayout l=column();
@@ -151,12 +151,24 @@ final class Workshop {
         int item=0;for(int i=0;i<itemIds.length;i++)if(itemIds[i]==v[2])item=i;
         if(v[2]!=0&&item==0)label(l,"This saved item is unavailable in the current cup; select a replacement.");
         Spinner held=spinner(l,"Held item",itemNames,item);
+        label(l,"New builds start with ordinary DVs and no bonus Stat Exp. Set the level to match your adventure team; species and level determine the base stats.");
+        Button natural=button(l,"Natural training (default)",()->{});
+        Button perfect=button(l,"Perfect training (optional)",()->{});
         String[] dvNames={"Attack DV (0–15)","Defense DV (0–15)","Speed DV (0–15)","Special DV (0–15)"};
         EditText[] dvs=new EditText[4];for(int i=0;i<4;i++)dvs[i]=input(l,dvNames[i],""+((v[7]>>(12-i*4))&15),true,2);
         button(l,"Make shiny (Gen 2 DVs)",()->{dvs[0].setText("15");for(int i=1;i<4;i++)dvs[i].setText("10");});
         String[] expNames={"HP Stat Exp","Attack Stat Exp","Defense Stat Exp","Speed Stat Exp","Special Stat Exp"};
         EditText[] exp=new EditText[5];for(int i=0;i<5;i++)exp[i]=input(l,expNames[i],""+v[8+i],true,5);
         EditText happy=input(l,"Friendship (0–255)",""+v[13],true,3);
+        java.util.function.Consumer<Boolean> training=maxed->{
+            int[] preset=new int[FIELDS];
+            WorkshopDefaults.training(preset,maxed);
+            for(int i=0;i<4;i++)dvs[i].setText(""+WorkshopDefaults.dv(preset[7],i));
+            for(int i=0;i<5;i++)exp[i].setText(""+preset[8+i]);
+            happy.setText(""+preset[13]);
+        };
+        natural.setOnClickListener(view->training.accept(false));
+        perfect.setOnClickListener(view->training.accept(true));
         AlertDialog a=new AlertDialog.Builder(context).setTitle(dex.entries[species].name+" • Workshop").setView(scroll(l)).setPositiveButton("Save Pokémon",null).setNegativeButton("Back",(d,w)->edit(t)).create();
         a.setOnShowListener(a0->a.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(b->{
             try{
