@@ -928,13 +928,18 @@ ImVec4 HexV(uint32_t rgb) {
 }
 namespace Theme {
 #if defined(__ANDROID__)
-constexpr uint32_t window = 0x101823, card = 0x202C3B, cardBorder = 0x35465A, text = 0xF3F6FB, dim = 0xBDC8D8,
-                   green = 0x35996A, red = 0xF27975, button = 0x344254, buttonHover = 0x485F77;
+constexpr uint32_t window = 0xF0EAD9, card = 0xFFFFFB, cardBorder = 0xAAB4B0, text = 0x192C42, dim = 0x526678,
+                   green = 0x176A66, red = 0xB63A3B, button = 0xE4E8DD, buttonHover = 0xD4DACB;
+constexpr uint32_t ink=0x192C42, blue=0x224A83, paper=0xFFFBef, coral=0xEA6548, sun=0xFFC778;
 #else
 constexpr uint32_t window = 0x12161D, card = 0x1A1F27, cardBorder = 0x2A313C, text = 0xE6E9EE, dim = 0x8B95A3,
                    green = 0x2EA043, red = 0xE5484D, button = 0x2A313C, buttonHover = 0x353D4A;
 #endif
+#if defined(__ANDROID__)
+constexpr uint32_t players[4] = { 0xE65A36, 0xB63A3B, 0x224A83, 0x6756A0 };
+#else
 constexpr uint32_t players[4] = { 0xF0B429, 0xE5484D, 0x3B82F6, 0x8E7FD3 };
+#endif
 } // namespace Theme
 
 // ImGui's built-in font in the sizes the design uses; no external font files needed
@@ -2182,7 +2187,14 @@ class LauncherWindow : public Ship::GuiWindow {
     bool ColorButton(const char* label, float x, float y, float w, float h, uint32_t color, uint32_t hover, ImFont* font = nullptr) {
         ImGui::PushStyleColor(ImGuiCol_Button, HexV(color));
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, HexV(hover));
+#if defined(__ANDROID__)
+        const int luma=((color>>16)&255)*299+((color>>8)&255)*587+(color&255)*114;
+        ImGui::PushStyleColor(ImGuiCol_Text,HexV(luma<138000?Theme::paper:Theme::ink));
+#endif
         bool clicked = Button(label, x, y, w, h, font);
+#if defined(__ANDROID__)
+        ImGui::PopStyleColor();
+#endif
         ImGui::PopStyleColor(2);
         return clicked;
     }
@@ -4348,6 +4360,13 @@ class LauncherWindow : public Ship::GuiWindow {
     }
 
     void GoToPage(int page) {
+#if defined(__ANDROID__)
+        if (mPage == kPageDS && mDsCategory == 5 &&
+            (page == kPageGraphics || page == kPageSound || page == kPageControls ||
+             page == kPageEnhancements || page == kPageLanguage || page == kPageTransferPak)) mClubSettingsOrigin = true;
+        if (page == kPageHome && mClubSettingsOrigin) page = kPageDS;
+        if (page == kPageDS || page == kPageHome) mClubSettingsOrigin = false;
+#endif
         mPage = page;
         mControls = page == kPageControls;
         mGraphics = page == kPageGraphics;
@@ -4376,6 +4395,10 @@ class LauncherWindow : public Ship::GuiWindow {
                 if (check.errors.empty() && check.warnings.empty()) mAutoPlayDeadline = ImGui::GetTime() + 3.0;
             }
         }
+#if defined(__ANDROID__)
+        ImGui::GetWindowDrawList()->AddRectFilled(P(0,0),P(DesignW(),50),Hex(Theme::ink));
+        ImGui::GetWindowDrawList()->AddRectFilled(P(0,50),P(DesignW(),53),Hex(Theme::coral));
+#endif
         Tools();
         if (mNavBack && mPage != kPageHome && mPage != kPageGbSaveEditor) {
             mTools = false;
@@ -4401,9 +4424,13 @@ class LauncherWindow : public Ship::GuiWindow {
         }
         ImDrawList* dl = ImGui::GetWindowDrawList();
 #if defined(__ANDROID__)
-        dl->AddRectFilled(P(17,11),P(38,34),Hex(0xF9C565),5*mScale);
-        Text(21,13,"W",gFonts.game,Theme::window);
-        Text(48,14,"Diaulos Workshop",gFonts.title);
+        // A small original arena badge, shared with the Android app icon.
+        dl->AddQuadFilled(P(16,21),P(22,12),P(48,12),P(54,21),Hex(Theme::paper));
+        dl->AddQuadFilled(P(16,21),P(54,21),P(48,36),P(22,36),Hex(Theme::paper));
+        dl->AddRectFilled(P(28,20),P(42,29),Hex(Theme::coral));
+        dl->AddRectFilled(P(33,22),P(37,27),Hex(Theme::paper));
+        Text(64,7,"DIAULOS",gFonts.title,Theme::paper);
+        Text(65,30,"WORKSHOP  /  BATTLE CLUB",gFonts.small,Theme::sun);
         DiaulosDsInfo(0, "", Port::LauncherLanguage(), LanguageRomCode(mState->languageRom).c_str());
         DsFrame(*mState);
 #else
@@ -4416,8 +4443,12 @@ class LauncherWindow : public Ship::GuiWindow {
                                : mPage == kPageLanguage ? Tr("Language")
                                : mPage == kPageGbSaveEditor ? Tr("Game Boy save")
                                : mPage == kPageTools ? Tr("Files & help") : "";
+#if defined(__ANDROID__)
+        Text(335,17,pageName,gFonts.game,Theme::paper);
+#else
         Text(300, 17, pageName, gFonts.body, Theme::dim);
         dl->AddRectFilled(P(0, 50), P(DesignW(), 51), Hex(Theme::cardBorder));
+#endif
 
 #if defined(__ANDROID__)
         if (mPage == kPageDS) {
@@ -4512,7 +4543,83 @@ class LauncherWindow : public Ship::GuiWindow {
         if (Button(Tr("Load language ROM"), 630, 444, 306, 48, gFonts.game)) Pick(&s.languageRom, false, kRomFilter, 2);
     }
 
+#if defined(__ANDROID__)
+    // Graphic-first home: a console launcher rather than a settings dashboard. All legacy options live under Settings.
+    void ClubArena(float x,float y,float w,float h) {
+        ImDrawList* dl=ImGui::GetWindowDrawList();
+        dl->PushClipRect(P(x,y),P(x+w,y+h),true);
+        dl->AddRectFilled(P(x,y),P(x+w,y+h),Hex(Theme::blue));
+        for(int i=-4;i<9;i++)dl->AddLine(P(x+i*46,y),P(x+i*46+h,y+h),Hex(0x345D91),2*mScale);
+        const float cx=x+w*.62f,cy=y+h*.57f,rx=w*.43f,ry=h*.31f;
+        dl->AddQuadFilled(P(cx-rx,cy-ry*.54f),P(cx+rx,cy-ry*.54f),P(cx+rx*.74f,cy+ry),P(cx-rx*.74f,cy+ry),Hex(0x142F57));
+        for(float ring : {1.f,.72f,.36f}) {
+            ImVec2 points[41];for(int i=0;i<=40;i++){float a=6.2831853f*i/40;points[i]=P(cx+std::cos(a)*rx*ring,cy+std::sin(a)*ry*ring);}
+            dl->AddPolyline(points,41,Hex(ring==1.f?Theme::paper:0x9AB7CA),0,2*mScale);
+        }
+        dl->AddCircleFilled(P(cx,cy),22*mScale,Hex(Theme::coral));dl->AddRectFilled(P(cx-10,cy-3),P(cx+10,cy+3),Hex(Theme::paper));
+        for(int i=0;i<3;i++){dl->AddRectFilled(P(cx+(i-1)*36-4,cy-ry-17),P(cx+(i-1)*36+4,cy-ry-9),Hex(Theme::sun));}
+        dl->PopClipRect();
+    }
+    void HandheldClubHome() {
+        State& s=*mState;
+        ImDrawList* dl=ImGui::GetWindowDrawList();
+        const std::string romError=CheckRom(s.rom);
+        const float x=18,y=68,rail=210,mx=x+rail+14,mw=DesignW()-mx-18;
+        dl->AddRectFilled(P(x,y),P(x+rail,494),Hex(Theme::paper),5*mScale);
+        dl->AddRect(P(x,y),P(x+rail,494),Hex(Theme::ink),5*mScale,0,2*mScale);
+        Text(x+14,y+14,"BATTLE CLUB",gFonts.title,Theme::ink);
+        Text(x+14,y+41,"MAIN MENU",gFonts.small,Theme::dim);
+        dl->AddRectFilled(P(x+13,y+62),P(x+rail-13,y+100),Hex(Theme::ink),4*mScale);
+        Text(x+24,y+73,">  HOME",gFonts.game,Theme::paper);
+        if(ColorButton("02  TEAM VAULT",x+13,y+112,rail-26,60,Theme::blue,0x335E92,gFonts.game)){
+            mAutoPlayDeadline=0; Ds::OpenWorkshop(romError.empty()?s.rom:"");
+        }
+        Text(x+19,y+178,"Build and train a party",gFonts.small,Theme::dim);
+        if(ColorButton("03  SETTINGS",x+13,y+207,rail-26,60,0xD9E1D5,0xC9D7C8,gFonts.game)){
+            mDsCategory=5;GoToPage(kPageDS);
+        }
+        Text(x+19,y+273,"Console & companion",gFonts.small,Theme::dim);
+        if(ColorButton("TRANSFER PAK",x+13,y+303,rail-26,45,0xE8E0CB,0xDBD1B9,gFonts.game))GoToPage(kPageTransferPak);
+        Text(x+14,474,"LOCAL / OFFLINE",gFonts.small,Theme::green);
+        // Main venue, with original graphic and primary Play action.
+        dl->AddRectFilled(P(mx,y),P(mx+mw,y+272),Hex(Theme::ink),5*mScale);
+        ClubArena(mx+mw*.48f,y+2,mw*.52f-2,268);
+        Text(mx+20,y+20,"01 / ARENA",gFonts.game,Theme::sun);
+        Text(mx+20,y+58,"STADIUM",gFonts.play,Theme::paper);
+        Text(mx+20,y+95,"BATTLE READY",gFonts.title,Theme::paper);
+        Fit(mx+20,y+143,mw*.45f-20,romError.empty()?RomLabel(s.rom):"Choose your Stadium 2 ROM",gFonts.game,Theme::paper);
+        Fit(mx+20,y+166,mw*.45f-20,romError.empty()?"ROM VERIFIED":romError,gFonts.small,romError.empty()?0x92DDC2:0xFFC3A7);
+        ImGui::BeginDisabled(!romError.empty());
+        mDefaultFocus=(int)mNavItems.size();
+        if(ColorButton("PLAY STADIUM",mx+20,y+207,mw*.45f-24,46,0xB73538,0xCB4843,gFonts.title)&&romError.empty())RequestPlay(s);
+        ImGui::EndDisabled();
+        if(!romError.empty())mDefaultFocus=-1;
+        // Game and save file actions stay available, without eight settings buttons competing with Play.
+        const float by=y+286,hh=140;
+        dl->AddRectFilled(P(mx,by),P(mx+mw,by+hh),Hex(Theme::paper),5*mScale);dl->AddRect(P(mx,by),P(mx+mw,by+hh),Hex(Theme::ink),5*mScale,0,2*mScale);
+        Text(mx+14,by+12,"GAME CARTRIDGE",gFonts.title,Theme::ink);
+        Fit(mx+14,by+39,mw-30,romError.empty()?RomLabel(s.rom):"No compatible game selected",gFonts.game,Theme::dim);
+        Fit(mx+14,by+62,mw-30,"Save: "+Clip(FileName(s.save),42),gFonts.body,Theme::dim);
+        const int romFocus=(int)mNavItems.size();
+        if(Button(s.rom.empty()?Tr("Load ROM"):Tr("Change ROM"),mx+14,by+92,(mw-42)/2,35,gFonts.game))Pick(&s.rom,false,kRomFilter,2);
+        if(Button(Tr("Import save"),mx+28+(mw-42)/2,by+92,(mw-42)/2,35,gFonts.game))Pick(&s.save,false,kSaveFilter,2,s.save,true);
+        if(!romError.empty()){
+            mDefaultFocus=romFocus;
+            DsRecompaButton(mx+mw-186,by+10,172,28);
+        }
+        if(mAutoPlayDeadline>0){
+            const double remaining=mAutoPlayDeadline-ImGui::GetTime();
+            if(remaining<=0){mAutoPlayDeadline=0;RequestPlay(s);}
+            else Fit(mx+mw-208,by+11,194,TrF("Play in {0}s · cancel with D-pad",(int)std::ceil(remaining)),gFonts.small,Theme::green);
+        }
+    }
+#endif
+
     void HandheldHome() {
+#if defined(__ANDROID__)
+        HandheldClubHome();
+        return;
+#endif
         State& s = *mState;
         ImDrawList* dl = ImGui::GetWindowDrawList();
         if (Check(Tr("Debug"), &s.debug, 672, 14, 122) && !s.debug) {
@@ -4594,7 +4701,7 @@ class LauncherWindow : public Ship::GuiWindow {
         const float bw = (rw - 14) / 2, bh = 46;
         if (ColorButton("TEAM WORKSHOP", rx, cy + 124, bw, 48, 0x276B68, 0x389287, gFonts.game)) {
             mAutoPlayDeadline = 0;
-            Ds::OpenWorkshop();
+            Ds::OpenWorkshop(romError.empty() ? s.rom : "");
         }
         DsHomeButton(rx + bw + 14, cy + 124, bw, 48);
 #else

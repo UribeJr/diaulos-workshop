@@ -332,7 +332,7 @@ final class TeamPick {
                 return;
             }
             workshopPending=true;
-        },catalog).open();
+        },catalog,null).open();
         }catch(Exception e){android.widget.Toast.makeText(board.activity,"Could not open Workshop catalog",android.widget.Toast.LENGTH_LONG).show();android.util.Log.e("DiaulosWorkshop","Live catalog",e);}
     }
     private void show(int next) {

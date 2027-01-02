@@ -22,6 +22,11 @@ jobs:
           java=android/app/src/main/java/io/github/exusxt/diaulosds
           javac -d /tmp/workshop-ui "$java/OverlayPlan.java" "$java/WorkshopDefaults.java" "$java/WorkshopStats.java" "$java/MoveChoices.java" tools/test_workshop_ui.java
           java -cp /tmp/workshop-ui io.github.exusxt.diaulosds.WorkshopUiTest
+      - name: Pre-game ROM icon parsing
+        run: |
+          java=android/app/src/main/java/io/github/exusxt/diaulosds
+          javac -d /tmp/workshop-rom "$java/WorkshopRomIcons.java" tools/test_workshop_rom.java
+          java -cp /tmp/workshop-rom io.github.exusxt.diaulosds.WorkshopRomTest
       - name: Verify generated stock catalog
         run: |
           python3 tools/generate_workshop_catalog.py

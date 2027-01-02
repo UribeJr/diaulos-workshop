@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Original Workshop mark: angular W with a small golden top accent. -->
+<!-- Original Battle Club emblem: an arena in perspective, a center marker, and three pennants. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="72" android:viewportHeight="72">
-    <path android:fillColor="#F9C565" android:pathData="M15,23 L23,23 L28,41 L33,29 L39,29 L44,41 L49,23 L57,23 L48,51 L40,51 L36,40 L32,51 L24,51 Z"/>
-    <path android:fillColor="#F9C565" android:pathData="M33,17 H39 V23 H33 Z"/>
+    android:width="108dp" android:height="108dp" android:viewportWidth="72" android:viewportHeight="72">
+    <path android:fillColor="#FFFBEF" android:pathData="M11,34 L18,24 L54,24 L61,34 L54,50 L18,50 Z"/>
+    <path android:fillColor="#224A83" android:pathData="M16,35 L21,29 L51,29 L56,35 L51,45 L21,45 Z"/>
+    <path android:fillColor="#EA6548" android:pathData="M29,31 H43 V43 H29 Z"/>
+    <path android:fillColor="#FFFBEF" android:pathData="M33,34 H39 V40 H33 Z"/>
+    <path android:fillColor="#FFC778" android:pathData="M23,17 H28 V22 H23 Z M33,14 H39 V20 H33 Z M44,17 H49 V22 H44 Z"/>
 </vector>

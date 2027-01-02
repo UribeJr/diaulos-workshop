@@ -137,7 +137,7 @@ public class DiaulosDsActivity extends DiaulosActivity {
         return all.toString();
     }
 
-    public void openWorkshopLibrary() { runOnUiThread(() -> Workshop.standalone(this)); }
+    public void openWorkshopLibrary(String romPath) { runOnUiThread(() -> Workshop.standalone(this, romPath)); }
 
     public void checkRelease(boolean automatic) { ReleaseCheck.start(getApplicationContext(), automatic); }
 

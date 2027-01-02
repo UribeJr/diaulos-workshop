@@ -10,14 +10,16 @@ A standalone, unofficial Android port of Pokémon Stadium 2 with a custom Pokém
 
 Requires Android 10 or newer (ARM64) and your own supported 64 MiB big-endian `.z64` ROM of Pokémon Stadium 2 (USA or European English). No ROM or game save is included.
 
-The full ARM64 compile, record-validation tests, APK signature and package verification passed. Workshop was opened successfully on a physical Retroid in 0.1.0. The fullscreen handheld layout was positively playtested by a Retroid user in 0.1.1; the 0.2.0 Team Lab and launcher editor still need physical device testing. This is an alpha release. Workshop installs independently of Diaulos DS.
+The full ARM64 compile, record-validation tests, APK signature and package verification passed. Workshop was opened successfully on a physical Retroid in 0.1.0. The fullscreen handheld layout was positively playtested by a Retroid user in 0.1.1; the initial Team Lab and launcher editor were positively playtested in 0.2.0; the 0.3.0 skin needs physical device testing. This is an alpha release. Workshop installs independently of Diaulos DS.
 
 ## Pokémon Workshop
+
+The Battle Club skin uses warm paper, cobalt and vermilion chrome, a custom arena emblem, and the Silkscreen typeface from PokéDev (SIL Open Font License, bundled notices in assets/fonts). The launcher separates the arena, Team Vault and settings; the Workshop uses horizontal sprite-led party plates and a focused trainer card.
 
 - Build Pokémon from all 251 Gen 1 and Gen 2 species.
 - Team Vault is available from the launcher and in-game Workshop. The full-screen Team Lab shows six slots, type badges, calculated stats, defensive and damaging-move type coverage, and advisory cup checks.
 - Set level, nickname, moves, held item, friendship, DVs and stat experience. The move browser searches A–Z, filters by type or level-up moves and shows stock Gen II power, accuracy and PP. Stadium remains the definitive legality check.
-- Pre-game editing uses the existing Gen II save editor reference data; held items start with the game’s suggested set and expand as permitted items are seen in-game. Pokémon icons are read from your ROM during play and cached on your device, never shipped in the APK.
+- Pre-game editing uses the existing Gen II save editor reference data; held items start with the game’s suggested set and expand as permitted items are seen in-game. Pokémon icons are read directly from your selected supported ROM in the launcher or during play and cached locally, never shipped in the APK.
 - A redesigned Workshop settings menu separates Display, Team Builder, Battle Guide, Game Rules and Files & Updates.
 - Natural training is the default (ordinary 7/8 DVs, zero bonus Stat Exp and friendship 70). Perfect training is an explicit option. Use the shiny shortcut for Gen 2-compatible DVs. Existing presets stay intact.
 - Save up to 40 named teams, each with up to six members, locally in Workshop.

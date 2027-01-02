@@ -10,17 +10,18 @@ import java.io.FileOutputStream;
 // On-device thumbnails only. Native icon pixels are taken from the player's own ROM.
 final class WorkshopArt {
     private final boolean live;
+    private final String romPath;
     private final File directory;
     private final LruCache<Integer,Bitmap> icons=new LruCache<>(80);
-    WorkshopArt(Context c,boolean live){
-        this.live=live;directory=new File(c.getCacheDir(),"workshop-native-icons-v1");
+    WorkshopArt(Context c,boolean live,String romPath){
+        this.live=live;this.romPath=romPath;directory=new File(c.getCacheDir(),"workshop-native-icons-v1");
     }
     Bitmap get(int species) {
         if(species<1||species>251)return null;
         Bitmap b=icons.get(species);if(b!=null)return b;
         File file=new File(directory,species+".png");
-        if(live){
-            int[] pixels=BattlePanel.icon(species);
+        if(live||romPath!=null){
+            int[] pixels=live?BattlePanel.icon(species):WorkshopRomIcons.read(romPath,species);
             if(pixels!=null&&pixels.length==1601&&pixels[0]==40){
                 b=Bitmap.createBitmap(pixels,1,40,40,40,Bitmap.Config.ARGB_8888);
                 if(!file.exists()){

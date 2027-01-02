@@ -44,7 +44,13 @@ void Finish(std::string result) {
 }
 } // namespace
 
-void Ds::OpenWorkshop() { CallActivity("openWorkshopLibrary", "()V"); }
+void Ds::OpenWorkshop(const std::string& rom) {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    jstring path = env != nullptr ? env->NewStringUTF(rom.c_str()) : nullptr;
+    if (path == nullptr) return;
+    CallActivity("openWorkshopLibrary", "(Ljava/lang/String;)V", path);
+    env->DeleteLocalRef(path);
+}
 
 void Ds::CheckRelease(bool automatic) {
     if (checking) {

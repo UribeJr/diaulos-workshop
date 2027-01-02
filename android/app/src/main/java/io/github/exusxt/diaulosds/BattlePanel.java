@@ -126,8 +126,8 @@ final class BattlePanel extends Presentation {
     static final class Board extends View implements Runnable {
         // The page is laid out 800 wide, as high as the display's shape makes it.
         private static final float WIDTH = 800, MARGIN = 16, GAP = 10;
-        static final int TEXT = 0xffe6e9ee, DIM = 0xffa4afbe, GOLD = 0xfff0b429, ORANGE = 0xffff9269;
-        static final int CARD = 0xff1a1f27;
+        static final int TEXT = 0xfffffbef, DIM = 0xffb5cad6, GOLD = 0xffffc778, ORANGE = 0xffff957e;
+        static final int CARD = 0xff294765;
         private static final int GREEN = 0xff45c36a, RED = 0xffe5484d, MALE = 0xff67abff, FEMALE = 0xffff77a3;
         // by hu_type: Normal to Ghost, Steel, Fire to Dark, Fairy, ???
         private static final int[] TYPES = { 0xb7b8a4, 0xe56448, 0xb6abff, 0xd18edb, 0xe6bc79, 0xcbbb74, 0xa9ce42, 0x998ad2,
@@ -399,14 +399,13 @@ final class BattlePanel extends Presentation {
         void surface(Canvas c, RectF b, boolean active, boolean pressed) { surface(c, b, CARD, active, pressed); }
 
         void surface(Canvas c, RectF b, int color, boolean active, boolean pressed) {
-            int fill = pressed ? 0xff374658 : active ? 0xff193b30 : color;
+            int fill = pressed ? 0xff426a88 : active ? 0xff236c61 : color;
             if (oled) fill = pressed ? 0xff203446 : active ? 0xff062117 : Color.BLACK;
             p.setColor(fill);
             c.drawRoundRect(b, 12, 12, p);
-            if (!oled) return;
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(1.5f);
-            p.setColor(pressed ? 0xff89b9e8 : active ? GREEN : 0xff394657);
+            p.setStrokeWidth(oled?1.5f:2.0f);
+            p.setColor(pressed ? 0xffea6548 : active ? GREEN : oled ? 0xff394657 : 0xff58758c);
             c.drawRoundRect(b, 12, 12, p);
             p.setStyle(Paint.Style.FILL);
         }
@@ -477,7 +476,7 @@ final class BattlePanel extends Presentation {
         private void page(Canvas c) {
             Arrays.fill(hits, null);
             missingIcon = false;
-            c.drawColor(oled ? Color.BLACK : 0xff12161d);
+            c.drawColor(oled ? Color.BLACK : 0xff192c42);
             if (getWidth() == 0) return;
             float scale = getWidth() / WIDTH, height = getHeight() / scale;
             c.scale(scale, scale);
@@ -500,16 +499,12 @@ final class BattlePanel extends Presentation {
 
         private void idle(Canvas c, float height) {
             // Two stacked screens; the upper one holds the double track that gave the race its name.
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(6);
-            p.setColor(0xff54d68a);
-            c.drawRoundRect(42, 44, 124, 91, 11, 11, p);
-            c.drawLine(104, 60, 72, 60, p);
-            c.drawArc(64, 60, 80, 76, 90, 180, false, p);
-            c.drawLine(72, 76, 104, 76, p);
-            p.setColor(GOLD);
-            c.drawRoundRect(42, 104, 124, 135, 9, 9, p);
-            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xff224a83);c.drawRoundRect(38,38,132,142,8,8,p);
+            p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(4);p.setColor(TEXT);
+            c.drawOval(43,63,127,120,p);c.drawOval(55,73,115,110,p);
+            p.setStyle(Paint.Style.FILL);p.setColor(0xffea6548);c.drawCircle(85,91,15,p);
+            p.setColor(TEXT);c.drawRect(76,88,94,94,p);p.setColor(GOLD);
+            for(int i=0;i<3;i++)c.drawCircle(66+i*19,52,4,p);
             p.setTypeface(Typeface.create("sans-serif-black", Typeface.ITALIC));
             float width = label(c, "DIAULOS", 146, 70, 400, 44, TEXT);
             label(c, "WORKSHOP", 146, 112, 450, 34, GOLD);

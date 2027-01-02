@@ -1,6 +1,7 @@
     // Diaulos DS: the launcher's page for the lower screen, part of the class LauncherWindow (launcher.cpp, Android only)
     static constexpr int kPageDS = 20;
     int mDsCategory = 0;
+    bool mClubSettingsOrigin = false;
 
     // The home page's button; the row above it leaves the room
     void DsHomeButton(float x, float y, float w, float h) {
@@ -210,27 +211,29 @@
     }
 
     void DsPage() {
-        const float x=16,y=62,w=DesignW()-32,h=426;
+        const float x=18,y=68,w=DesignW()-36,h=426,rail=216;
         ImDrawList* dl=ImGui::GetWindowDrawList();
-        dl->AddRectFilled(P(x,y),P(x+w,y+h),Hex(Theme::card),12*mScale);
-        dl->AddRect(P(x,y),P(x+w,y+h),Hex(Theme::cardBorder),12*mScale);
-        Text(x+16,y+12,"WORKSHOP SETTINGS",gFonts.game,Theme::text);
-        Fit(x+290,y+15,w-430,"Choose how you play. Your game rules remain intact.",gFonts.body,Theme::dim);
-        if (Button(Tr("Back"),x+w-112,y+8,96,34,gFonts.game)) { GoToPage(kPageHome); return; }
-        const char* tabs[]={"Display","Team builder","Battle guide","Game rules","Files & updates"};
-        float tw=(w-32-4*8)/5;
-        for(int i=0;i<5;i++) {
+        dl->AddRectFilled(P(x,y),P(x+rail,y+h),Hex(Theme::ink),5*mScale);
+        Text(x+14,y+14,"SETTINGS",gFonts.title,Theme::paper);
+        Text(x+15,y+42,"CHOOSE A CATEGORY",gFonts.small,Theme::sun);
+        const char* tabs[]={"Display","Team builder","Battle guide","Game rules","Files & updates","Console"};
+        for(int i=0;i<6;i++){
             bool selected=mDsCategory==i;
-            if(ColorButton(tabs[i],x+16+i*(tw+8),y+52,tw,42,selected?0x3D5873:Theme::button,
-                           selected?0x526F8B:Theme::buttonHover,gFonts.game)) {
-                mDsCategory=i;
-                mFocusReset=true;
+            if(ColorButton(tabs[i],x+12,y+66+i*48,rail-24,42,selected?0xB73538:Theme::blue,
+                selected?0xCF5140:0x335E92,gFonts.game)){
+                mDsCategory=i;mFocusReset=true;
             }
         }
-        float scrollY=y+106;
-        BeginScroll("workshop-settings-"+std::to_string(mDsCategory),x,scrollY,w,h-114);
-        EndScroll(DsRows(x+16,scrollY+6,x+w-230,x+w-20)+8);
-        mDefaultFocus=2+mDsCategory;
+        if(ColorButton("B  BACK",x+12,y+h-54,rail-24,40,0xE4E8DD,0xD4DACB,gFonts.game)){GoToPage(kPageHome);return;}
+        const float px=x+rail+14,pw=w-rail-14;
+        dl->AddRectFilled(P(px,y),P(px+pw,y+h),Hex(Theme::paper),5*mScale);
+        dl->AddRect(P(px,y),P(px+pw,y+h),Hex(Theme::ink),5*mScale,0,2*mScale);
+        Text(px+16,y+12,tabs[mDsCategory],gFonts.title,Theme::ink);
+        dl->AddRectFilled(P(px+16,y+40),P(px+pw-16,y+43),Hex(Theme::coral));
+        float scrollY=y+54;
+        BeginScroll("workshop-settings-"+std::to_string(mDsCategory),px,scrollY,pw,h-60);
+        EndScroll(DsRows(px+16,scrollY+6,px+pw-230,px+pw-20)+8);
+        mDefaultFocus=1+mDsCategory;
     }
 
     // Separate categories, large touch targets, concise descriptions, and one state button per setting.
@@ -240,12 +243,13 @@
             const float labelW=cx-lx-24;
             const std::string lines=Wrap(gFonts.body,labelW,hint);
             const float height=std::max(68.0f,40.0f+FontUnits(gFonts.body)*(1+std::count(lines.begin(),lines.end(),'\n')));
-            dl->AddRectFilled(P(lx-4,ry),P(right,ry+height-6),Hex(Theme::window),9*mScale);
+            dl->AddRectFilled(P(lx-4,ry),P(right,ry+height-6),Hex(Theme::card),4*mScale);
+            dl->AddRect(P(lx-4,ry),P(right,ry+height-6),Hex(Theme::cardBorder),4*mScale);
             Fit(lx+10,ry+10,labelW,name,gFonts.game,Theme::text);
             Hint(lx+10,ry+32,labelW,height-34,hint,Theme::dim,gFonts.body);
             ImGui::PushID(id);
             bool pressed=ColorButton(on?Tr("On"):Tr("Off"),cx+30,ry+(height-42)/2,150,36,
-                                      on?0x23674C:0x343D4C,on?0x2C815F:Theme::buttonHover,gFonts.game);
+                                      on?0x176A66:0xD6DAD2,on?0x237E77:Theme::buttonHover,gFonts.game);
             ImGui::PopID();
             ry+=height;
             return pressed?(on?1:0):-1;
@@ -294,6 +298,22 @@
             return ry;
         }
 
+        if(mDsCategory==5){
+            State& s=*mState;
+            const float ww=right-lx-4,bw=(ww-10)/2;
+            if(Button("Graphics",lx,ry,bw,52,gFonts.game))GoToPage(kPageGraphics);
+            if(Button("Sound",lx+bw+10,ry,bw,52,gFonts.game))GoToPage(kPageSound);
+            ry+=62;
+            if(Button("Controls",lx,ry,bw,52,gFonts.game))GoToPage(kPageControls);
+            if(Button("Enhancements",lx+bw+10,ry,bw,52,gFonts.game))GoToPage(kPageEnhancements);
+            ry+=62;
+            if(Button("Transfer Pak",lx,ry,bw,52,gFonts.game))GoToPage(kPageTransferPak);
+            if(Button("Language",lx+bw+10,ry,bw,52,gFonts.game)){mRomsBeside=Port::FindLanguageRomsBeside(s.rom);GoToPage(kPageLanguage);}
+            ry+=66;
+            if(Check(Tr("Auto-play"),&s.autoPlay,lx,ry,bw))mChanged=true;
+            if(Check(Tr("Debug"),&s.debug,lx+bw+10,ry,bw)){if(!s.debug){Port::ClearCheats();mCheatsLoaded=false;}mChanged=true;}
+            return ry+48;
+        }
         // Backup and update actions retain the original save and confirmation paths.
         const float wide=174;
         cx=lx+225;
